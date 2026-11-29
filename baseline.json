@@ -3713,8 +3713,8 @@
       "line": 2243
     },
     {
-      "coverage": 88.23529411764706,
-      "crap": 13.275188276002442,
+      "coverage": 85.29411764705883,
+      "crap": 13.53747710156727,
       "crate": "skills-core",
       "cyclomatic": 13.0,
       "file": "crates/skills-core/src/installer.rs",
@@ -3724,6 +3724,10 @@
         {
           "end": 1011,
           "start": 1010
+        },
+        {
+          "end": 1031,
+          "start": 1031
         },
         {
           "end": 1043,
