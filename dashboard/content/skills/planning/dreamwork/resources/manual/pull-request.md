@@ -94,7 +94,7 @@ second one:
 | --- | --- | --- |
 | `open` | PR created, checks not yet reported on `head_sha` | `pr_open` |
 | `ci_pending` | Checks or required review bots still running, or a CI or thread repair is in progress | `ci_pending` |
-| `changes_requested` | Waiting on the human: a human reviewer requested changes, a repair or flake budget is exhausted, a fix would change UAT-verified behaviour, a required job stayed skipped after promotion, or a required review bot never reviewed the head | `paused` |
+| `changes_requested` | Waiting on the human: a human reviewer requested changes, a repair or flake budget is exhausted, a fix would change UAT-verified behaviour, a required job stayed skipped after promotion, or a required review bot never reviewed the head or stalled | `paused` |
 | `ready` | Marked ready for review (`pr.draft: false`), CI green, required review bots done, every review-bot thread resolved, no human changes requested | `ci_pending` (transient) |
 | `awaiting_merge` | Ready, handed to the human or queued for auto-merge | `awaiting_merge` |
 | `merged` | Merged on GitHub | `merged`, then `completed` or `partial` |
@@ -135,10 +135,14 @@ update `status.md`, as for any other run state change (see [records](@/skills/pl
    (`git log --oneline origin/<pr_base_branch>..<base_commit>`). If there are any,
    the run never reviewed them: show them to the human and get an explicit yes
    before pushing them or keeping `yolo: true`; until then, push nothing. Then
-   push `pr.head_branch` with upstream tracking, through the project contract's
-   command environment when its hooks need it (for example
-   `<command-env> git push -u origin <branch>`), before calling
-   `pull_request_create`. Never force-push without explicit human approval.
+   push `pr.head_branch` with upstream tracking yourself, before calling
+   `pull_request_create`. Host PR tools run `git push` outside the project's
+   shells, so a `pre-push` hook that depends on the project contract's command
+   environment (for example a Nix or `devenv` shell, a virtualenv or a container
+   wrapper) can fail there. When the repository has such hooks, push through that
+   environment (for example `<command-env> git push -u origin <branch>`), and do
+   the same for every repair push. Never skip hooks with `--no-verify`, and never
+   force-push without explicit human approval.
 5. **Create.** Open the PR against `pr_base_branch` with a title following the
    project's commit rules and the Dreamwork PR summary as the body. Unless the
    project contract sets `pr_draft_first: false`, open it as a Draft. If GitHub
@@ -239,8 +243,9 @@ the [ready stage](#ready-stage); the stages decide when a repair is dispatched.
    Then move `pr.head_branch` to the candidate (`git merge --ff-only <candidate>`
    when the source checkout has it checked out, otherwise
    `git update-ref refs/heads/<pr.head_branch> <candidate> <pr.head_sha>`), disarm
-   auto-merge (below), push once, set `pr.head_sha`, reply to and resolve the fixed
-   review-bot threads, and wait again.
+   auto-merge (below), push once (through the command environment when hooks need
+   it, as in [opening the PR](#opening-the-pr)), set `pr.head_sha`, reply to and
+   resolve the fixed review-bot threads, and wait again.
 5. **Base advance on an open PR.** If `pr_base_branch` moves and GitHub reports
    conflicts, or requires an up-to-date branch, run the same repair path in
    `base_merge` mode: the Implementer merges `origin/<pr_base_branch>` into the PR
@@ -343,9 +348,18 @@ threads.
      afresh (`pull_request_read` plus the reviews read in [tools](#tools)). If the
      bot still has no review on `pr.head_sha`, do not wait for another wake:
      unwatch, set `pr.status: changes_requested`, and notify the human that the
-     review is missing (they can request it again or waive it). A bot check that
-     stays `in_progress` with no update on later wakes after everything else has
-     settled is stalled; handle it the same way.
+     review is missing (they can request it again or waive it).
+   - **Stalled review.** A required bot's check that stays `in_progress` with no
+     update for longer than `review_bot_stale_minutes` (15 by default) while every
+     required CI check on `pr.head_sha` is green is stalled. Check this on each
+     wake and on `resume` (`status` only reports it). Inspect its workflow run
+     (`gh run view <run-id> --json status,conclusion,updatedAt,jobs`), then
+     unwatch, set `pr.status: changes_requested`, and notify the human with the run
+     state and three choices: rerun it, keep waiting (rearm the watch), or proceed
+     without that review (a waiver, recorded as a decision). If a wake leaves only
+     the bot running and still inside the threshold, tell the human when it will
+     count as stalled, because a watch on a hung check may never wake the thread.
+     Never wait on a stalled bot indefinitely.
 
    Never declare ready without every required review.
 2. **Read every unresolved thread** with `pull_request_read` and

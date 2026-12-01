@@ -25,8 +25,8 @@ the human one question at a time with a recommendation, and offer the exact
 | --- | --- | --- |
 | Local state | Ignored directory for every run record (plan, scopes, gates, config snapshot, receipts, decisions, amendments, UAT packets) and raw logs | `.agents/dreamwork` (must be git-ignored; never force-add or commit) |
 | Run branch | Branch name pattern for staged work | `dreamwork/<run-id>` |
-| Command environment | How to run build, lint and test commands (shells, wrappers, required variables) | none: ask |
-| Gates | Required checks per change type, final checks before landing, and the pre-commit hook command | none: ask |
+| Command environment | How to run build, lint and test commands (shells, wrappers, required variables), and whether Git hooks such as `pre-push` need it | none: ask |
+| Gates | `per_issue` gates per change type (fast, scoped checks such as targeted tests, type checks, or documentation and schema checks), `final` gates (full test suites, full builds and repository-wide hooks, run once on the combined tree and before a PR push), and the pre-commit hook command; see [verification](@/skills/planning/dreamwork/resources/manual/verification.md#gate-tiers) | none: ask |
 | Services | Startup, readiness, isolation (ports, state directories), and teardown for live checks | none, if no live checks are planned |
 | Issues | GitHub repository whose Issues and Milestones the run uses, and any label conventions (see [issues](@/skills/planning/dreamwork/resources/manual/issues.md)) | the repository's GitHub remote |
 | `closing_policy` | How landed issues close: `pr_merge` (the pull request body carries `Closes #<number>`) or `close_on_landing` (for projects that push directly without pull requests) | `pr_merge` |
@@ -35,6 +35,7 @@ the human one question at a time with a recommendation, and offer the exact
 | `pr_base_branch` | Branch the delivery pull request targets | the repository's default branch |
 | `required_review_bots` | Bot logins whose review must arrive on the current head commit before merge | none listed: discover configured automatic bot reviews (for example Copilot) during planning and on the PR (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#review-threads)); `none` in `AGENTS.md` opts out |
 | `pr_merge_method` | `merge`, `squash` or `rebase` | the method the repository allows; ask if it allows several |
+| `review_bot_stale_minutes` | How long a required review bot's check may stay `in_progress` with no update while required CI is green before it counts as stalled (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#review-threads)) | `15` |
 | `pr_draft_first` | Whether the delivery pull request opens as a Draft and clears CI before it is marked ready for review (`true`), or opens ready for review (`false`); see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#draft-stage) | `true` (falls back to ready for review if the repository's GitHub plan rejects Draft pull requests) |
 | Commits | Message convention, hook environment, attribution | the repository's existing history style |
 | Evidence | Path portability, secret handling, what stays local | repository-relative paths for repository files, `.agents/dreamwork/<run-id>/...` paths for local state, no secrets, run records and raw logs never committed |
@@ -60,6 +61,11 @@ Defaults are generic conveniences. State them in the plan so approval covers the
   with `git check-ignore`, and only then create the run directory; record the setup
   in `plan.md`. Local state holds run records only, never instruction files or
   source the project builds.
+- Host tools such as T3 Code's PR tools run `git push` outside the project's
+  shells. When the repository's `pre-push` hooks depend on the command environment
+  (for example a Nix or `devenv` shell, a virtualenv or a container wrapper), push
+  through that environment before calling `pull_request_create`, and use it for
+  every repair push (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#opening-the-pr)).
 - Pass the resolved contract to children as text and paths in their briefs. A child
   rereads `AGENTS.md` in its own checkout and reports any difference.
 - Dreamwork handles one repository per run. Escalate multi-repository requests
@@ -76,9 +82,9 @@ placeholders.
 - Local state: `.agents/dreamwork` (git-ignored; run records are never committed).
 - Issues: GitHub Issues and Milestones on `<owner>/<repo>`.
 - Closing policy: `pr_merge`; active label: `<label or none>`; parked label: `<label or none>`.
-- Pull requests: base branch `<branch>`; required review bots: `<logins or none>`; merge method: `<merge, squash or rebase>`; draft first: `<true or false>`.
+- Pull requests: base branch `<branch>`; required review bots: `<logins or none>`; merge method: `<merge, squash or rebase>`; draft first: `<true or false>`; review bot stale minutes: `<minutes>`.
 - Command environment: <how to run commands>.
-- Gates: <per change type>; final gates: <list>; hooks: <command>.
+- Gates: per issue: <per change type>; final: <list>; hooks: <command>.
 - Services: <start, readiness, isolation variables, teardown>.
 - UAT launch: <command, checkout, URL or window, teardown>.
 - Visual capture: <screenshot or recording method>.

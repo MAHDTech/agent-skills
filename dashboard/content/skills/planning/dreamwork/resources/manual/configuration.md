@@ -70,6 +70,15 @@ models absent from the short list. Record unavailable targets in the plan; a rol
 with no available target blocks approval of work that needs it. Never validate the
 Architect against config.
 
+A listing in `orchestrator_capabilities` or the catalog does not prove the account's
+runtime entitlements or quota: a listed model can still be disabled or out of
+quota. Offer the human an optional live ping during onboarding, and optionally
+again before Gate 1. It is one read-only `delegate_task` per role target and
+council seat target they choose to check, with the prompt
+`Reply with exactly: OK <provider>/<model>` and no file reads, edits or commands.
+Record a target that errors or answers anything else as unavailable, as for a
+failed catalog check, so the problem surfaces before dispatch.
+
 Mid-run, switching to the next listed fallback follows the infrastructure rules in
 [records](@/skills/planning/dreamwork/resources/manual/records.md#infrastructure-recovery). Any other change (a new model, new
 options, a higher budget) is a Tier C decision: it parks affected work for the UAT
@@ -117,6 +126,11 @@ answer before moving on.
 4. **Workflow budgets.** Accept the `workflow` defaults from
    [the example](config.example.json) or customise each key within the schema's
    bounds.
+
+Before assembling the document, offer the optional
+[live ping](#validation-and-changes) on the chosen role targets and council seats,
+so a disabled model or an exhausted quota surfaces while the user can still pick
+another.
 
 Assemble the complete `version: 4` document and validate it against the schema
 above, rejecting unknown keys, missing fields and wrong types. Show the whole

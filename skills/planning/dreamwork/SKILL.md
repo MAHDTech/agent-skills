@@ -133,24 +133,37 @@ on GitHub issues, milestones and pull requests.
 1. Resolve configuration, running the onboarding wizard when no config file exists,
    and call `orchestrator_capabilities` once per thread (again only after an error).
    Validate every configured target, including fallbacks; mark unavailable ones in
-   the plan. Do not validate the Architect.
+   the plan. Do not validate the Architect. A catalog listing does not prove the
+   account's entitlements or quota, so offer an optional read-only live ping of
+   the role targets and council seats during onboarding, and optionally again
+   before Gate 1 (configuration manual).
 2. Check the GitHub entry preconditions (GitHub remote, authenticated `gh`, T3 issue
    tools); stop and report the fix if one fails (issues manual). Resolve the project
    contract from `AGENTS.md`. Ask only about missing or conflicting facts, one at a
    time with a recommendation, and offer the exact `AGENTS.md` text that would
    settle them.
-3. Capture the initiating checkout, repository identity, branch ref and full HEAD
+3. **Clean up before you start.** T3 Code settles a thread when its linked PR
+   merges, so an earlier run's post-merge cleanup may never have run. Before
+   creating any run state, list leftover run branches (`dreamwork/<run-id>` by
+   default), temporary worktrees and `<local_state_dir>/<run-id>/` directories of
+   earlier runs whose status is terminal (`completed`, `partial` or `abandoned`).
+   Never include an active, paused or awaiting-UAT run, or one competing for the
+   captured branch. A run whose records stop short of terminal although GitHub
+   shows its PR merged is not swept; offer `resume <run-id>` to finish its closure
+   first. Offer the human one-step cleanup of the list and delete only on their yes
+   (records manual, retention).
+4. Capture the initiating checkout, repository identity, branch ref and full HEAD
    as `base_commit`. That branch is the landing destination. Never infer a default
    or upstream branch. A detached checkout needs an explicit destination.
-4. Establish outcome, kind (`delivery` or `audit`), constraints, non-goals and
+5. Establish outcome, kind (`delivery` or `audit`), constraints, non-goals and
    acceptance. Resolve the selection on GitHub (issues, milestone, labels or a
    parent's sub-issues) with its native `blockedBy` dependencies, and confirm any
    informal `Blocked by #N` links with the human. A fresh goal gets draft issues (and
    a draft milestone if needed) in the local `plan.md`. Nothing is written to GitHub
    before Gate 1.
-5. Investigate directly or with Researchers in parallel. Pin evidence to revisions;
+6. Investigate directly or with Researchers in parallel. Pin evidence to revisions;
    separate facts, inference and gaps.
-6. Write the plan in local state: goal, research, ordered issues with dependencies,
+7. Write the plan in local state: goal, research, ordered issues with dependencies,
    acceptance, per-issue scope (initial paths plus declared boundaries for
    autonomous growth), gate plan and preflight inventory, automation of human-only
    checks, UAT checklist per issue, and the run branch name. Walk each user journey
@@ -193,8 +206,8 @@ Dispatch issues whose dependencies are staged, up to `workflow.max_parallel_issu
    The brief carries the GitHub issue, its acceptance criteria, the `approval_hash`,
    `base_commit` and absolute local-state paths. The child resets its fresh checkout
    to the task base (current run-branch head), runs preflight, implements within
-   scope, commits at milestones, runs all automated gates and captures UAT evidence
-   such as screenshots.
+   scope, commits at milestones, runs the gates its brief names and captures UAT
+   evidence such as screenshots.
 2. **Validate the handoff.** Check the receipt against the child contract: exact
    commit/tree, changed paths within scope, every required gate with reliable exit
    evidence, clean worktree, services stopped. A terminal provider event is not a
@@ -210,9 +223,13 @@ Dispatch issues whose dependencies are staged, up to `workflow.max_parallel_issu
    check, then a new council round, up to `workflow.max_council_rounds`.
 5. **Stage.** If the accepted candidate descends from the current run-branch head,
    fast-forward the run branch to it (records manual). Otherwise the Implementer
-   rebases onto the run-branch head and a fresh Reviewer verifies the rebased
-   candidate and its conflict resolutions; council re-review is needed only if the
-   reconciliation changed product behaviour.
+   rebases onto the run-branch head. A mechanical rebase (no conflicts, changed
+   paths disjoint from every commit staged since the old base, and a byte-identical
+   diff) is staged once the Architect verifies byte-identity itself, without
+   another Reviewer round; Stage 5 run verification covers the combined tree. Any
+   other rebase needs a fresh Reviewer on the rebased candidate and its conflict
+   resolutions, and council re-review only if the reconciliation changed product
+   behaviour (records manual, mechanical rebase).
 
 Non-convergence (repair budget exhausted after any extension, council rounds
 exhausted, infrastructure budget exhausted) parks the issue with full evidence and

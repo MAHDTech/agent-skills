@@ -162,8 +162,8 @@ task state before acting.
 No worktree ever checks out the run branch; children use their own T3 branches and
 the UAT checkout resets its own branch. To stage an accepted candidate:
 
-1. Confirm the candidate equals the commit the final council accepted, and that the
-   current run-branch head is its ancestor:
+1. Confirm the candidate equals the commit the final council accepted (or its
+   verified rebase, below), and that the current run-branch head is its ancestor:
    `git merge-base --is-ancestor <run-head> <candidate>`.
 2. Move the branch with a compare-and-swap:
    `git update-ref refs/heads/<run-branch> <candidate> <run-head>`.
@@ -171,6 +171,26 @@ the UAT checkout resets its own branch. To stage an accepted candidate:
 
 A verified rebase at landing may move the run branch to rewritten commits with the
 same compare-and-swap form. The run branch is Dreamwork-owned and unpublished.
+
+### Mechanical rebase
+
+When an accepted candidate no longer descends from the run-branch head, the
+Implementer rebases it onto that head. The Architect stages the rebased commit
+without another Reviewer round only when all of these hold, and records the
+evidence in the event log:
+
+- the rebase reported no conflicts and nothing was resolved by hand;
+- the candidate's changed paths are disjoint from those of every commit staged on
+  the run branch since its old base (`git diff --name-only <old-base>..<run-head>`);
+- the diff is byte-identical: the Architect compares
+  `git diff <old-base>..<old-candidate>` with
+  `git diff <run-head>..<rebased-candidate>` itself (for example by hashing both
+  outputs).
+
+The council's acceptance then carries over, and Stage 5 run verification checks the
+combined tree. If any condition fails, a fresh Reviewer verifies the rebased
+candidate and its conflict resolutions, and the council reviews it again only if
+product behaviour changed.
 
 ## Receipts
 
@@ -302,6 +322,12 @@ comments or the PR summary is not enough: delivery may still need the records.
 After that, offer cleanup; delete local state only when the human agrees. A run
 the human abandons keeps its local state until the human says otherwise. GitHub
 issues and milestones are never deleted to tidy up a run.
+
+T3 Code settles a thread when its linked PR merges, so that offer may never run in
+the old thread. The next run's planning therefore starts with a sweep: it lists the
+run branches, temporary worktrees and run directories of terminal runs, never of an
+active, paused, awaiting-UAT or competing run, and offers the human one-step
+cleanup before creating new run state.
 
 ## Migrating from version 2 records
 
