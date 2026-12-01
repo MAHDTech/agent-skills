@@ -27,7 +27,9 @@ PR delivery starts when either holds:
   [foreign-commit downgrade](#foreign-commits) turns it off.
 
 Gate 1 never grants `git push`, PR creation or merging. Without one of the
-triggers above, landing ends the run and nothing is pushed.
+triggers above, PR delivery does not run and nothing is pushed: under
+`closing_policy: pr_merge` the run rests at `landed` (see
+[final run status](@/skills/planning/dreamwork/resources/manual/records.md#final-run-status)).
 
 ## Tools
 
@@ -303,5 +305,4 @@ reconciles:
 - **Still open:** reconcile `pr.head_sha`, checks and threads with GitHub, rearm
   `watch_pull_request` if `pr.watch_active` was true and the PR is not waiting on
   the human, and continue from the matching section above.
-
 

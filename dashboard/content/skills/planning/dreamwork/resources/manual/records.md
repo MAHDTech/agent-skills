@@ -271,8 +271,9 @@ Never publish raw logs, machine paths, process handles or secrets.
   `landed` until PR delivery runs or the human closes it out.
 - PR delivery moves it through `pr_open`, `ci_pending`, `awaiting_merge` and
   `merged` (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md)).
-- The run ends after the PR merges, or right after landing under
-  `closing_policy: close_on_landing` with no PR delivery requested. It ends
+- The run ends after the PR merges, right after landing under
+  `closing_policy: close_on_landing` with no PR delivery requested, or when the
+  human closes out a `pr_merge` run resting at `landed`. In every case it ends
   `completed` when every selected issue landed, or `partial` when only a subset
   landed and parked, rejected or unapproved issues remain.
 
