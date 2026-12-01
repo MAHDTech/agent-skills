@@ -1,7 +1,7 @@
 {
-  "version": 2,
+  "version": 3,
   "run_id": "<run-id>",
-  "issue_id": "<project-issue-id>",
+  "issue_id": "#<number>",
   "role": "implementer",
   "revision_commit": "<40-hex-commit>",
   "revision_tree": "<40-hex-tree>",
@@ -21,17 +21,17 @@
   "services": [],
   "evidence_inputs": [
     {
-      "path": "docs/dreamwork/runs/<run-id>/scopes.json",
+      "path": ".agents/dreamwork/<run-id>/scopes.json",
       "revision_or_sha256": "<64-hex-sha256>",
       "availability": "available",
       "required_for": [
         "<approved-gate-id>"
       ],
-      "observation": "Repository-relative path verified in assigned worktree."
+      "observation": "Local-state input in the source checkout, verified at the brief-supplied absolute path (not inside the child worktree) and recorded by canonical path."
     }
   ],
   "blockers": [
-    "Template only; inventory the approved gates in the actual assigned checkout using repository-relative paths only."
+    "Template only; inventory the approved gates in the actual assigned checkout, using repository-relative paths for repository files and canonical .agents/dreamwork/<run-id>/ paths for local-state files."
   ],
   "extensions": {}
 }

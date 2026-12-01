@@ -17,8 +17,10 @@ the [project contract](project-contract.md).
 Layering replaces whole entries: a project file that defines `roles.implementer`
 replaces the user's `roles.implementer`; one that defines `council` replaces the
 whole council; each `workflow` key replaces only that key. The result is the
-effective config. Snapshot it into the plan proposal; that snapshot, not the live
-files, governs the run.
+effective config. Snapshot it as `config.json` in the run's local state. It is one
+of the four proposal files covered by `approval_hash` (see
+[records](records.md#approval-identity)), so that snapshot, not the live files,
+governs the run.
 
 ## Schema (`version: 4`)
 
@@ -71,9 +73,17 @@ Architect.
 
 Version 3 had single-target roles, a single reviewer for all review, `project.*`
 paths and no council. To migrate: wrap each role target in `targets`, add `council`,
-move `project.runs_dir`, `project.local_state_dir` and `protocol_files` facts into
-the repository's `AGENTS.md` (or accept the contract defaults), and add the new
-`workflow` keys. Explain the change and get explicit agreement before rewriting a
-config file. Runs started under version 3 stay under version 3 records; resuming
-one with this skill needs an explicit migration that reconstructs counters and
-approval identity before dispatch.
+move the local state path and `protocol_files` facts into the repository's
+`AGENTS.md` (or accept the contract defaults), drop any other `project.*` path, and
+add the new `workflow` keys. Explain the change and get explicit agreement before
+rewriting a config file. Runs started under version 3 stay under the records they
+started with; resuming one with this skill needs an explicit migration that
+reconstructs counters and approval identity before dispatch.
+
+## Migrating projects from tracked records or local trackers
+
+The config schema does not change when a project moves from committed run records
+or local flat-file issue tracking to local-state records and GitHub Issues: neither
+fact ever belonged in config. Update the project's `AGENTS.md` instead, following
+the [project contract](project-contract.md), and migrate any in-flight run as
+[records](records.md#migrating-from-version-2-records) describes.

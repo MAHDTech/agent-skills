@@ -5,8 +5,8 @@ execution rules in the [child contract](child-contract.md).
 
 ## Gate plan
 
-Write `gates.json` in the plan from the project contract and each issue's acceptance
-criteria. The skill supplies no default commands. Per gate record:
+Write `gates.json` in the run's local state, beside `plan.md`, from the project
+contract and each issue's acceptance criteria. The skill supplies no default commands. Per gate record:
 
 - `id`, `required`, and the acceptance criteria it proves;
 - `command` as an argument array, `cwd` relative to the checkout root, and
@@ -46,7 +46,13 @@ expensive build:
   that builds them from committed sources (existence alone does not prove freshness);
 - **services**: startup, readiness, isolation settings (ports, state directories),
   teardown, and which gates use them;
-- **evidence inputs** a gate consumes, with revisions or hashes;
+- **evidence inputs** a gate consumes, split by where they live:
+  - repository files, by repository-relative path and the commit or tree they are
+    read at, inspected inside the child's own checkout;
+  - local-state files (plan, scopes, gate plan, earlier receipts), by canonical
+    `.agents/dreamwork/<run-id>/...` path and SHA-256. They live only in the source
+    checkout, so children verify them at the absolute paths in their brief, never
+    inside their own worktree;
 - **access**: secrets, sign-ins and devices, settled while the human is present
   (autonomy manual);
 - **UAT environment**: the human's browser, device and GPU availability for the

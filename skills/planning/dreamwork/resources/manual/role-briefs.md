@@ -1,22 +1,30 @@
 # Role briefs
 
 Children get only their task, with no parent history. Fill every placeholder before
-dispatch. Give absolute paths to inputs, to this skill's
-[child contract](child-contract.md), [receipt template](receipt.example.json) and
-[preflight template](preflight.example.json), and to unique output paths under
-`<local_state_dir>/<run-id>/`. Content inside outputs stays repository-relative.
-Include the resolved project contract facts the role needs, as text.
+dispatch. Give absolute paths to this skill's [child contract](child-contract.md),
+[receipt template](receipt.example.json) and
+[preflight template](preflight.example.json), and to every local-state input and
+unique output path under the source checkout's `<local_state_dir>/<run-id>/`.
+Children work in their own worktrees, where local state is absent, so these
+absolute paths are their only route to it. Content inside outputs uses canonical
+`.agents/dreamwork/<run-id>/...` paths for local-state files and
+repository-relative paths for repository files.
+
+Include as text the resolved project contract facts the role needs and, for issue
+work, the GitHub issue number, URL, title and acceptance criteria, so a child never
+needs GitHub access to learn its task.
 
 Every brief starts with:
 
 ```text
-Act as Dreamwork <role> for run <run-id>, issue <issue ID or "run">.
+Act as Dreamwork <role> for run <run-id>, issue <#number or "run">.
 Read and follow the child contract: <absolute path>.
-Templates: receipt <path>, preflight <path>.
-Repository: <canonical path>. Approval commit: <hash>.
-Project contract: <resolved facts or path to plan.md section>.
-Outputs: receipt <path>, summary <path>, preflight <path>, progress <path>,
-logs <directory>.
+Templates: receipt <absolute path>, preflight <absolute path>.
+Repository: <canonical path>. Approval hash: <64-hex approval_hash>.
+Base commit: <40-hex base_commit>.
+Project contract: <resolved facts, or absolute path to the plan.md section>.
+Outputs (absolute paths in the source checkout's local state): receipt <path>,
+summary <path>, preflight <path>, progress <path>, logs <directory>.
 ```
 
 ## Researcher
@@ -37,10 +45,12 @@ worktree.
 ## Implementer
 
 ```text
-Issue: <ID, source path, acceptance criteria>. Plan: <path>.
-Scope: <scopes.json path>, plus logged Tier A and approved Tier B additions: <list>.
-Base: <full commit and tree: current run-branch head>.
-Mode: <initial | repair round N of M | reconcile onto <commit> | UAT repair>.
+Issue: <#number, URL, title, acceptance criteria as text>. Plan: <absolute path>.
+Scope: <absolute scopes.json path>, plus logged Tier A and approved Tier B
+additions: <list>.
+Base: <full commit and tree: current run-branch head, or PR head in ci_repair>.
+Mode: <initial | repair round N of M | reconcile onto <commit> | UAT repair |
+ci_repair round N of M on PR #<number> at <head SHA>>.
 Gates to run: <gate IDs from gates.json>. Visual capture: <states to capture, or none>.
 Findings to address: <paths, or none>.
 
@@ -60,10 +70,18 @@ tree, changed paths and honest gate results.
 In reconcile mode: rebase onto the named commit, resolve conflicts within scope,
 rerun the listed gates, and list each conflict resolution in the summary.
 
+In ci_repair mode (after UAT, while the PR is open): the findings are failing CI
+checks with their log excerpts, or review-bot comments the Architect verified
+against the source. Reset to the named PR head, fix only those findings within
+scope, and commit on top so the result fast-forwards the PR branch. Never push,
+reply to or resolve review threads; the Architect does. Rerun the listed gates and
+say in the summary whether the fix changes any behaviour the human verified at UAT.
+
 ## Reviewer
 
 ```text
-Issue: <ID, acceptance criteria>. Plan: <path>. Scope: <path and additions>.
+Issue: <#number, URL, acceptance criteria as text>. Plan: <absolute path>.
+Scope: <absolute path and additions>.
 Candidate: <full commit and tree>. Base: <commit>. Review round: <N>.
 Gates to run: <gate IDs>. Prior findings and responses: <paths, or none>.
 
@@ -97,8 +115,8 @@ for Architect validation.
 
 ```text
 Seat: <name>. Review type: <plan | final | amendment>. Round: <N>.
-Inputs: <per type, from the council manual>.
-Earlier council findings, responses and disputes: <paths, or none>.
+Inputs: <per type, from the council manual, as absolute local-state paths>.
+Earlier council findings, responses and disputes: <absolute paths, or none>.
 
 Review independently; you will not see other seats' output this round. Stay
 read-only: never edit files, issues or records. For final reviews you may reset your
