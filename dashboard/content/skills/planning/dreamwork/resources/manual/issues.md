@@ -45,6 +45,7 @@ pairs its issue tools with the `gh` CLI:
 | Close or reopen an issue | T3 `set_issue_state` |
 | Create an issue with milestone, labels, parent and dependencies | `gh issue create --milestone --label --parent --blocked-by` |
 | Edit milestone, labels, sub-issues and dependencies | `gh issue edit --milestone --add-label --remove-label --add-sub-issue --add-blocked-by` |
+| Tick verified acceptance-criteria checkboxes in an issue body | `gh issue view <number> --json body` and `gh issue edit <number> --body-file <file>` |
 | List and filter issues with metadata | `gh issue list --limit <n> --json number,title,state,labels,milestone,blockedBy,blocking,subIssues` |
 | List milestones | `gh api --paginate "repos/{owner}/{repo}/milestones?state=all"` |
 | Create, update or close a milestone | `gh api repos/{owner}/{repo}/milestones` |
@@ -84,8 +85,9 @@ sub-issues, or a fresh prompt.
   separately. An explicitly selected closed issue needs new scope, not automatic
   reimplementation.
 - A fresh prompt produces draft issues in the local `plan.md`: title, body,
-  acceptance criteria, labels, milestone and `blockedBy`. A new milestone is drafted
-  the same way. Nothing is created on GitHub before Gate 1.
+  acceptance criteria formatted as a Markdown task list (`- [ ] ...`) under an
+  `## Acceptance criteria` heading, labels, milestone and `blockedBy`. A new
+  milestone is drafted the same way. Nothing is created on GitHub before Gate 1.
 - Flag issues too broad for one review cycle (many files, several security or
   recovery boundaries) and propose a split into draft sub-issues with staged
   acceptance.
@@ -180,18 +182,53 @@ Landing follows [UAT and landing](@/skills/planning/dreamwork/resources/manual/u
 issue:
 
 1. Remove `active_label`.
-2. Post one landing summary comment with `comment_on_issue` (template below).
-3. Apply the closing policy from the project contract:
+2. Resolve verified [acceptance-criteria checkboxes](#acceptance-criteria-checkboxes)
+   in the issue body so no verified criterion stays unchecked.
+3. Post one landing summary comment with `comment_on_issue` (template below).
+4. Apply the closing policy from the project contract:
    - `pr_merge` (default): leave the issue open. The pull request body carries
      `Closes #<number>`, so GitHub closes it on merge.
-   - `close_on_landing`: close it with `set_issue_state` after the comment. Use this
-     only for projects that push directly without pull requests.
+   - `close_on_landing`: close it with `set_issue_state` after the comment and once
+     no unresolved task-list checkboxes block closure. Use this only for projects
+     that push directly without pull requests.
 
 Close a milestone (`gh api -X PATCH repos/{owner}/{repo}/milestones/<number> -f state=closed`)
 only when every issue in it is closed, or when the human asks.
 
 Completion requires independent review acceptance, final council acceptance, run
 verification, explicit UAT approval and landing on the captured branch.
+
+### Acceptance-criteria checkboxes
+
+Issues drafted by Dreamwork (and many pre-existing GitHub issues) express acceptance
+criteria as Markdown task-list checkboxes (`- [ ]` or `* [ ]`). Some repository
+rulesets and workflows refuse to close an issue, or block merging a pull request that
+closes it, while unchecked task-list items remain.
+
+Children stay read-only on GitHub: the Reviewer and final council verify every
+criterion against the candidate and gates in their receipts, and only the Architect
+edits the issue body on GitHub at landing (after UAT approval):
+
+1. Read the live issue body (`gh issue view <number> --json body`). Skip this step
+   when the body has no Markdown task-list checkboxes outside fenced code blocks.
+2. Change `- [ ]` to `- [x]` (or `* [ ]` to `* [x]`, preserving indentation for
+   nested items) only for acceptance-criteria items whose satisfaction is verified
+   by the accepted Reviewer receipt, final council acceptance, run verification
+   and Gate 2 UAT approval. Preserve every other line verbatim: prose,
+   indentation, order, fenced code blocks, inline code and the trailing
+   `<!-- dreamwork:run=... -->` marker.
+3. Write the updated body through a temporary file outside the repository
+   (`gh issue edit <number> --body-file <tmp>`), delete `<tmp>`, and re-read
+   `gh issue view <number> --json body` to confirm the update took effect.
+4. Check whether any unchecked task-list checkbox (`- [ ]` or `* [ ]`, at any
+   indentation; `[x]` and `[X]` both count as checked) still remains outside
+   fenced code blocks (for example, a human-added checklist item outside the
+   verified acceptance criteria or an item deferred during UAT). Never silently
+   tick an unverified box and never silently close over one: report the exact
+   remaining unchecked line(s) to the human so they can resolve, remove, defer to
+   a follow-up issue or explicitly waive them (recorded as a decision) before
+   closure (under `close_on_landing`) or before merging the pull request (under
+   `pr_merge`).
 
 ### Landing summary comment
 

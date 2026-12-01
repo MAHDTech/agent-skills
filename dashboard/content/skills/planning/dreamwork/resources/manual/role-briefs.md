@@ -124,7 +124,9 @@ Gates to run: <gate IDs>. Prior findings and responses: <paths, or none>.
 
 Reset your fresh checkout to the candidate and run preflight there; the
 Implementer's generated files and services are not available to you. Run every
-listed gate yourself. Review the diff against acceptance criteria and scope.
+listed gate yourself. Review the diff against acceptance criteria and scope,
+verifying every criterion (including each acceptance-criteria checklist item)
+in your summary while staying read-only on GitHub.
 Give each finding a stable R-prefixed ID (keep IDs from earlier rounds), severity
 (blocking or suggestion), location, evidence and a resolution condition. Address
 each Implementer response: verify fixes, or keep the finding open with reasons,
@@ -162,8 +164,9 @@ read-only: never edit files, issues or records. For final reviews you may reset 
 own fresh checkout to the candidate and run targeted checks, but do not rerun the
 full gate suite; judge the supplied gate evidence and say if it does not prove what
 it claims. Check cited commands, paths and test names against the logs.
-Judge against the approved acceptance criteria. Put anything beyond them under
-suggestions, not blocking findings.
+Judge against the approved acceptance criteria, confirming each criterion
+(including checklist items) in your summary while staying read-only on GitHub.
+Put anything beyond them under suggestions, not blocking findings.
 Return status accepted or changes_requested, a score out of 10 under
 extensions.score, and findings with severity, location, evidence, affected
 requirement and resolution condition. Reuse the canonical C-prefixed ID for any

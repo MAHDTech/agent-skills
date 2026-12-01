@@ -98,12 +98,18 @@ Only after explicit UAT approval, in the captured source checkout:
 4. Update GitHub for each landed issue. Gate 1 standing authority covers these
    writes once UAT is approved (see [autonomy](@/skills/planning/dreamwork/resources/manual/autonomy.md)):
    - remove `active_label` if the project configures one;
+   - tick every verified acceptance-criteria Markdown checkbox (`- [ ]` to
+     `- [x]`) in the issue body and verify whether any unchecked task-list item
+     remains outside fenced code blocks (see
+     [acceptance-criteria checkboxes](@/skills/planning/dreamwork/resources/manual/issues.md#acceptance-criteria-checkboxes));
+     never silently tick an unverified item, and stop to ask the human before
+     closing or merging if any unchecked box remains;
    - post one landing summary comment (format below);
    - with the default `closing_policy: pr_merge`, leave the issue open: the PR's
      `Closes #N` closes it on merge;
-   - with `closing_policy: close_on_landing` in `AGENTS.md`, close it now, then
-     close its Milestone only when every issue in the Milestone is closed or the
-     human asks.
+   - with `closing_policy: close_on_landing` in `AGENTS.md`, close it now (once
+     no unresolved task-list checkboxes block closure), then close its Milestone
+     only when every issue in the Milestone is closed or the human asks.
 5. Record each issue as `landed` with its landed commit and tree, write the final
    council score tables to `run.json`, and set run status `landed`. Under
    `close_on_landing` with no PR delivery requested, the run then ends `completed`

@@ -23,9 +23,13 @@ Gate 1 approval grants, for this run only:
   [issues](@/skills/planning/dreamwork/resources/manual/issues.md)): create the approved Milestone and issues, set their
   Milestone, labels and `blockedBy` links, apply and remove `active_label` and
   `parked_label`, link issues to the thread, and post the landing summary comment;
-- after Gate 2 UAT approval only: close landed issues when
-  `closing_policy: close_on_landing` is configured, and close a Milestone only
-  when every issue in it is closed (see [UAT and landing](@/skills/planning/dreamwork/resources/manual/uat.md)).
+- after Gate 2 UAT approval only: tick verified Markdown acceptance-criteria
+  checkboxes (`- [ ]` to `- [x]`) in landed issue bodies while preserving all
+  other body text verbatim (see
+  [acceptance-criteria checkboxes](@/skills/planning/dreamwork/resources/manual/issues.md#acceptance-criteria-checkboxes)),
+  close landed issues when `closing_policy: close_on_landing` is configured and
+  no unresolved checkboxes remain, and close a Milestone only when every issue
+  in it is closed (see [UAT and landing](@/skills/planning/dreamwork/resources/manual/uat.md)).
 
 It never grants `git push`, PR creation, merging, releases or any other
 publication. Those wait for an explicit human request after UAT, or for `--yolo`.

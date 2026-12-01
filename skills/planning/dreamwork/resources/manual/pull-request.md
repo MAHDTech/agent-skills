@@ -88,8 +88,8 @@ opens a second PR. Until the PR exists, `number` and `url` are `null`:
 | --- | --- | --- |
 | `open` | PR created, checks not yet reported on `head_sha` | `pr_open` |
 | `ci_pending` | Checks or required review bots still running, or a CI or thread repair is in progress | `ci_pending` |
-| `changes_requested` | Waiting on the human: a human reviewer requested changes, a repair or flake budget is exhausted, a fix would change UAT-verified behaviour, a required job stayed skipped after promotion, a carried-forward check cannot run on the new head, or a required review bot never reviewed the head or stalled | `paused` |
-| `ready` | Marked ready for review (`pr.draft: false`), CI green, required review bots done, every review-bot thread resolved, no human changes requested | `ci_pending` (transient) |
+| `changes_requested` | Waiting on the human: a human reviewer requested changes, a repair or flake budget is exhausted, a fix would change UAT-verified behaviour, a required job stayed skipped after promotion, a carried-forward check cannot run on the new head, a linked issue still has unchecked task-list checkboxes, or a required review bot never reviewed the head or stalled | `paused` |
+| `ready` | Marked ready for review (`pr.draft: false`), CI green, required review bots done, every review-bot thread resolved, every linked issue's acceptance-criteria checkboxes resolved, no human changes requested | `ci_pending` (transient) |
 | `awaiting_merge` | Ready, handed to the human or queued for auto-merge | `awaiting_merge` |
 | `merged` | Merged on GitHub | `merged`, then `completed` or `partial` |
 | `closed` | Closed without merge | `paused` until the human decides |
@@ -438,9 +438,16 @@ branch protection, never dismiss reviews, never turn off required checks, and ne
 merge a head other than `pr.head_sha`.
 
 The PR is ready when it is ready for review (`pr.draft: false`), CI is green on
-`pr.head_sha`, every `required_review_bots`
-login has reviewed that head, every review-bot thread is resolved, and no human
-review requests changes. Then:
+`pr.head_sha`, every `required_review_bots` login has reviewed that head, every
+review-bot thread is resolved, every landed issue referenced by `Closes #N` has
+zero unresolved task-list checkboxes outside fenced code blocks (re-read live
+via `gh issue view <number> --json body` to catch items missed at landing or
+added on GitHub since, per
+[acceptance-criteria checkboxes](issues.md#acceptance-criteria-checkboxes)), and
+no human review requests changes. If any linked issue still has unchecked
+checkboxes (without a recorded human waiver), do not merge or enable auto-merge:
+unwatch, set `pr.status: changes_requested`, and notify the human with each
+issue number and remaining unchecked item. Then:
 
 - **Default (`yolo: false`).** Set `pr.status: awaiting_merge` and run status
   `awaiting_merge`, unwatch, and notify the human with the PR link, the check
@@ -454,12 +461,13 @@ review requests changes. Then:
   `expectedHeadSha` when auto-merge is enabled, not when it later merges, and
   required checks plus approval of the most recent push do not stop a foreign
   head from merging while its review bots or other checks are still pending. So
-  enable auto-merge (`auto: true`, or `gh pr merge --auto`) only when branch
-  protection or rulesets enforce the complete readiness policy above on any head
-  GitHub could merge: every check Dreamwork gates on required, every required
-  review bot's review required, and conversation resolution required. Record
-  that evidence as a decision and keep the watch until it merges. Otherwise keep
-  using the fresh normal merge guarded by `expectedHeadSha`.
+  enable auto-merge (`auto: true`, or `gh pr merge --auto`) only when every linked
+  issue's checkboxes are already resolved (or waived) and branch protection or
+  rulesets enforce the complete head-readiness policy on any head GitHub could
+  merge: every check Dreamwork gates on required, every required review bot's
+  review required, and conversation resolution required. Record that evidence as a
+  decision and keep the watch until it merges. Otherwise keep using the fresh
+  normal merge guarded by `expectedHeadSha`.
 - **Protection needs a human.** If branch protection requires a human approval that
   normal merge or auto-merge cannot satisfy, refuse `--admin`, set
   `pr.status: awaiting_merge`, unwatch, and tell the human plainly what approval is
@@ -473,10 +481,11 @@ Dreamwork did not push, downgrade to the default mode as
 
 1. Set `pr.status: merged` and run status `merged`.
 2. Confirm each landed issue closed. If one stayed open (for example, the base is
-   not the default branch), report it and ask the human for explicit permission
-   before closing it with `set_issue_state`, citing the merged PR. Standing
-   authority closes issues only under `close_on_landing` (see
-   [autonomy](autonomy.md)).
+   not the default branch, or a repository rule blocked closure over an unchecked
+   task-list item), report it (including any remaining unchecked checkboxes) and
+   ask the human for explicit permission before closing it with
+   `set_issue_state`, citing the merged PR. Standing authority closes issues only
+   under `close_on_landing` (see [autonomy](autonomy.md)).
 3. Milestone: if `run.json` `milestone` is `null`, skip this step. Otherwise read
    its open issue count
    (`gh api repos/{owner}/{repo}/milestones/<number>`). With `yolo: true`, close it
