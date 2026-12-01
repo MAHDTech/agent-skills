@@ -254,8 +254,7 @@ one.
 At landing nothing is copied into Git. Instead:
 
 - Update `run.json` with each landed issue's commit, tree and landing comment URL,
-  and set the run status (`landed`, then the PR delivery statuses when a PR is
-  requested, ending at `completed` or `partial`).
+  and set the run status to `landed`, then follow the final run status rule below.
 - Post one concise landing summary comment per landed GitHub issue: landed commit,
   what changed, and verification status.
 - When a PR is requested, its description carries the Dreamwork PR summary:
@@ -264,6 +263,18 @@ At landing nothing is copied into Git. Instead:
   decisions, all drawn from local state.
 
 Never publish raw logs, machine paths, process handles or secrets.
+
+### Final run status
+
+- After landing, the run status is `landed`.
+- With `closing_policy: pr_merge` and no PR delivery requested, the run rests at
+  `landed` until PR delivery runs or the human closes it out.
+- PR delivery moves it through `pr_open`, `ci_pending`, `awaiting_merge` and
+  `merged` (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md)).
+- The run ends after the PR merges, or right after landing under
+  `closing_policy: close_on_landing` with no PR delivery requested. It ends
+  `completed` when every selected issue landed, or `partial` when only a subset
+  landed and parked, rejected or unapproved issues remain.
 
 ## Retention
 

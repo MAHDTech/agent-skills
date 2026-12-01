@@ -95,9 +95,10 @@ Only after explicit UAT approval, in the captured source checkout:
      close its Milestone only when every issue in the Milestone is closed or the
      human asks.
 5. Record each issue as `landed` with its landed commit and tree, write the final
-   council score tables to `run.json`, and set run status `landed` (or `partial`
-   when some issues parked or were not approved). Under `close_on_landing` with no
-   PR delivery requested, the run then ends `completed`.
+   council score tables to `run.json`, and set run status `landed`. Under
+   `close_on_landing` with no PR delivery requested, the run then ends `completed`
+   or `partial`; under `pr_merge` without PR delivery it rests at `landed` (see
+   [final run status](records.md#final-run-status)).
 6. Verify all owned services are stopped. List the remaining worktrees and the run
    branch, and offer to clean them up. Keep the initiating checkout and its local
    state until the landing comments (and any PR summary) are on GitHub.

@@ -133,9 +133,10 @@ Either way, planning continues.
 
 Version 3 had single-target roles, a single reviewer for all review, `project.*`
 paths and no council. To migrate: wrap each role target in `targets`, add `council`,
-move the local state path and `protocol_files` facts into the repository's
-`AGENTS.md` (or accept the contract defaults), drop any other `project.*` path, and
-add the new `workflow` keys. Explain the change and get explicit agreement before
+move the local state path fact into the repository's `AGENTS.md` (or accept the
+contract defaults), drop any other `project.*` path (including the legacy
+`protocol_files` value, which has no current contract fact), and add the new
+`workflow` keys. Explain the change and get explicit agreement before
 rewriting a config file. Runs started under version 3 stay under the records they
 started with; resuming one with this skill needs an explicit migration that
 reconstructs counters and approval identity before dispatch.

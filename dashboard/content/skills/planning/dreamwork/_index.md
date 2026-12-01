@@ -273,7 +273,9 @@ See the [pull request](@/skills/planning/dreamwork/resources/manual/pull-request
 ## Status, resume and stop
 
 - Follow T3's returned `next`. When a completion will wake the thread, end the
-  turn. Never poll, sleep, schedule loops or add watchers.
+  turn. Never poll, sleep, schedule loops or add ad-hoc watchers. The one exception
+  is T3 Code's native `watch_pull_request` during PR delivery (stage 8), which the
+  [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md) manual requires.
 - `status` is read-only: reconcile local state with Git, GitHub and T3, then report
   each issue's stage, candidate, repair and recovery budgets, open findings, parked
   reasons, child links, recent child progress lines, any PR's checks and threads,

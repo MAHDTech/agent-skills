@@ -83,7 +83,7 @@ second one:
 | `changes_requested` | Waiting on the human: a human reviewer requested changes, a repair or flake budget is exhausted, a fix would change UAT-verified behaviour, or a required review bot never reviewed the head | `paused` |
 | `ready` | CI green, required review bots done, every review-bot thread resolved, no human changes requested | `ci_pending` (transient) |
 | `awaiting_merge` | Ready, handed to the human or queued for auto-merge | `awaiting_merge` |
-| `merged` | Merged on GitHub | `merged`, then `completed` |
+| `merged` | Merged on GitHub | `merged`, then `completed` or `partial` |
 | `closed` | Closed without merge | `paused` until the human decides |
 
 Append an event for every transition and update `status.md`, as for any other run
@@ -263,7 +263,9 @@ Dreamwork did not push, downgrade to the default mode as
    (`gh api -X PATCH repos/{owner}/{repo}/milestones/<number> -f state=closed`).
    With `yolo: false`, report the count and offer to close it when all are closed;
    close it only on the human's yes.
-4. Unwatch, set run status `completed`, and report.
+4. Unwatch, set the final run status (`completed`, or `partial` when only a subset
+   of the selected issues landed; see
+   [final run status](@/skills/planning/dreamwork/resources/manual/records.md#final-run-status)), and report.
 
 ## Foreign commits
 
