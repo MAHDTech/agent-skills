@@ -250,7 +250,10 @@ While `pr.draft` is `false`:
 2. **Triage everything.** Classify every CI failure with
    [CI gating](#ci-gating) and verify every review-bot thread with
    [review threads](#review-threads). Reply to and resolve declined threads now;
-   declines push nothing.
+   declines push nothing. If a verified fix will push a new head anyway, skip
+   `ci_rerun` for infrastructure flakes on this head, because the push runs every
+   check again. If nothing needs a fix, rerun the flakes and return to step 1
+   until the reruns settle.
 3. **Repair once.** If anything verified needs a fix, run one
    [CI repair](#ci-gating) pass for all of it, with one push:
    - If the pass includes a ready-stage CI failure and that same check also ran on
