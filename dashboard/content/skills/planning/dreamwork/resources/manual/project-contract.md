@@ -33,7 +33,7 @@ the human one question at a time with a recommendation, and offer the exact
 | `active_label` | Label applied to issues while a run works on them | none: no workflow label |
 | `parked_label` | Label applied to issues the run parks | none: no workflow label |
 | `pr_base_branch` | Branch the delivery pull request targets | the repository's default branch |
-| `required_review_bots` | Bot logins whose review must arrive on the current head commit before merge | none |
+| `required_review_bots` | Bot logins whose review must arrive on the current head commit before merge | none listed: discover configured automatic bot reviews (for example Copilot) during planning and on the PR (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#review-threads)); `none` in `AGENTS.md` opts out |
 | `pr_merge_method` | `merge`, `squash` or `rebase` | the method the repository allows; ask if it allows several |
 | `pr_draft_first` | Whether the delivery pull request opens as a Draft and clears CI before it is marked ready for review (`true`), or opens ready for review (`false`); see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#draft-stage) | `true` (falls back to ready for review if the repository's GitHub plan rejects Draft pull requests) |
 | Commits | Message convention, hook environment, attribution | the repository's existing history style |
@@ -54,9 +54,12 @@ Defaults are generic conveniences. State them in the plan so approval covers the
 - Resolve paths against the initiating repository root and reject anything that
   escapes it after resolving symlinks.
 - Local state must be git-ignored before the run writes to it: confirm with
-  `git check-ignore <local_state_dir>/<run-id>/plan.md` and, if it is not ignored,
-  propose the `.gitignore` entry in the plan. Local state holds run records only,
-  never instruction files or source the project builds.
+  `git check-ignore <local_state_dir>/<run-id>/plan.md` before creating any run
+  file. If it is not ignored, propose a `.gitignore` entry or a local
+  `.git/info/exclude` rule in chat, apply it only on the human's yes, verify it
+  with `git check-ignore`, and only then create the run directory; record the setup
+  in `plan.md`. Local state holds run records only, never instruction files or
+  source the project builds.
 - Pass the resolved contract to children as text and paths in their briefs. A child
   rereads `AGENTS.md` in its own checkout and reports any difference.
 - Dreamwork handles one repository per run. Escalate multi-repository requests

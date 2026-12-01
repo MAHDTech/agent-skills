@@ -29,8 +29,11 @@ triggers above, PR delivery does not run and nothing is pushed: under
 
 ## Tools
 
-Use the T3 Code PR tools. Use the `gh` CLI only when a T3 tool is unavailable, and
-record which path served each step.
+Use the T3 Code PR tools. Use the `gh` CLI only when a T3 tool is unavailable or
+its response lacks evidence a step needs, and record which path served each step.
+For example, `pull_request_read` reports review state but not the reviewed commit,
+so read `gh api --paginate repos/{owner}/{repo}/pulls/<n>/reviews` and compare each
+review's `commit_id` with `pr.head_sha`.
 
 | Step | T3 Code tool | `gh` equivalent |
 | --- | --- | --- |
@@ -65,6 +68,7 @@ second one:
     "number": 123,
     "url": "https://github.com/<owner>/<repo>/pull/123",
     "base_branch": "<pr_base_branch>",
+    "head_branch": "<branch the PR is opened from>",
     "head_sha": "<40-hex head commit Dreamwork verified>",
     "status": "open",
     "draft": true,
@@ -81,7 +85,7 @@ second one:
 | --- | --- | --- |
 | `open` | PR created, checks not yet reported on `head_sha` | `pr_open` |
 | `ci_pending` | Checks or required review bots still running, or a CI or thread repair is in progress | `ci_pending` |
-| `changes_requested` | Waiting on the human: a human reviewer requested changes, a repair or flake budget is exhausted, a fix would change UAT-verified behaviour, or a required review bot never reviewed the head | `paused` |
+| `changes_requested` | Waiting on the human: a human reviewer requested changes, a repair or flake budget is exhausted, a fix would change UAT-verified behaviour, a required job stayed skipped after promotion, or a required review bot never reviewed the head | `paused` |
 | `ready` | Marked ready for review (`pr.draft: false`), CI green, required review bots done, every review-bot thread resolved, no human changes requested | `ci_pending` (transient) |
 | `awaiting_merge` | Ready, handed to the human or queued for auto-merge | `awaiting_merge` |
 | `merged` | Merged on GitHub | `merged`, then `completed` or `partial` |
@@ -100,16 +104,32 @@ update `status.md`, as for any other run state change (see [records](records.md)
    branch equals `pr_base_branch`, there is nothing to open a PR from: stop and ask
    the human whether to push directly (outside this manual) or create a feature
    branch at the landed commit following project branch conventions. Never push to
-   `pr_base_branch` unasked.
-2. **No duplicates.** Look for an open PR from the head branch. If one exists and
+   `pr_base_branch` unasked. Record the chosen head in `run.json` as
+   `pr.head_branch` before pushing (a `pr` with no `number` means no PR exists
+   yet). `captured_branch` stays the landing destination; every push, repair and
+   `resume` uses `pr.head_branch`.
+2. **No duplicates.** Look for an open PR from `pr.head_branch`. If one exists and
    `run.json` already records it, continue with it; if `run.json` does not, show it
    to the human and ask before reusing or replacing it.
-3. **Base advance.** If `pr_base_branch` has moved and GitHub reports conflicts, or
-   the repository requires an up-to-date branch, reconcile as a CI repair (below).
-   Merge the base into the PR branch, or rebase only when the project contract says
-   so. History rewrite needs explicit human approval and `--force-with-lease`.
-4. **Push.** Push the captured branch with upstream tracking. Never force-push
-   without explicit human approval.
+3. **Base advance.** If `pr_base_branch` has moved and a merge would conflict, or
+   the repository requires an up-to-date branch, reconcile before creation. No PR
+   exists yet, so this is not a CI repair: if `pr.head_branch` was never pushed,
+   dispatch the Implementer in reconcile mode to rebase the landed head onto
+   `origin/<pr_base_branch>`, then a fresh Reviewer on the result, and move
+   `pr.head_branch` to it only after the UAT-impact and source-checkout checks of
+   a [CI repair](#ci-gating), against the landed head. If the branch is already
+   pushed, use `base_merge` mode instead (see [CI gating](#ci-gating)). History
+   rewrite of a pushed branch needs explicit human approval and
+   `--force-with-lease`.
+4. **Push.** First list the commits the captured branch already had ahead of
+   `pr_base_branch` before `base_commit`
+   (`git log --oneline origin/<pr_base_branch>..<base_commit>`). If there are any,
+   the run never reviewed them: show them to the human and get an explicit yes
+   before pushing them or keeping `yolo: true`; until then, push nothing. Then
+   push `pr.head_branch` with upstream tracking, through the project contract's
+   command environment when its hooks need it (for example
+   `<command-env> git push -u origin <branch>`), before calling
+   `pull_request_create`. Never force-push without explicit human approval.
 5. **Create.** Open the PR against `pr_base_branch` with a title following the
    project's commit rules and the Dreamwork PR summary as the body. Unless the
    project contract sets `pr_draft_first: false`, open it as a Draft. If GitHub
@@ -194,14 +214,29 @@ the [ready stage](#ready-stage); the stages decide when a repair is dispatched.
    before dispatch; it is bounded by `workflow.max_repair_rounds`. Dispatch the
    Implementer in `ci_repair` mode in a fresh worktree reset to `pr.head_sha`, with
    every failing check and its log excerpt, every verified review-bot finding with
-   its thread, and the gate commands. The Implementer fixes them together and runs
-   all of the project's local gates on one candidate. Then dispatch a fresh
-   Reviewer on that exact candidate. When the Reviewer accepts, fast-forward the
-   captured branch in the source checkout (`git merge --ff-only <candidate>`),
-   disarm auto-merge (below), push once, set `pr.head_sha`, reply to and resolve
-   the fixed review-bot threads, and wait again.
-5. If a fix changes behaviour the human verified at UAT, do not push it: unwatch,
-   set `pr.status: changes_requested`, and ask the human to confirm the change.
+   its thread, and the gate commands. A repair can span several landed issues, so
+   the brief names issue `pr`, the affected issue IDs, and the PR-level repair
+   scope: the union of the landed issues' approved scopes with their ratified Tier
+   A and approved Tier B additions (see [role briefs](role-briefs.md)). The
+   Implementer fixes them together and runs all of the project's local gates on
+   one candidate. Then dispatch a fresh Reviewer on that exact candidate. When the
+   Reviewer accepts, and before moving any local branch or pushing:
+   - **UAT impact.** If the fix changes behaviour the human verified at UAT, stop:
+     unwatch, set `pr.status: changes_requested`, and ask the human to confirm the
+     change.
+   - **Source checkout.** Verify it is still the captured repository and clean,
+     and that `pr.head_branch` still points at `pr.head_sha`. If not, stop and ask.
+
+   Then move `pr.head_branch` to the candidate (`git merge --ff-only <candidate>`
+   when the source checkout has it checked out, otherwise
+   `git update-ref refs/heads/<pr.head_branch> <candidate> <pr.head_sha>`), disarm
+   auto-merge (below), push once, set `pr.head_sha`, reply to and resolve the fixed
+   review-bot threads, and wait again.
+5. **Base advance on an open PR.** If `pr_base_branch` moves and GitHub reports
+   conflicts, or requires an up-to-date branch, run the same repair path in
+   `base_merge` mode: the Implementer merges `origin/<pr_base_branch>` into the PR
+   head in its own worktree, without force-pushing, and a fresh Reviewer verifies
+   the merge. Rebase a pushed branch only when the project contract says so.
 6. When a budget is exhausted, unwatch, set `pr.status: changes_requested`, record
    the evidence and notify the human. Never merge to escape a red build.
 
@@ -217,26 +252,35 @@ review bots and threads are settled. Re-enable it only through the
 While `pr.draft` is `true`, CI runs without review bots, so a broken build is
 fixed before Copilot or any other review bot reviews it.
 
-1. **Check that draft checks exist.** Once the PR is created, and after each push
-   to the Draft, read the checks on `pr.head_sha` and list its workflow runs
-   (`gh run list --commit <pr.head_sha> --json name,status,conclusion`). If neither
-   shows any check or workflow run for the head, the repository runs no checks on
-   Draft PRs: [promote](#promotion) now. Never watch a Draft head with nothing to
-   report, because that watch may never wake.
-2. **Wait and repair in Draft.** Otherwise watch. Once every check on
-   `pr.head_sha` has completed, apply [CI gating](#ci-gating): rerun flakes and
-   send all real failures through one CI repair pass, pushed to the Draft.
-   Verified review-bot findings already on the head may join that pass.
-3. **Promote when green.** When every check on `pr.head_sha` has completed and
-   passed, or a wake shows that none exists for that head, promote.
+1. **Find the expected draft checks.** An empty check or run list right after
+   creation or a push is not proof that none will run: GitHub may still be
+   scheduling them. Determine the expected checks from the workflow triggers
+   (`.github/workflows/`, `gh workflow list`), the required checks and the project
+   contract, then read the checks on `pr.head_sha` and its workflow runs
+   (`gh run list --commit <pr.head_sha> --json name,status,conclusion`). Only when
+   no workflow would run for a Draft on this head, [promote](#promotion) now.
+   Never watch a Draft head with nothing expected to report, because that watch
+   may never wake.
+2. **Wait and repair in Draft.** Otherwise watch until the expected runs report.
+   Once every check on `pr.head_sha` has completed, apply [CI gating](#ci-gating):
+   rerun flakes and send all real failures through one CI repair pass, pushed to
+   the Draft. Verified review-bot findings already on the head may join that pass.
+3. **Promote when green.** When every expected check on `pr.head_sha` has
+   completed and passed, promote.
 
 ### Promotion
 
 1. Mark the PR ready for review (`pull_request_update` with `ready: true`, or
    `gh pr ready <n>`). Promotion pushes nothing.
 2. Set `pr.draft: false`, append the event, and watch. Marking the PR ready
-   starts any workflows that skip Drafts or run on `ready_for_review`, and the
-   review bots, such as Copilot, on the current head.
+   starts workflows that trigger on `ready_for_review`, and the review bots, such
+   as Copilot, on the current head. It does not rerun workflows whose
+   `pull_request` trigger omits `ready_for_review` (the default types are
+   `opened`, `synchronize` and `reopened`), so a job they skipped as a Draft stays
+   skipped on the same SHA. Never count such a skipped required or expected job as
+   a ready-stage pass. Check the triggers; a rerun reuses the Draft event and skips
+   again, so unless a rerun would evaluate the ready state, unwatch, set
+   `pr.status: changes_requested` and notify the human.
 
 ### Ready stage
 
@@ -244,9 +288,11 @@ While `pr.draft` is `false`:
 
 1. **Wait for both.** Keep watching until every check on `pr.head_sha` has
    completed and every `required_review_bots` login has reviewed that head (or the
-   missing-review rule in [review threads](#review-threads) stops the wait). Do not
-   dispatch a repair while either is still running: a push resets the head and
-   makes the review bots review again.
+   missing-review rule in [review threads](#review-threads) stops the wait). As in
+   the [draft stage](#draft-stage), an empty check list counts as complete only
+   when the workflow triggers expect no check on the ready head. Do not dispatch a
+   repair while either is still running: a push resets the head and makes the
+   review bots review again.
 2. **Triage everything.** Classify every CI failure with
    [CI gating](#ci-gating) and verify every review-bot thread with
    [review threads](#review-threads). Reply to and resolve declined threads now;
@@ -273,14 +319,26 @@ While `pr.draft` is `false`:
 Every push resets readiness: new heads bring new checks, new bot reviews and new
 threads.
 
-1. **Required review bots.** For each login in `required_review_bots`, wait until
-   it has submitted a review on `pr.head_sha`. Until all have, the PR is not ready,
-   even with green CI. This keeps `--yolo` from racing ahead of Copilot. Stop
-   waiting for a bot when every check on `pr.head_sha` has completed, no check run
-   or pending review request for that bot is still active, and the next watch wake
-   still shows no review from it on `pr.head_sha`. Then unwatch, set
-   `pr.status: changes_requested`, and notify the human that the review is missing
-   (they can request it again or waive it). Never declare ready without it.
+1. **Required review bots.** If `required_review_bots` is empty and `AGENTS.md`
+   does not opt out with `none`, treat as required every bot with a pending review
+   request, an active check or a review on the PR (for example Copilot automatic
+   review), and record them as a decision. For each required login, wait until it
+   has submitted a review on `pr.head_sha`. Until all have, the PR is not ready,
+   even with green CI. This keeps `--yolo` from racing ahead of Copilot.
+   - **Trigger.** Establish whether each bot reviews new pushes by itself (Copilot
+     does only when review on new pushes is enabled). If it does not, request or
+     re-request its review on `pr.head_sha` after each Dreamwork push
+     (`gh api -X POST repos/{owner}/{repo}/pulls/<n>/requested_reviewers`).
+   - **Missing review.** Once every check on `pr.head_sha` has completed and no
+     check run or pending review request for that bot is active, read the PR
+     afresh (`pull_request_read` plus the reviews read in [tools](#tools)). If the
+     bot still has no review on `pr.head_sha`, do not wait for another wake:
+     unwatch, set `pr.status: changes_requested`, and notify the human that the
+     review is missing (they can request it again or waive it). A bot check that
+     stays `in_progress` with no update on later wakes after everything else has
+     settled is stalled; handle it the same way.
+
+   Never declare ready without every required review.
 2. **Read every unresolved thread** with `pull_request_read` and
    `include: ["threads"]`, including outdated ones.
 3. **Review-bot threads** (Copilot and other bot accounts). Verify each claim
@@ -314,11 +372,15 @@ review requests changes. Then:
   `awaiting_merge`, unwatch, and notify the human with the PR link, the check
   summary, any human threads, and Milestone status (open and closed issue counts).
   The human reviews, approves and merges.
-- **`--yolo` (`yolo: true`).** Merge with `pull_request_merge`, passing
-  `expectedHeadSha: pr.head_sha` and the project's `pr_merge_method` (or the
-  repository default). If GitHub cannot merge yet but its rules will allow it once
-  satisfied, enable auto-merge (`auto: true`, or `gh pr merge --auto`) and keep the
-  watch until it merges.
+- **`--yolo` (`yolo: true`).** Perform a fresh normal merge with
+  `pull_request_merge`, passing `auto: false`, `expectedHeadSha: pr.head_sha` and
+  the project's `pr_merge_method` (or the repository default). If GitHub cannot
+  merge yet, keep watching and merge this way once it can. GitHub checks
+  `expectedHeadSha` when auto-merge is enabled, not when it later merges, so
+  enable auto-merge (`auto: true`, or `gh pr merge --auto`) only when enforced
+  branch protection stops an unverified new head from merging (for example,
+  required checks plus approval of the most recent push); record that evidence as
+  a decision and keep the watch until it merges.
 - **Protection needs a human.** If branch protection requires a human approval that
   normal merge or auto-merge cannot satisfy, refuse `--admin`, set
   `pr.status: awaiting_merge`, unwatch, and tell the human plainly what approval is
@@ -332,7 +394,10 @@ Dreamwork did not push, downgrade to the default mode as
 
 1. Set `pr.status: merged` and run status `merged`.
 2. Confirm each landed issue closed. If one stayed open (for example, the base is
-   not the default branch), close it with `set_issue_state`, citing the merged PR.
+   not the default branch), report it and ask the human for explicit permission
+   before closing it with `set_issue_state`, citing the merged PR. Standing
+   authority closes issues only under `close_on_landing` (see
+   [autonomy](autonomy.md)).
 3. Milestone: read its open issue count
    (`gh api repos/{owner}/{repo}/milestones/<number>`). With `yolo: true`, close it
    only when every issue in it is closed
@@ -361,6 +426,11 @@ pushed):
 When the run status is `pr_open`, `ci_pending`, `awaiting_merge`, `merged` or
 `paused` with a `pr` recorded, `status` and `resume` read the PR before anything
 else.
+
+On `stop <run-id>` during PR delivery, disable any armed auto-merge
+(`gh pr merge <n> --disable-auto`) and unwatch before marking the run `paused`.
+After an explicit `resume`, rearm the watch and repeat every readiness check on the
+current head before merging or enabling auto-merge again.
 
 `status` only reports: it describes what GitHub shows (for example "merged on
 GitHub; `resume` will finish closure") and never changes `run.json`, issues,

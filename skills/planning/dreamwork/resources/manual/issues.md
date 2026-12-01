@@ -36,7 +36,8 @@ pairs its issue tools with the `gh` CLI:
 | Close or reopen an issue | T3 `set_issue_state` |
 | Create an issue with milestone, labels, parent and dependencies | `gh issue create --milestone --label --parent --blocked-by` |
 | Edit milestone, labels, sub-issues and dependencies | `gh issue edit --milestone --add-label --remove-label --add-sub-issue --add-blocked-by` |
-| List and filter issues with metadata | `gh issue list --json number,title,state,labels,milestone,blockedBy,blocking,subIssues` |
+| List and filter issues with metadata | `gh issue list --limit <n> --json number,title,state,labels,milestone,blockedBy,blocking,subIssues` |
+| List milestones | `gh api --paginate "repos/{owner}/{repo}/milestones?state=all"` |
 | Create, update or close a milestone | `gh api repos/{owner}/{repo}/milestones` |
 
 Identify each issue as `#<number>`. Store `number`, `url` and `key` (for example
@@ -46,8 +47,8 @@ Identify each issue as `#<number>`. Store `number`, `url` and `key` (for example
 
 - **Milestones** are the delivery batch and the epic container. A milestone selection
   runs the milestone's open issues. List milestones with
-  `gh api repos/{owner}/{repo}/milestones` and their issues with
-  `gh issue list --milestone "<name>" --state open`.
+  `gh api --paginate repos/{owner}/{repo}/milestones` and their issues with
+  `gh issue list --milestone "<name>" --state open --limit <n>`.
 - **Labels** select orthogonal slices (area, priority, size) and carry optional
   workflow tags. The project contract may name an `active_label` for issues in a
   running Dreamwork run and a `parked_label` for parked ones. Without them,
@@ -62,8 +63,14 @@ Identify each issue as `#<number>`. Store `number`, `url` and `key` (for example
 Resolve one of: explicit `#<number>` lists, a milestone, labels, a parent issue with
 sub-issues, or a fresh prompt.
 
-- Several labels mean their intersection (`gh issue list --label a --label b`) unless
-  the human asks for a union.
+- Several labels mean their intersection
+  (`gh issue list --label a --label b --limit <n>`) unless the human asks for a
+  union.
+- Enumerate completely before freezing a selection or its dependencies.
+  `gh issue list` returns 30 results by default: pass `--limit` and confirm the
+  result count is below it (or matches a total such as the milestone's
+  `open_issues`), and read list APIs with `gh api --paginate`. A possibly truncated
+  list blocks approval.
 - Show the resolved list before approval. Summarise already-closed matches
   separately. An explicitly selected closed issue needs new scope, not automatic
   reimplementation.
@@ -127,12 +134,16 @@ run, limited to what the plan lists:
 
 It grants no `git push`, pull request creation or release publication.
 
-Create items one at a time and record each new milestone or issue number in
-`run.json` immediately, before creating the next. On `resume` or after a failure,
-read `run.json`, then check GitHub for an open item with the same title in the same
-milestone before creating anything, so a retry never creates duplicates. If creation
-fails partway, stop, report what exists and what is missing, and complete the rest
-on `resume`.
+Every created issue body and milestone description ends with a stable marker,
+`<!-- dreamwork:run=<run-id>:draft=<draft-id> -->`. Create items one at a time and
+record each new milestone or issue number in `run.json` immediately, before
+creating the next. On `resume` or after a failure, read `run.json`, then search
+GitHub for the marker across all states (`gh issue list --state all` with `body`
+in `--json`, and `gh api --paginate "repos/{owner}/{repo}/milestones?state=all"`,
+both fully enumerated) before creating anything, so a retry never creates
+duplicates. Exactly one match is adopted and recorded; more than one stops for the
+human. Never match by title. If creation fails partway, stop, report what exists
+and what is missing, and complete the rest on `resume`.
 
 ### During the run
 

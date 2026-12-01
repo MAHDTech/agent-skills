@@ -22,10 +22,12 @@ against: the current run-branch head, or the PR head in `ci_repair` mode.
 Every brief starts with:
 
 ```text
-Act as Dreamwork <role> for run <run-id>, issue <#number or "run">.
+Act as Dreamwork <role> for run <run-id>, issue <#number, "run" or "pr">.
 Read and follow the child contract: <absolute path>.
 Templates: receipt <absolute path>, preflight <absolute path>.
-Repository: <canonical path>. Approval hash: <64-hex approval_hash>.
+Repository: <canonical path>. Approval hash: <64-hex approval_hash, or before
+Gate 1 "proposal <proposal_hash>" for a council plan review or "unapproved" for
+planning research>.
 Run base commit: <40-hex base_commit, the captured landing branch HEAD>.
 Project contract: <resolved facts, or absolute path to the plan.md section>.
 Outputs (absolute paths in the source checkout's local state): receipt <path>,
@@ -55,7 +57,8 @@ Scope: <absolute scopes.json path>, plus logged Tier A and approved Tier B
 additions: <list>.
 Task base: <full commit and tree: current run-branch head, or PR head in ci_repair>.
 Mode: <initial | repair round N of M | reconcile onto <commit> | UAT repair |
-ci_repair round N of M on PR #<number> at <head SHA>>.
+ci_repair round N of M on PR #<number> at <head SHA> |
+base_merge of <base commit> into PR #<number> at <head SHA>>.
 Gates to run: <gate IDs from gates.json>. Visual capture: <states to capture, or none>.
 Findings to address: <paths, or none>.
 
@@ -76,12 +79,24 @@ tree, changed paths and honest gate results.
 In reconcile mode: rebase onto the named commit, resolve conflicts within scope,
 rerun the listed gates, and list each conflict resolution in the summary.
 
+In ci_repair and base_merge modes the brief names issue `pr`, lists the affected
+issue IDs, and gives the PR-level repair scope: the union of the landed issues'
+approved scopes with their ratified Tier A and approved Tier B additions. Record
+the affected issue IDs under `extensions.affected_issues`.
+
 In ci_repair mode (after UAT, while the PR is open): the findings are failing CI
 checks with their log excerpts, or review-bot comments the Architect verified
 against the source. Reset to the named PR head, fix only those findings within
 scope, and commit on top so the result fast-forwards the PR branch. Never push,
 reply to or resolve review threads; the Architect does. Rerun the listed gates and
 say in the summary whether the fix changes any behaviour the human verified at UAT.
+
+In base_merge mode (only when an already-pushed PR branch must take the advanced
+`pr_base_branch` without a force-push): reset to the named PR head, merge the named
+base commit into it in your own worktree, resolve conflicts within the PR-level
+repair scope, rerun the listed gates, and list each conflict resolution in the
+summary. Never push; a fresh Reviewer verifies the merge before the Architect
+publishes it.
 
 ## Reviewer
 

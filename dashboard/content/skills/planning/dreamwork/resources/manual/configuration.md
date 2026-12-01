@@ -90,9 +90,12 @@ user names a model outside the short list, confirm it and its options with
 catalog search before accepting it. Never offer a provider instance, model, option
 key or value that these checks did not return.
 
-If the remaining provider instances serve fewer than two distinct model families,
-no valid council is possible. Stop the wizard, tell the user which families are
-available, and ask them to enable or sign in to another provider. Planning cannot
+If the short lists show fewer than two distinct model families, search the model
+catalog, or let the user name more models and validate them the same way, before
+concluding. Only if the healthy provider instances still serve fewer than two
+families is no valid council possible. Then stop the wizard, tell the user which
+families are available, and ask them to enable or sign in to another provider.
+Planning cannot
 continue until a second family is available or the user supplies a config path.
 
 Ask one step at a time. Give a recommended default at each step and wait for the
@@ -100,7 +103,10 @@ answer before moving on.
 
 1. **Save location.** `~/.agents/dreamwork.json` (user-wide, recommended: every
    repository shares it) or `.agents/dreamwork.json` (project-local, layered over
-   any user file as [resolution](#resolution) describes).
+   any user file as [resolution](#resolution) describes). If the user picks the
+   project-local file and `git check-ignore .agents/dreamwork.json` shows it is not
+   ignored, ask them to commit it or git-ignore it before Gate 1, so it never leaves
+   an untracked file blocking the clean checkout execution needs.
 2. **Roles.** For `researcher`, `implementer` and `reviewer` in turn, a primary
    target and optional fallbacks in preference order. Recommend a Reviewer from a
    different model family than the Implementer.

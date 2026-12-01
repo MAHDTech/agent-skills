@@ -176,12 +176,14 @@ must be an explicit human message naming or clearly accepting that proposal;
 invocation alone is not approval.
 
 The approved `proposal_hash` becomes the run's `approval_hash`. Write
-`approval.json`, freeze the four proposal files, and create the run branch at
-`base_commit` with no other commits (records manual). Then use the scoped GitHub
-write authority: create the approved milestone and draft issues one at a time,
-recording each number in `run.json` before creating the next, set milestones,
-labels and `blockedBy` links, apply `active_label`, and link the issues to the
-thread (issues manual). After this point, run without the human.
+`approval.json`, freeze the four proposal files, and, for a delivery run, create
+the run branch at `base_commit` with no other commits (records manual). An audit
+creates no run branch. Then use the scoped GitHub write authority: create the
+approved milestone and draft issues one at a time, recording each number in
+`run.json` before creating the next, set milestones, labels and `blockedBy` links,
+apply `active_label`, and link the issues to the thread (issues manual). An audit's
+proposed follow-up issues are not created here; they wait for UAT approval (UAT
+manual). After this point, run without the human.
 
 ## 4. Execute each issue
 
@@ -225,8 +227,10 @@ dispatched and audit findings are reported, not fixed.
 
 When every issue is staged or parked, dispatch the Reviewer target in a fresh
 worktree to run the plan's final gates at the run-branch head. That worktree becomes
-the UAT checkout. Build the UAT packet in local state and notify the human (UAT
-manual). Stop owned services before ending the turn.
+the UAT checkout. For an audit, run verification checks the accepted report at
+`base_commit` instead, with no run branch and no delivery-branch writes. Build the
+UAT packet in local state and notify the human (UAT manual). Stop owned services
+before ending the turn.
 
 ## 6. Gate 2: UAT
 
@@ -250,7 +254,9 @@ and fast-forward. Landing adds no commit of its own. For each landed issue, remo
 
 Only when the human asks for it after UAT, or `run.json` has `yolo: true`:
 
-1. Push the captured branch and open a PR against `pr_base_branch` whose body is
+1. Push the PR head branch (`pr.head_branch`, normally the captured branch) after
+   the human authorises any commits it already had ahead of `pr_base_branch`, and
+   open a PR against `pr_base_branch` whose body is
    the Dreamwork PR summary: `Closes #N` for landed issues, per-issue summary, final
    gate results, council score tables, repair and fallback counts, and key Tier A
    and B decisions. Open it as a Draft unless the project sets
@@ -258,8 +264,9 @@ Only when the human asks for it after UAT, or `run.json` has `yolo: true`:
    `pr` in `run.json`, including `draft`.
 2. While it is a Draft, wait for the draft-triggered checks. Real failures go
    through the Implementer in `ci_repair` mode and a fresh Reviewer, and are pushed
-   to the Draft, so review bots never review a broken build. If no check runs on
-   the Draft head, promote at once.
+   to the Draft, so review bots never review a broken build. Promote at once only
+   when the workflow triggers show no check is expected on the Draft head; one
+   empty read is not proof.
 3. When draft CI is green, mark the PR ready for review and record
    `pr.draft: false`. Wait until both the ready-stage checks and every
    `required_review_bots` login have settled on the current head.
@@ -269,8 +276,9 @@ Only when the human asks for it after UAT, or `run.json` has `yolo: true`:
    evidence and no push. A ready-stage CI failure that draft CI can verify converts
    the PR back to Draft before the push. Never resolve a thread without a reply,
    and never touch human reviewer threads without human direction.
-5. By default, notify the human to approve and merge. With `yolo: true`, merge
-   normally or enable GitHub auto-merge on the verified head, never with `--admin`.
+5. By default, notify the human to approve and merge. With `yolo: true`, perform a
+   fresh normal merge guarded by the verified head SHA, using GitHub auto-merge
+   only when enforced branch protection preserves that guard, never `--admin`.
 
 See the [pull request](resources/manual/pull-request.md) manual.
 
@@ -289,7 +297,9 @@ See the [pull request](resources/manual/pull-request.md) manual.
   provider state before any dispatch. Consume each receipt once. Missing local data
   means reconstruction, not replaying ambiguous side effects.
 - `stop` cancels active children with `task_cancel`, stops owned services,
-  preserves worktrees, branches and evidence, and marks the run paused. Resuming
-  needs an explicit request.
+  preserves worktrees, branches and evidence, and marks the run paused. During PR
+  delivery it first disables any armed auto-merge (`gh pr merge <n> --disable-auto`)
+  and unwatches the PR. Resuming needs an explicit request, and fresh readiness
+  checks on the current head before any merge or auto-merge is armed again.
 - Request secrets with the host's secret-request tool, never chat or files. Store
   no secrets in records.

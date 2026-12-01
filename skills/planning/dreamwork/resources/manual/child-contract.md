@@ -6,7 +6,9 @@ output paths. These rules apply to every role.
 ## Boundaries
 
 - Do only your brief. Do not spawn agents, merge, push, publish, or edit plans,
-  issue status or other roles' records.
+  issue status or other roles' records. The one merge exception is a `base_merge`
+  brief: merge only the named base commit into your own worktree's branch, and
+  never push it.
 - Stay read-only on GitHub. Never create, edit, label, comment on, close, reopen or
   merge GitHub issues, milestones or pull requests, and never resolve review
   threads. Reading them is fine when your brief needs it. The Architect makes every
@@ -31,12 +33,16 @@ output paths. These rules apply to every role.
 - Repository files live in your checkout. Refer to them by repository-relative
   paths.
 - Run records live in git-ignored local state in the source checkout, under
-  `.agents/dreamwork/<run-id>/`. They are absent from your checkout. Read your
-  inputs and write your outputs through the absolute paths in your brief, and never
-  copy local state into your checkout or commit it.
+  `<local_state_dir>/<run-id>/` (default `.agents/dreamwork/<run-id>/`). They are
+  absent from your checkout. Read your inputs and write your outputs through the
+  absolute paths in your brief, and never copy local state into your checkout or
+  commit it.
 - Inside JSON and Markdown, record local-state files by their canonical
   `.agents/dreamwork/<run-id>/...` path and repository files by their
-  repository-relative path. No host absolute paths, process handles or secrets.
+  repository-relative path. The canonical prefix is a logical name: it always
+  means the run directory under the project's configured `local_state_dir` in the
+  source checkout, even when that directory is not `.agents/dreamwork`. No host
+  absolute paths, process handles or secrets.
 
 ## Progress
 
@@ -96,8 +102,10 @@ paths in your brief.
 - Keep every template key. Use full commit and tree hashes. Put role-specific data
   under `extensions`, not new top-level keys.
 - Copy `approval_hash` and `base_commit` (the run base commit) from your brief
-  header, and set `issue_id` to the GitHub issue as `#<number>` (or `run` for
-  run-level work).
+  header. Before Gate 1, `approval_hash` holds the reviewed `proposal_hash` for a
+  council plan review, or `null` when the header says `unapproved`. Set `issue_id`
+  to the GitHub issue as `#<number>`, `run` for run-level work, or `pr` for a PR
+  delivery repair (list the affected issues under `extensions.affected_issues`).
 - Follow the path rules above, so the Architect can verify every artifact hash
   against the file at its canonical path.
 - `artifacts` lists `{path, sha256}` for every supporting file except the receipt.

@@ -42,7 +42,8 @@ are unique safe path components, conventionally `<slug>-<yyyymmdd>-<nn>`.
 Children work in their own worktrees, where local state is absent. They read and
 write it in the source checkout through the absolute paths in their brief and
 record those files by canonical `.agents/dreamwork/<run-id>/...` paths (see the
-[child contract](child-contract.md)).
+[child contract](child-contract.md)). That prefix is logical: the Architect maps it
+to `<local_state_dir>/<run-id>/` when the project configures another directory.
 
 ## Approval identity
 
@@ -51,8 +52,17 @@ A proposal is the four files `config.json`, `gates.json`, `plan.md` and
 in that lexicographic order, with bare filenames and LF line endings:
 
 ```bash
-(cd "<local_state_dir>/<run-id>" && sha256sum config.json gates.json plan.md scopes.json) | sha256sum | awk '{print $1}'
+(
+  set -euo pipefail
+  cd "<local_state_dir>/<run-id>"
+  digests="$(sha256sum config.json gates.json plan.md scopes.json)"
+  test "$(printf '%s\n' "$digests" | grep -c .)" -eq 4
+  printf '%s\n' "$digests" | sha256sum | awk '{print $1}'
+)
 ```
+
+It prints no hash and exits nonzero if the directory or any of the four files is
+missing. Never use output from a failed run as an identity.
 
 1. **Proposal snapshot.** Before showing a proposal to the human, compute its
    `proposal_hash` and copy the four files with their individual SHA-256 digests
@@ -73,11 +83,15 @@ in that lexicographic order, with bare filenames and LF line endings:
    `number`, `id` (`#<number>`) and `url`, before creating the next one, so `resume`
    never creates duplicates. Already-existing selected issues map to themselves.
    Record a created milestone under `milestone` the same way.
-6. **Run branch.** Create it at the approved base with no other commits:
-   `git branch <run-branch> <base_commit>`.
+6. **Run branch.** For a delivery run, create it at the approved base with no
+   other commits: `git branch <run-branch> <base_commit>`. An audit has none.
 
-Before every dispatch, the Architect recomputes the hash over the run directory and
-compares it with `approval_hash`. A mismatch stops dispatch until reconciled.
+Before every dispatch after Gate 1, the Architect recomputes the hash over the run
+directory and compares it with `approval_hash`. A mismatch stops dispatch until
+reconciled. Planning dispatches before Gate 1 have no `approval_hash`: a council
+plan review's brief and receipt carry the reviewed `proposal_hash` in its place,
+and a planning Researcher dispatched before any proposal exists is marked
+`unapproved` in its brief and `null` in its receipt.
 
 ## Live state (`run.json`, version 3)
 
@@ -126,9 +140,13 @@ compares it with `approval_hash`. A mismatch stops dispatch until reconciled.
   comment URL. Issue `status` is one of `queued`, `implementing`, `in_review`,
   `council`, `staged`, `parked`, `blocked_by_parked` or `landed`.
 - `pr` is `null` until PR delivery starts, then
-  `{ number, url, base_branch, head_sha, status, draft, watch_active,
-  ci_repair_round, flake_reruns }`. `pr.status` is one of `open`, `ci_pending`,
-  `changes_requested`, `ready`, `awaiting_merge`, `merged` or `closed`. `pr.draft`
+  `{ number, url, base_branch, head_branch, head_sha, status, draft, watch_active,
+  ci_repair_round, flake_reruns }`. `pr.head_branch` is the branch the PR is opened
+  from: the captured branch, or a feature branch when the captured branch equals
+  `pr_base_branch`. `captured_branch` stays the landing destination; pushes,
+  repairs and `resume` use `pr.head_branch`. `pr.status` is one of `open`,
+  `ci_pending`, `changes_requested`, `ready`, `awaiting_merge`, `merged` or
+  `closed`. `pr.draft`
   is a boolean: `true` while the PR is a Draft on GitHub, `false` once it is ready
   for review. `status` and `resume` use it to tell the draft stage from the ready
   stage across restarts (see [pull request](pull-request.md#draft-stage)).
@@ -167,15 +185,19 @@ consuming:
   Implementer `ready_for_review`; Reviewer and council `accepted` or
   `changes_requested`; Researcher and run verification `completed`; any role may
   report `command_pending` or `blocked`;
-- `issue_id` is the dispatched GitHub issue as `#<number>` (or `run`), and
-  `approval_hash`, `base_commit`, `candidate_commit` and `candidate_tree` match the
-  dispatch, with full hashes;
+- `issue_id` is the dispatched GitHub issue as `#<number>`, `run`, or `pr` for a
+  PR delivery repair (with the affected issues under `extensions.affected_issues`),
+  and `approval_hash` (the reviewed `proposal_hash` or `null` for planning
+  dispatches before Gate 1), `base_commit`, `candidate_commit` and
+  `candidate_tree` match the dispatch, with full hashes;
 - paths are repository-relative for repository files and canonical
   `.agents/dreamwork/<run-id>/...` for local-state files, with no host absolute
   paths;
 - `changed_paths` within the issue's scope, its declared boundaries (log each
   boundary addition from `extensions.scope_additions` as a Tier A decision) and
-  approved Tier B additions;
+  approved Tier B additions; for `pr`, within the PR-level repair scope (the union
+  of the landed issues' approved scopes and their ratified Tier A and approved
+  Tier B additions);
 - every required gate present with reliable exit evidence on the matching revision,
   and the artifact hashes matching the files;
 - services torn down, and a clean worktree where gates require it.
@@ -273,8 +295,10 @@ Never publish raw logs, machine paths, process handles or secrets.
 
 ## Retention
 
-Keep the initiating checkout and `<local_state_dir>/<run-id>/` until every landing
-comment and, when requested, the Dreamwork PR summary are published on GitHub.
+Keep the initiating checkout and `<local_state_dir>/<run-id>/` until the run
+reaches a terminal status (`completed`, `partial` or `abandoned`), or the human
+explicitly ends delivery and accepts losing recovery. Publishing the landing
+comments or the PR summary is not enough: delivery may still need the records.
 After that, offer cleanup; delete local state only when the human agrees. A run
 the human abandons keeps its local state until the human says otherwise. GitHub
 issues and milestones are never deleted to tidy up a run.

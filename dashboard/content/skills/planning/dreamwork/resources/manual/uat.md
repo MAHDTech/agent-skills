@@ -23,7 +23,8 @@ When every issue is staged or parked:
    or spans issues, park the run's remaining work as not converged and report it.
 3. Keep that worktree. It is the UAT checkout. Record its path and head locally.
 
-For audits there is no run branch; the accepted report is the UAT subject.
+For audits there is no run branch: run verification checks the accepted report at
+`base_commit`, and that report is the UAT subject.
 
 ## The packet
 
@@ -110,7 +111,7 @@ Only after explicit UAT approval, in the captured source checkout:
    [final run status](@/skills/planning/dreamwork/resources/manual/records.md#final-run-status)).
 6. Verify all owned services are stopped. List the remaining worktrees and the run
    branch, and offer to clean them up. Keep the initiating checkout and its local
-   state until the landing comments (and any PR summary) are on GitHub.
+   state until the run is terminal (see [retention](@/skills/planning/dreamwork/resources/manual/records.md#retention)).
 7. If the human asked for PR delivery, or `run.json` has `yolo: true`, continue
    with [pull request delivery](@/skills/planning/dreamwork/resources/manual/pull-request.md). CI and review-bot fixes found
    there dispatch the Implementer in `ci_repair` mode, then a fresh Reviewer.
