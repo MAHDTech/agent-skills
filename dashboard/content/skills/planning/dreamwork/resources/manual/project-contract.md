@@ -33,9 +33,9 @@ the human one question at a time with a recommendation, and offer the exact
 | `active_label` | Label applied to issues while a run works on them | none: no workflow label |
 | `parked_label` | Label applied to issues the run parks | none: no workflow label |
 | `pr_base_branch` | Branch the delivery pull request targets | the repository's default branch |
-| `required_review_bots` | Bot logins whose review must arrive on the current head commit before merge | none listed: discover configured automatic bot reviews (for example Copilot) during planning and on the PR (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#review-threads)); `none` in `AGENTS.md` opts out |
+| `required_review_bots` | Bot logins whose pull request review must arrive on the current head commit before merge; check-only integrations stay under CI gating | none listed: discover bots with review requests, submitted reviews or confirmed automatic review (for example Copilot) during planning and on the PR (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#review-threads)); `none` in `AGENTS.md` opts out |
+| `review_bot_stale_minutes` | How long a required review bot's check may stay `in_progress` with no update, once every other check on the head has completed, before it counts as stalled (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#review-threads)) | `15` |
 | `pr_merge_method` | `merge`, `squash` or `rebase` | the method the repository allows; ask if it allows several |
-| `review_bot_stale_minutes` | How long a required review bot's check may stay `in_progress` with no update while required CI is green before it counts as stalled (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#review-threads)) | `15` |
 | `pr_draft_first` | Whether the delivery pull request opens as a Draft and clears CI before it is marked ready for review (`true`), or opens ready for review (`false`); see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#draft-stage) | `true` (falls back to ready for review if the repository's GitHub plan rejects Draft pull requests) |
 | Commits | Message convention, hook environment, attribution | the repository's existing history style |
 | Evidence | Path portability, secret handling, what stays local | repository-relative paths for repository files, `.agents/dreamwork/<run-id>/...` paths for local state, no secrets, run records and raw logs never committed |
@@ -54,13 +54,19 @@ Defaults are generic conveniences. State them in the plan so approval covers the
   independence, landing), this skill wins; raise the conflict in the plan.
 - Resolve paths against the initiating repository root and reject anything that
   escapes it after resolving symlinks.
-- Local state must be git-ignored before the run writes to it: confirm with
-  `git check-ignore <local_state_dir>/<run-id>/plan.md` before creating any run
-  file. If it is not ignored, propose a `.gitignore` entry or a local
-  `.git/info/exclude` rule in chat, apply it only on the human's yes, verify it
-  with `git check-ignore`, and only then create the run directory; record the setup
-  in `plan.md`. Local state holds run records only, never instruction files or
-  source the project builds.
+- Local state must be git-ignored before the run writes to it. Before creating
+  any run file, confirm that the run directory itself is excluded, not only some
+  file types: `git check-ignore -v <local_state_dir>/<run-id>/` and representative
+  paths such as `<local_state_dir>/<run-id>/run.json` and
+  `<local_state_dir>/<run-id>/logs/probe.log` must all match a rule that names
+  the directory or a parent of it. A pattern such as `*.md` that ignores only
+  some records does not count. If it is not ignored, propose a directory rule in
+  the local exclude file (`git rev-parse --git-path info/exclude`, for example
+  `/.agents/dreamwork/`) in chat; prefer it to a `.gitignore` entry, which would
+  leave an uncommitted change that blocks the clean checkout execution needs.
+  Apply it only on the human's yes, verify it with the same probe, and only then
+  create the run directory; record the setup in `plan.md`. Local state holds run
+  records only, never instruction files or source the project builds.
 - Host tools such as T3 Code's PR tools run `git push` outside the project's
   shells. When the repository's `pre-push` hooks depend on the command environment
   (for example a Nix or `devenv` shell, a virtualenv or a container wrapper), push
@@ -82,9 +88,9 @@ placeholders.
 - Local state: `.agents/dreamwork` (git-ignored; run records are never committed).
 - Issues: GitHub Issues and Milestones on `<owner>/<repo>`.
 - Closing policy: `pr_merge`; active label: `<label or none>`; parked label: `<label or none>`.
-- Pull requests: base branch `<branch>`; required review bots: `<logins or none>`; merge method: `<merge, squash or rebase>`; draft first: `<true or false>`; review bot stale minutes: `<minutes>`.
+- Pull requests: base branch `<branch>`; required review bots: `<logins or none>`; review bot stale minutes: `<minutes>`; merge method: `<merge, squash or rebase>`; draft first: `<true or false>`.
 - Command environment: <how to run commands>.
-- Gates: per issue: <per change type>; final: <list>; hooks: <command>.
+- Gates: <checks per change type> for each issue, <list> as final gates, and <command> for hooks.
 - Services: <start, readiness, isolation variables, teardown>.
 - UAT launch: <command, checkout, URL or window, teardown>.
 - Visual capture: <screenshot or recording method>.

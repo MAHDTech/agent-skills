@@ -149,15 +149,18 @@ and a planning Researcher dispatched before any proposal exists is marked
   comment URL. Issue `status` is one of `queued`, `implementing`, `in_review`,
   `council`, `staged`, `parked`, `blocked_by_parked` or `landed`.
 - `pr` is `null` until PR delivery starts, then
-  `{ number, url, base_branch, head_branch, head_sha, status, draft, watch_active,
-  ci_repair_round, flake_reruns }`. `pr.head_branch` is the branch the PR is opened
-  from: the captured branch, or a feature branch when the captured branch equals
-  `pr_base_branch`. `captured_branch` stays the landing destination; pushes,
-  repairs and `resume` use `pr.head_branch`. `pr.status` is one of `open`,
-  `ci_pending`, `changes_requested`, `ready`, `awaiting_merge`, `merged` or
-  `closed`. `pr.draft`
-  is a boolean: `true` while the PR is a Draft on GitHub, `false` once it is ready
-  for review. `status` and `resume` use it to tell the draft stage from the ready
+  `{ number, url, base_branch, base_remote, base_sha, push_remote, head_branch,
+  head_sha, status, draft, watch_active, ci_repair_round, flake_reruns }`, with
+  `number` and `url` `null` until the PR exists. `base_remote` and `push_remote`
+  are the resolved remotes for the base and head branches, and `base_sha` is the
+  base commit last fetched and pinned (see
+  [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#opening-the-pr)). `pr.head_branch` is the branch
+  the PR is opened from: the captured branch, or a feature branch when the
+  captured branch equals `pr_base_branch`. `captured_branch` stays the landing
+  destination; pushes, repairs and `resume` use `pr.head_branch`. `pr.status` is
+  one of `open`, `ci_pending`, `changes_requested`, `ready`, `awaiting_merge`,
+  `merged` or `closed`. `pr.draft` is a boolean: `true` while the PR is a Draft on
+  GitHub, `false` once it is ready for review. `status` and `resume` use it to tell the draft stage from the ready
   stage across restarts (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#draft-stage)).
 
 Append an event (timestamp, issue, transition, reason, revisions, evidence paths)
@@ -227,8 +230,19 @@ consuming:
   approved Tier B additions; for `pr`, within the PR-level repair scope (the union
   of the landed issues' approved scopes and their ratified Tier A and approved
   Tier B additions);
-- every required gate present with reliable exit evidence on the matching revision,
-  and the artifact hashes matching the files;
+- for a `base_merge` or PR-level reconcile candidate, scope applies to
+  Dreamwork's own edits and conflict resolutions, not to what the base imported.
+  First verify the imported base revision: it equals the pinned `pr.base_sha`
+  (`extensions.imported_base`), the merge candidate's second parent is that
+  commit, and a rebased candidate descends from it. Then, for each path that
+  differs between the old PR head and the candidate, the path is an upstream
+  import, allowed outside the scope, when its content in the candidate equals
+  `pr.base_sha` (`git diff --quiet <pr.base_sha> <candidate> -- <path>`). Every
+  other changed path must lie within the PR-level repair scope;
+- every required gate assigned to the receipt's role (its `run_by` in
+  `gates.json`, plus any gate the brief adds, such as `final`-tier gates in
+  `ci_repair`) present with reliable exit evidence on the matching revision, and
+  the artifact hashes matching the files;
 - services torn down, and a clean worktree where gates require it.
 
 Consume a receipt once. Preserve stale or duplicate receipts but never advance state
@@ -316,7 +330,10 @@ Never publish raw logs, machine paths, process handles or secrets.
   `landed` until PR delivery runs or the human closes it out.
 - PR delivery moves it through `pr_open`, `ci_pending`, `awaiting_merge` and
   `merged` (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md)).
-- The run ends after the PR merges, right after landing under
+- An audit has no landing or PR: it ends `completed` once the UAT-approved
+  report is delivered and any follow-up issues the human approved at UAT are
+  created (see [UAT and landing](@/skills/planning/dreamwork/resources/manual/uat.md#audits)).
+- A delivery run ends after the PR merges, right after landing under
   `closing_policy: close_on_landing` with no PR delivery requested, or when the
   human closes out a `pr_merge` run resting at `landed`. In every case it ends
   `completed` when every selected issue landed, or `partial` when only a subset

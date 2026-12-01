@@ -58,7 +58,8 @@ additions: <list>.
 Task base: <full commit and tree: current run-branch head, or PR head in ci_repair>.
 Mode: <initial | repair round N of M | reconcile onto <commit> | UAT repair |
 ci_repair round N of M on PR #<number> at <head SHA> |
-base_merge of <base commit> into PR #<number> at <head SHA>>.
+base_merge of <pinned base SHA> into PR #<number, or "none yet" with branch
+<pr.head_branch>> at <head SHA>>.
 Gates to run: <gate IDs from gates.json>. Visual capture: <states to capture, or none>.
 Findings to address: <paths, or none>.
 
@@ -79,10 +80,12 @@ tree, changed paths and honest gate results.
 In reconcile mode: rebase onto the named commit, resolve conflicts within scope,
 rerun the listed gates, and list each conflict resolution in the summary.
 
-In ci_repair and base_merge modes the brief names issue `pr`, lists the affected
-issue IDs, and gives the PR-level repair scope: the union of the landed issues'
-approved scopes with their ratified Tier A and approved Tier B additions. Record
-the affected issue IDs under `extensions.affected_issues`.
+In ci_repair and base_merge modes, and in reconcile mode during PR delivery, the
+brief names issue `pr`, lists the affected issue IDs, and gives the PR-level
+repair scope: the union of the landed issues' approved scopes with their ratified
+Tier A and approved Tier B additions. Before the PR exists, the brief says
+`PR: none yet` and names `pr.head_branch` pinned at `pr.head_sha` instead of a PR
+number. Record the affected issue IDs under `extensions.affected_issues`.
 
 In ci_repair mode (after UAT, while the PR is open): the findings are failing CI
 checks with their log excerpts, or review-bot comments the Architect verified
@@ -93,10 +96,14 @@ say in the summary whether the fix changes any behaviour the human verified at U
 
 In base_merge mode (only when an already-pushed PR branch must take the advanced
 `pr_base_branch` without a force-push): reset to the named PR head, merge the named
-base commit into it in your own worktree, resolve conflicts within the PR-level
-repair scope, rerun the listed gates, and list each conflict resolution in the
-summary. Never push; a fresh Reviewer verifies the merge before the Architect
-publishes it.
+pinned base commit into it in your own worktree, and record that commit under
+`extensions.imported_base`. Files the base changed arrive unchanged as upstream
+imports and may lie outside the repair scope; keep your own edits and conflict
+resolutions within the PR-level repair scope. Rerun the listed gates and list each
+conflict resolution in the summary. Never push; a fresh Reviewer verifies the
+merge, including that every out-of-scope path matches the pinned base, before the
+Architect publishes it. A PR-level reconcile rebases onto the pinned base under the
+same rules.
 
 ## Reviewer
 
@@ -120,9 +127,11 @@ required gates passed; otherwise changes_requested or blocked.
 ## Run verification
 
 ```text
-Run-branch head: <full commit and tree>. Final gates: <gate IDs>.
+Run-branch head: <full commit and tree>.
+Gates: <IDs of final-tier gates and any other gate whose run_by includes
+run_verification>.
 
-Reset your fresh checkout to the run-branch head, run preflight, then run the final
+Reset your fresh checkout to the run-branch head, run preflight, then run those
 gates only. Do not review code. Write "role": "verifier" in your receipt and
 return completed with gate results, or blocked. Leave the checkout clean and
 services stopped: it becomes the UAT checkout.

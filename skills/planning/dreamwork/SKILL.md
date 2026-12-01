@@ -148,9 +148,11 @@ on GitHub issues, milestones and pull requests.
    default), temporary worktrees and `<local_state_dir>/<run-id>/` directories of
    earlier runs whose status is terminal (`completed`, `partial` or `abandoned`).
    Never include an active, paused or awaiting-UAT run, or one competing for the
-   captured branch. A run whose records stop short of terminal although GitHub
+   current branch. A run whose records stop short of terminal although GitHub
    shows its PR merged is not swept; offer `resume <run-id>` to finish its closure
-   first. Offer the human one-step cleanup of the list and delete only on their yes
+   first. Orphan run branches or worktrees with no readable run status are never
+   swept automatically: list them separately and leave them untouched unless the
+   human confirms each one. Offer the human one-step cleanup of the list and delete only on their yes
    (records manual, retention).
 4. Capture the initiating checkout, repository identity, branch ref and full HEAD
    as `base_commit`. That branch is the landing destination. Never infer a default
@@ -209,8 +211,8 @@ Dispatch issues whose dependencies are staged, up to `workflow.max_parallel_issu
    scope, commits at milestones, runs the gates its brief names and captures UAT
    evidence such as screenshots.
 2. **Validate the handoff.** Check the receipt against the child contract: exact
-   commit/tree, changed paths within scope, every required gate with reliable exit
-   evidence, clean worktree, services stopped. A terminal provider event is not a
+   commit/tree, changed paths within scope, every required gate assigned to that
+   role (`run_by`) with reliable exit evidence, clean worktree, services stopped. A terminal provider event is not a
    finished handoff; incomplete handoffs go to recovery (records manual).
 3. **Review loop.** Fresh Reviewer per round (round 0 first) in its own worktree on
    the exact candidate. On `changes_requested`, increment the repair round, send
@@ -271,9 +273,10 @@ and fast-forward. Landing adds no commit of its own. For each landed issue, remo
 
 Only when the human asks for it after UAT, or `run.json` has `yolo: true`:
 
-1. Push the PR head branch (`pr.head_branch`, normally the captured branch) after
-   the human authorises any commits it already had ahead of `pr_base_branch`, and
-   open a PR against `pr_base_branch` whose body is
+1. Resolve the base and push remotes, fetch and pin the base, and pin the
+   verified head. Push that exact head of `pr.head_branch` (normally the captured
+   branch) after the human authorises any commits outside the run's reviewed
+   work, and open a PR against `pr_base_branch` whose body is
    the Dreamwork PR summary: `Closes #N` for landed issues, per-issue summary, final
    gate results, council score tables, repair and fallback counts, and key Tier A
    and B decisions. Open it as a Draft unless the project sets
@@ -295,7 +298,8 @@ Only when the human asks for it after UAT, or `run.json` has `yolo: true`:
    and never touch human reviewer threads without human direction.
 5. By default, notify the human to approve and merge. With `yolo: true`, perform a
    fresh normal merge guarded by the verified head SHA, using GitHub auto-merge
-   only when enforced branch protection preserves that guard, never `--admin`.
+   only when branch protection enforces the full readiness policy on any head,
+   never `--admin`.
 
 See the [pull request](resources/manual/pull-request.md) manual.
 

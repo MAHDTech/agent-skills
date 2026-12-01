@@ -86,7 +86,8 @@ Split the gate plan into two tiers from the project contract:
 
 `run_by` stays authoritative: a `per_issue` gate the project also wants on the
 combined tree lists `run_verification` too, and a project that requires a full
-suite on every change lists it for `implementer` and `reviewer`. Reuse an issue's
+suite on every change lists it for `implementer` and `reviewer`. A gate record
+that omits `tier` stays valid: `run_by` alone decides who runs it. Reuse an issue's
 gate evidence only where the project allows it for an unchanged tree.
 
 ## Evidence sufficiency
