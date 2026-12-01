@@ -271,9 +271,11 @@ PR delivery after landing and record the answer.
 Only after explicit UAT approval: verify the source checkout is still on the
 captured branch and clean, reconcile any source advance through a reviewed rebase,
 and fast-forward. Landing adds no commit of its own. For each landed issue, remove
-`active_label`, post one landing summary comment, and apply the `closing_policy`:
-`pr_merge` (default) leaves the issue open for the PR's `Closes #N`, and
-`close_on_landing` closes it now (UAT manual).
+`active_label`, check off verified acceptance-criteria Markdown checkboxes in its
+GitHub body (never ticking unverified items, and flagging any remaining unchecked
+box before closing), post one landing summary comment, and apply the
+`closing_policy`: `pr_merge` (default) leaves the issue open for the PR's
+`Closes #N`, and `close_on_landing` closes it now (UAT manual).
 
 ## 8. Deliver the pull request
 
@@ -302,10 +304,11 @@ Only when the human asks for it after UAT, or `run.json` has `yolo: true`:
    evidence and no push. A ready-stage CI failure that draft CI can verify converts
    the PR back to Draft before the push. Never resolve a thread without a reply,
    and never touch human reviewer threads without human direction.
-5. By default, notify the human to approve and merge. With `yolo: true`, perform a
-   fresh normal merge guarded by the verified head SHA, using GitHub auto-merge
-   only when branch protection enforces the full readiness policy on any head,
-   never `--admin`.
+5. Before declaring the PR ready, re-verify that every landed issue linked by
+   `Closes #N` has zero unresolved task-list checkboxes. By default, notify the
+   human to approve and merge. With `yolo: true`, perform a fresh normal merge
+   guarded by the verified head SHA, using GitHub auto-merge only when branch
+   protection enforces the full readiness policy on any head, never `--admin`.
 
 See the [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md) manual.
 
