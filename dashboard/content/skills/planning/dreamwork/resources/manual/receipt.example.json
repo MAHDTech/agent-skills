@@ -1,24 +1,24 @@
 {
-  "version": 2,
+  "version": 3,
   "run_id": "<run-id>",
-  "issue_id": "<project-issue-id>",
+  "issue_id": "#<number>",
   "role": "implementer",
   "attempt": 0,
   "repair_round": 0,
   "status": "blocked",
-  "approval_commit": "<40-hex-approved-proposal-commit>",
+  "approval_hash": "<64-hex-approval-hash>",
   "base_commit": "<40-hex-base-commit>",
   "candidate_commit": null,
   "candidate_tree": null,
   "changed_paths": [],
   "artifacts": [
     {
-      "path": ".agents/dreamwork/<run-id>/<issue-key>/impl-preflight-000.json",
+      "path": ".agents/dreamwork/<run-id>/issues/<issue-key>/impl-preflight-000.json",
       "sha256": "<64-hex-sha256>"
     }
   ],
   "preflight": {
-    "path": ".agents/dreamwork/<run-id>/<issue-key>/impl-preflight-000.json",
+    "path": ".agents/dreamwork/<run-id>/issues/<issue-key>/impl-preflight-000.json",
     "sha256": "<64-hex-sha256>"
   },
   "checks": [
@@ -39,7 +39,7 @@
       "evidence_source": "executed",
       "evidence_receipt": null,
       "log_sha256": null,
-      "summary": "Template only; replace with the approved command and actual result using repository-relative paths only."
+      "summary": "Template only; replace with the approved command and actual result, using repository-relative paths for repository files and canonical .agents/dreamwork/<run-id>/ paths for local-state files."
     }
   ],
   "findings": [],

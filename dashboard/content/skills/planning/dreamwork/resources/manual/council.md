@@ -18,7 +18,9 @@ Reviewer, which keeps cost down.
 
 - One `delegate_task` per seat, all in the same turn, each with that seat's first
   available target. Use `role: "review"`.
-- Plan and amendment reviews read committed files and may use `isolation: "shared"`.
+- Plan and amendment reviews read git-ignored local-state files in the source
+  checkout through the absolute paths in each seat's brief (they are never
+  committed), and may use `isolation: "shared"`.
   Final reviews use `isolation: "worktree"` so a seat can switch its own checkout to
   the candidate and run targeted checks.
 - Each seat gets the [council brief](@/skills/planning/dreamwork/resources/manual/role-briefs.md#council-member) for its review
@@ -33,7 +35,9 @@ Reviewer, which keeps cost down.
 
 ## Evidence per review type
 
-- **Plan:** the proposal commit, plan, scope, gate plan, issues and research.
+- **Plan:** the proposal snapshot under `proposals/<proposal_hash>/` with its
+  `proposal_hash`, plus the plan, scope, gate plan, draft or selected GitHub issues
+  and research.
   Questions: does scope cover every user journey end to end? Is each issue small
   enough to review? Are acceptance criteria testable? Do gates prove them? Which
   human-only checks could be automated? What is missing, risky or scope creep?
@@ -44,8 +48,9 @@ Reviewer, which keeps cost down.
   including disputes. Seats judge correctness, acceptance, design and UX acceptance
   where the issue has UI, test sufficiency, and whether supplied evidence really
   shows what it claims. They do not rerun the full gate suite.
-- **Amendment:** the proposal, its reason and evidence, the approved plan, and the
-  current candidate.
+- **Amendment:** the amendment proposal under `amendments/`, its reason and
+  evidence, the approved plan (verified against `approval_hash`), and the current
+  candidate.
 
 ## Verdicts and findings
 
@@ -103,6 +108,6 @@ Rounds: 2
 ```
 
 Write `no score` when a seat gave none and `unavailable` when it did not respond.
-Never invent a score. The tables go into the UAT packet, and into a PR description
-only if the human later asks for a PR.
+Never invent a score. The tables go into the UAT packet and, when a PR is opened,
+into the Dreamwork PR summary in its description.
 

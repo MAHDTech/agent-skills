@@ -14,10 +14,11 @@ execution rules in the [child contract](@/skills/planning/dreamwork/resources/ma
 
 ## Gate plan
 
-Write `gates.json` in the plan from the project contract and each issue's acceptance
-criteria. The skill supplies no default commands. Per gate record:
+Write `gates.json` in the run's local state, beside `plan.md`, from the project
+contract and each issue's acceptance criteria. The skill supplies no default commands. Per gate record:
 
 - `id`, `required`, and the acceptance criteria it proves;
+- `tier`: `per_issue` or `final` (see [gate tiers](#gate-tiers));
 - `command` as an argument array, `cwd` relative to the checkout root, and
   non-secret `environment`;
 - `run_by`: any of `implementer`, `reviewer`, `run_verification`;
@@ -55,7 +56,13 @@ expensive build:
   that builds them from committed sources (existence alone does not prove freshness);
 - **services**: startup, readiness, isolation settings (ports, state directories),
   teardown, and which gates use them;
-- **evidence inputs** a gate consumes, with revisions or hashes;
+- **evidence inputs** a gate consumes, split by where they live:
+  - repository files, by repository-relative path and the commit or tree they are
+    read at, inspected inside the child's own checkout;
+  - local-state files (plan, scopes, gate plan, earlier receipts), by canonical
+    `.agents/dreamwork/<run-id>/...` path and SHA-256. They live only in the source
+    checkout, so children verify them at the absolute paths in their brief, never
+    inside their own worktree;
 - **access**: secrets, sign-ins and devices, settled while the human is present
   (autonomy manual);
 - **UAT environment**: the human's browser, device and GPU availability for the
@@ -64,11 +71,24 @@ expensive build:
 Preparation runs only through approved commands and never authorises dependency,
 tooling or product changes outside scope.
 
-## Final gates
+## Gate tiers
 
-Mark the gates `run_verification` runs at the run-branch head before UAT. Usually
-these are the project's full suite and hooks. Reuse an issue's gate evidence only
-where the project allows it for an unchanged tree.
+Split the gate plan into two tiers from the project contract:
+
+- **`per_issue`**: fast checks scoped to each issue's change type as `AGENTS.md`
+  defines it, such as targeted tests, type checks, or documentation and schema
+  checks. Implementers and Reviewers run them on every candidate (`run_by`
+  `implementer` and `reviewer`).
+- **`final`**: full test suites, full builds and repository-wide hooks.
+  `run_verification` runs them once at the run-branch head before UAT (Stage 5),
+  and they run again on any new head before a PR push (a landing rebase or a CI
+  repair).
+
+`run_by` stays authoritative: a `per_issue` gate the project also wants on the
+combined tree lists `run_verification` too, and a project that requires a full
+suite on every change lists it for `implementer` and `reviewer`. A gate record
+that omits `tier` stays valid: `run_by` alone decides who runs it. Reuse an issue's
+gate evidence only where the project allows it for an unchanged tree.
 
 ## Evidence sufficiency
 

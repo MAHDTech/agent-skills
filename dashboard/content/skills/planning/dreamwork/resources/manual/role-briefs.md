@@ -10,22 +10,37 @@ skill_name = "dreamwork"
 # Role briefs
 
 Children get only their task, with no parent history. Fill every placeholder before
-dispatch. Give absolute paths to inputs, to this skill's
-[child contract](@/skills/planning/dreamwork/resources/manual/child-contract.md), [receipt template](receipt.example.json) and
-[preflight template](preflight.example.json), and to unique output paths under
-`<local_state_dir>/<run-id>/`. Content inside outputs stays repository-relative.
-Include the resolved project contract facts the role needs, as text.
+dispatch. Give absolute paths to this skill's [child contract](@/skills/planning/dreamwork/resources/manual/child-contract.md),
+[receipt template](receipt.example.json) and
+[preflight template](preflight.example.json), and to every local-state input and
+unique output path under the source checkout's `<local_state_dir>/<run-id>/`.
+Children work in their own worktrees, where local state is absent, so these
+absolute paths are their only route to it. Content inside outputs uses canonical
+`.agents/dreamwork/<run-id>/...` paths for local-state files and
+repository-relative paths for repository files.
+
+Include as text the resolved project contract facts the role needs and, for issue
+work, the GitHub issue number, URL, title and acceptance criteria, so a child never
+needs GitHub access to learn its task.
+
+Two base revisions appear in briefs. The header's run base commit is the run's
+`base_commit` (the captured landing branch HEAD), which receipts copy. The task
+base in Implementer and Reviewer briefs is the commit the child resets to or diffs
+against: the current run-branch head, or the PR head in `ci_repair` mode.
 
 Every brief starts with:
 
 ```text
-Act as Dreamwork <role> for run <run-id>, issue <issue ID or "run">.
+Act as Dreamwork <role> for run <run-id>, issue <#number, "run" or "pr">.
 Read and follow the child contract: <absolute path>.
-Templates: receipt <path>, preflight <path>.
-Repository: <canonical path>. Approval commit: <hash>.
-Project contract: <resolved facts or path to plan.md section>.
-Outputs: receipt <path>, summary <path>, preflight <path>, progress <path>,
-logs <directory>.
+Templates: receipt <absolute path>, preflight <absolute path>.
+Repository: <canonical path>. Approval hash: <64-hex approval_hash, or before
+Gate 1 "proposal <proposal_hash>" for a council plan review or "unapproved" for
+planning research>.
+Run base commit: <40-hex base_commit, the captured landing branch HEAD>.
+Project contract: <resolved facts, or absolute path to the plan.md section>.
+Outputs (absolute paths in the source checkout's local state): receipt <path>,
+summary <path>, preflight <path>, progress <path>, logs <directory>.
 ```
 
 ## Researcher
@@ -46,19 +61,24 @@ worktree.
 ## Implementer
 
 ```text
-Issue: <ID, source path, acceptance criteria>. Plan: <path>.
-Scope: <scopes.json path>, plus logged Tier A and approved Tier B additions: <list>.
-Base: <full commit and tree: current run-branch head>.
-Mode: <initial | repair round N of M | reconcile onto <commit> | UAT repair>.
+Issue: <#number, URL, title, acceptance criteria as text>. Plan: <absolute path>.
+Scope: <absolute scopes.json path>, plus logged Tier A and approved Tier B
+additions: <list>.
+Task base: <full commit and tree: current run-branch head, or PR head in ci_repair>.
+Mode: <initial | repair round N of M | reconcile onto <commit> | UAT repair |
+ci_repair round N of M on PR #<number> at <head SHA> |
+base_merge of <pinned base SHA> into PR #<number, or "none yet" with branch
+<pr.head_branch>> at <head SHA>>.
 Gates to run: <gate IDs from gates.json>. Visual capture: <states to capture, or none>.
 Findings to address: <paths, or none>.
 
-Reset your fresh checkout to the base, run preflight, then implement only within
-scope. Commit at each milestone following project commit rules, so work survives an
-interruption. You may add paths inside the declared boundaries; list each under
-extensions.scope_additions with the reason. If you need a path outside the
-boundaries, stop and return blocked naming the path and why; the Architect decides. Run every listed gate on your final commit and
-capture the listed visual states (record viewport, scale and theme). For UI work,
+Reset your fresh checkout to the task base, run preflight, then implement only
+within scope. Commit at each milestone following project commit rules, so work
+survives an interruption. You may add paths inside the declared boundaries; list
+each under extensions.scope_additions with the reason. If you need a path outside
+the boundaries, stop and return blocked naming the path and why; the Architect
+decides. Run every listed gate on your final commit and capture the listed visual
+states (record viewport, scale and theme). For UI work,
 exercise entering and leaving the feature and acting in the destination.
 For each finding, respond under extensions.responses with fix_proposed and evidence
 or disputed with a technical argument. Never mark findings fixed, change issue
@@ -69,11 +89,37 @@ tree, changed paths and honest gate results.
 In reconcile mode: rebase onto the named commit, resolve conflicts within scope,
 rerun the listed gates, and list each conflict resolution in the summary.
 
+In ci_repair and base_merge modes, and in reconcile mode during PR delivery, the
+brief names issue `pr`, lists the affected issue IDs, and gives the PR-level
+repair scope: the union of the landed issues' approved scopes with their ratified
+Tier A and approved Tier B additions. Before the PR exists, the brief says
+`PR: none yet` and names `pr.head_branch` pinned at `pr.head_sha` instead of a PR
+number. Record the affected issue IDs under `extensions.affected_issues`.
+
+In ci_repair mode (after UAT, while the PR is open): the findings are failing CI
+checks with their log excerpts, or review-bot comments the Architect verified
+against the source. Reset to the named PR head, fix only those findings within
+scope, and commit on top so the result fast-forwards the PR branch. Never push,
+reply to or resolve review threads; the Architect does. Rerun the listed gates and
+say in the summary whether the fix changes any behaviour the human verified at UAT.
+
+In base_merge mode (only when an already-pushed PR branch must take the advanced
+`pr_base_branch` without a force-push): reset to the named PR head, merge the named
+pinned base commit into it in your own worktree, and record that commit under
+`extensions.imported_base`. Files the base changed arrive unchanged as upstream
+imports and may lie outside the repair scope; keep your own edits and conflict
+resolutions within the PR-level repair scope. Rerun the listed gates and list each
+conflict resolution in the summary. Never push; a fresh Reviewer verifies the
+merge, including that every out-of-scope path matches the pinned base, before the
+Architect publishes it. A PR-level reconcile rebases onto the pinned base under the
+same rules.
+
 ## Reviewer
 
 ```text
-Issue: <ID, acceptance criteria>. Plan: <path>. Scope: <path and additions>.
-Candidate: <full commit and tree>. Base: <commit>. Review round: <N>.
+Issue: <#number, URL, title, acceptance criteria as text>. Plan: <absolute path>.
+Scope: <absolute path and additions>.
+Candidate: <full commit and tree>. Task base: <commit>. Review round: <N>.
 Gates to run: <gate IDs>. Prior findings and responses: <paths, or none>.
 
 Reset your fresh checkout to the candidate and run preflight there; the
@@ -90,9 +136,11 @@ required gates passed; otherwise changes_requested or blocked.
 ## Run verification
 
 ```text
-Run-branch head: <full commit and tree>. Final gates: <gate IDs>.
+Run-branch head: <full commit and tree>.
+Gates: <IDs of final-tier gates and any other gate whose run_by includes
+run_verification>.
 
-Reset your fresh checkout to the run-branch head, run preflight, then run the final
+Reset your fresh checkout to the run-branch head, run preflight, then run those
 gates only. Do not review code. Write "role": "verifier" in your receipt and
 return completed with gate results, or blocked. Leave the checkout clean and
 services stopped: it becomes the UAT checkout.
@@ -106,8 +154,8 @@ for Architect validation.
 
 ```text
 Seat: <name>. Review type: <plan | final | amendment>. Round: <N>.
-Inputs: <per type, from the council manual>.
-Earlier council findings, responses and disputes: <paths, or none>.
+Inputs: <per type, from the council manual, as absolute local-state paths>.
+Earlier council findings, responses and disputes: <absolute paths, or none>.
 
 Review independently; you will not see other seats' output this round. Stay
 read-only: never edit files, issues or records. For final reviews you may reset your

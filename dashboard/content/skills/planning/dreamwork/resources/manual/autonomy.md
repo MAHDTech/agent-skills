@@ -14,6 +14,29 @@ work moving while the human is away, records every use, and brings anything outs
 it to the UAT packet. The human can still message mid-run, and an explicit message
 can settle a Tier C item early, but the run never waits for one.
 
+## Standing authority
+
+Gate 1 approval grants, for this run only:
+
+- the Tier A and Tier B decisions below, the approved fallbacks and budgets;
+- scoped GitHub Issue and Milestone writes for the approved selection (see
+  [issues](@/skills/planning/dreamwork/resources/manual/issues.md)): create the approved Milestone and issues, set their
+  Milestone, labels and `blockedBy` links, apply and remove `active_label` and
+  `parked_label`, link issues to the thread, and post the landing summary comment;
+- after Gate 2 UAT approval only: close landed issues when
+  `closing_policy: close_on_landing` is configured, and close a Milestone only
+  when every issue in it is closed (see [UAT and landing](@/skills/planning/dreamwork/resources/manual/uat.md)).
+
+It never grants `git push`, PR creation, merging, releases or any other
+publication. Those wait for an explicit human request after UAT, or for `--yolo`.
+
+`--yolo` (persisted as `yolo: true` in `run.json`, surviving `resume`) authorises
+only PR delivery and a normal merge or GitHub auto-merge once CI is green, required
+review bots have reviewed the current head and every review-bot thread is resolved
+(see [merge policy](@/skills/planning/dreamwork/resources/manual/pull-request.md#merge-policy)). It never authorises `--admin`,
+bypassing branch protection, dismissing reviews or force-pushing. When protection
+still needs a human approval, the run notifies the human and stops there.
+
 ## Front-load human inputs
 
 Most mid-run stops in practice come from things planning could have caught. Before
@@ -33,7 +56,7 @@ Gate 1, settle:
 | --- | --- | --- | --- |
 | A | Adding paths inside an issue's declared boundaries; choices the plan left open that stay inside its acceptance criteria and non-goals | Architect | Decision log; final council ratifies |
 | B | Paths outside declared boundaries but serving the approved goal; new dependencies; schema or migration changes; touching a security, auth or tenancy boundary; changing a gate's command without weakening it | Architect proposes, council approves before dispatch | Amendment record with council receipts |
-| C | Changing goal, acceptance criteria or non-goals; adding or dropping issues; weakening or removing a gate; raising a budget; a config change beyond listed fallbacks; destructive or irreversible operations; anything needing remote, publication or credential authority | Human only | Parked; question in UAT packet |
+| C | Changing goal, acceptance criteria or non-goals; adding or dropping issues; weakening or removing a gate; raising a budget; a config change beyond listed fallbacks; destructive or irreversible operations (including deleting GitHub issues or milestones); credential authority; remote or publication authority beyond the scoped GitHub Issue and Milestone writes above | Human only | Parked; question in UAT packet |
 
 Classify conservatively: when unsure between tiers, use the higher one.
 
@@ -72,8 +95,11 @@ Parking stops work on one issue without stopping the run:
 3. Record the issue as `parked` with a reason (`not_converged`,
    `needs_human_decision`, `infrastructure_exhausted`, `missing_prerequisite`,
    `missing_access`), the evidence, the exact question for the human and the
-   Architect's recommendation.
-4. Mark issues that depend on it `blocked_by_parked`.
+   Architect's recommendation. Update its GitHub issue labels as the
+   [issues](@/skills/planning/dreamwork/resources/manual/issues.md) manual prescribes for parked issues, without commenting.
+4. Mark issues that depend on it `blocked_by_parked`. Their GitHub labels stay
+   unchanged while they wait; at the end of the run they follow the rule for issues
+   that do not land in the [issues](@/skills/planning/dreamwork/resources/manual/issues.md#issues-that-do-not-land) manual.
 5. Continue independent issues. When nothing runnable remains, build the UAT packet.
 
 Resuming a parked issue after the human answers starts a fresh review cycle on the
@@ -83,7 +109,10 @@ preserved candidate. Counters are never reset.
 
 Append every Tier A and B decision, fallback, extension, park and dispute
 escalation to the run's local decision log (see [records](@/skills/planning/dreamwork/resources/manual/records.md)) with the
-evidence and reason. The UAT packet summarises it.
+evidence and reason. Tier B amendments and their council receipts stay in the
+local amendments directory. Neither is committed to Git: the UAT packet summarises
+them for the human, and the Dreamwork PR summary carries the key Tier A and B
+decisions to GitHub.
 
 Keep a short local `status.md` current at each milestone (dispatch, handoff, review
 verdict, staging, park) so `status` and a returning human see progress without

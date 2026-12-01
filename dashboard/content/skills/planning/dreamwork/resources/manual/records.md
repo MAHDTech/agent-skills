@@ -10,97 +10,199 @@ skill_name = "dreamwork"
 # Run records
 
 Records support review and recovery. They are not locks, transactions or verified
-identity. When records disagree with Git or T3, reconcile before acting.
+identity. When records disagree with Git, GitHub or T3, reconcile before acting.
 
-Records reach Git at three points only: the plan proposal, the approval, and
-landing. During execution everything lives in ignored local state, so the source
-branch is never touched mid-run.
+Run records never enter Git. Every plan, snapshot, receipt, log and decision lives
+in git-ignored local state under `<local_state_dir>/<run-id>/` (default
+`.agents/dreamwork/<run-id>/`) in the initiating source checkout. Nothing is
+committed to record a proposal, an approval or a landing, so the captured branch
+only ever receives reviewed product commits. Durable human-facing summaries live on
+GitHub: one landing summary comment per issue and the Dreamwork PR summary in the
+pull request description.
 
-## Tracked layout
+## Local state layout
 
 ```text
-<runs_dir>/<run-id>/
-  plan.md             goal, research summary, issues, contract, UAT checklist
-  research/           imported Researcher reports
-  scopes.json         per issue: initial paths and declared boundaries
-  gates.json          gate plan (see verification)
-  config.json         effective config snapshot
-  run.json            run summary (proposal, approval, landing)
-  approval.json       added by the approval commit
-  council/            plan review receipts
-  # added at landing:
-  events.jsonl
-  decisions.jsonl
-  amendments/         Tier B proposals with council receipts
-  issues/<issue-key>/ attempts, reviews, council rounds, responses
-  verification/       run verification receipts
-  uat/                packets and decisions
+<local_state_dir>/<run-id>/
+  plan.md               goal, research summary, issues, contract, UAT checklist
+  scopes.json           per issue: initial paths and declared boundaries
+  gates.json            gate plan (see verification)
+  config.json           effective config snapshot
+  proposals/<proposal_hash>/  immutable copies of the four proposal files
+  approval.json         approval identity, issue_map, milestone
+  run.json              live state (version 3)
+  status.md             human-readable progress
+  events.jsonl          append-only transitions
+  decisions.jsonl       autonomy decisions
+  research/             Researcher reports
+  council/              plan review receipts
+  amendments/           Tier B proposals with council receipts
+  issues/<issue-key>/   child outputs: receipts, summaries, preflights, progress
+  verification/         run verification receipts
+  uat/                  packets and decisions
+  logs/                 raw command logs
 ```
 
-Use the project's review dossier location instead of `issues/<issue-key>/` when the
-project prescribes one. Issue keys are safe path components mapped to stable issue
-IDs in `run.json`. Run IDs are unique safe path components, conventionally
-`<slug>-<yyyymmdd>-<nn>`.
+The local state directory must be git-ignored; never force-add anything under it.
+It holds no issue sources or instruction files. Issue keys are safe path components
+for GitHub issues, conventionally `issue-<number>` (for example `issue-42`). Run IDs
+are unique safe path components, conventionally `<slug>-<yyyymmdd>-<nn>`.
 
-## Proposal and approval commits
+Children work in their own worktrees, where local state is absent. They read and
+write it in the source checkout through the absolute paths in their brief and
+record those files by canonical `.agents/dreamwork/<run-id>/...` paths (see the
+[child contract](@/skills/planning/dreamwork/resources/manual/child-contract.md)). That prefix is logical: the Architect maps it
+to `<local_state_dir>/<run-id>/` when the project configures another directory.
 
-1. **Proposal commit.** Commit the plan files, draft issues in their pending state,
-   and `run.json` with status `awaiting_approval`. Present this commit's hash. Each
-   revision during planning is a new proposal commit; never rewrite one already
-   shown to the human.
-2. **Approval.** The human approves a specific proposal commit in an explicit
-   message.
-3. **Approval commit.** Add `approval.json` with the approved proposal commit and
-   tree, the human message reference and timestamp. Apply the issues' active
-   lifecycle transitions and set `run.json` status `running`. Change nothing else; any
-   other change needs a new proposal. This commit is the execution base.
-4. **Run branch.** Create it at the execution base:
-   `git branch <run-branch> <execution-base>`.
+## Approval identity
 
-The approved proposal's tree hash is the approval identity. Receipts carry
-`approval_commit`. Git preserves the approved bytes, so no separate snapshot copies
-are needed.
+A proposal is the four files `config.json`, `gates.json`, `plan.md` and
+`scopes.json` in the run directory. Its identity is a SHA-256 over their digests,
+in that lexicographic order, with bare filenames and LF line endings:
+
+```bash
+(
+  set -euo pipefail
+  cd "<local_state_dir>/<run-id>"
+  digests="$(sha256sum config.json gates.json plan.md scopes.json)"
+  test "$(printf '%s\n' "$digests" | grep -c .)" -eq 4
+  printf '%s\n' "$digests" | sha256sum | awk '{print $1}'
+)
+```
+
+It prints no hash and exits nonzero if the directory or any of the four files is
+missing. Never use output from a failed run as an identity.
+
+1. **Proposal snapshot.** Before showing a proposal to the human, compute its
+   `proposal_hash` and copy the four files with their individual SHA-256 digests
+   into `proposals/<proposal_hash>/`. Snapshots are immutable. Each planning
+   revision is a new snapshot; never overwrite one already shown to the human.
+2. **Approval.** The human approves one `proposal_hash` in an explicit message.
+   The approved `proposal_hash` becomes the run's `approval_hash`.
+3. **Approval record.** Write `approval.json` with `approval_hash`, the per-file
+   SHA-256 map under `proposal_files`, `base_commit` and `base_tree` (the captured
+   branch head and its tree), the human message reference under `human_message`
+   and the timestamp under `approved_at`.
+4. **Freeze.** From approval on, the four proposal files never change. Any change
+   to them is a new proposal. Tier B amendments are recorded under `amendments/`,
+   never by editing the frozen files.
+5. **Issue map.** Gate 1 grants scoped GitHub Issue and Milestone write authority
+   (see [issues](@/skills/planning/dreamwork/resources/manual/issues.md)). As each approved draft issue is created, record it in
+   `run.json` and in the `issue_map` of `approval.json`, keyed by draft ID, with
+   `number`, `id` (`#<number>`) and `url`, before creating the next one, so `resume`
+   never creates duplicates. Already-existing selected issues map to themselves.
+   Record a created milestone under `milestone` the same way.
+6. **Run branch.** For a delivery run, create it at the approved base with no
+   other commits: `git branch <run-branch> <base_commit>`. An audit has none.
+
+Before every dispatch after Gate 1, the Architect recomputes the hash over the run
+directory and compares it with `approval_hash`. A mismatch stops dispatch until
+reconciled. Planning dispatches before Gate 1 have no `approval_hash`: a council
+plan review's brief and receipt carry the reviewed `proposal_hash` in its place,
+and a planning Researcher dispatched before any proposal exists is marked
+`unapproved` in its brief and `null` in its receipt.
+
+## Live state (`run.json`, version 3)
+
+```json
+{
+  "version": 3,
+  "run_id": "<run-id>",
+  "kind": "delivery",
+  "status": "running",
+  "yolo": false,
+  "approval_hash": "<64-hex-approval-hash>",
+  "base_commit": "<40-hex-base-commit>",
+  "source_checkout": "<absolute path, local only>",
+  "git_common_dir": "<absolute path, local only>",
+  "captured_branch": "<branch>",
+  "run_branch": "dreamwork/<run-id>",
+  "run_head": "<40-hex-commit>",
+  "milestone": { "number": 7, "title": "<title>", "url": "<url>" },
+  "issues": {
+    "issue-42": {
+      "id": "#42",
+      "number": 42,
+      "url": "<url>",
+      "key": "issue-42",
+      "draft_id": null,
+      "status": "implementing"
+    }
+  },
+  "pr": null
+}
+```
+
+- `status` is one of `awaiting_approval`, `running`, `verifying`, `awaiting_uat`,
+  `landed`, `pr_open`, `ci_pending`, `awaiting_merge`, `merged`, `completed`,
+  `partial`, `paused` or `abandoned`.
+- `yolo` is a boolean set from the `--yolo` invocation flag or an explicit post-UAT
+  instruction. It survives `resume` and authorises normal merge or GitHub
+  auto-merge only, never `--admin`. Only a human message or a foreign-commit
+  downgrade (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#foreign-commits)) sets it back to
+  `false`.
+- `milestone` is `null` when the run has none.
+- Each entry under `issues` is keyed by its issue key and also holds the stage,
+  counters, candidate, reviewed, council-accepted and staged identities, T3 task
+  IDs and links, worktree paths and heads, which target served each task, expected
+  output paths, and after landing the landed commit and tree and the landing
+  comment URL. Issue `status` is one of `queued`, `implementing`, `in_review`,
+  `council`, `staged`, `parked`, `blocked_by_parked` or `landed`.
+- `pr` is `null` until PR delivery starts, then
+  `{ number, url, base_branch, base_remote, base_sha, push_remote, head_branch,
+  head_sha, status, draft, watch_active, ci_repair_round, flake_reruns }`, with
+  `number` and `url` `null` until the PR exists. `base_remote` and `push_remote`
+  are the resolved remotes for the base and head branches, and `base_sha` is the
+  base commit last fetched and pinned (see
+  [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#opening-the-pr)). `pr.head_branch` is the branch
+  the PR is opened from: the captured branch, or a feature branch when the
+  captured branch equals `pr_base_branch`. `captured_branch` stays the landing
+  destination; pushes, repairs and `resume` use `pr.head_branch`. `pr.status` is
+  one of `open`, `ci_pending`, `changes_requested`, `ready`, `awaiting_merge`,
+  `merged` or `closed`. `pr.draft` is a boolean: `true` while the PR is a Draft on
+  GitHub, `false` once it is ready for review. `status` and `resume` use it to tell the draft stage from the ready
+  stage across restarts (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#draft-stage)).
+
+Append an event (timestamp, issue, transition, reason, revisions, evidence paths)
+before replacing `run.json`, and replace it via a temporary file in the same
+directory plus rename. Missing local state is uncertainty, not proof that nothing is
+running: reconstruct from Git branches, worktrees, GitHub issue and PR state, and T3
+task state before acting.
 
 ## Staging on the run branch
 
 No worktree ever checks out the run branch; children use their own T3 branches and
 the UAT checkout resets its own branch. To stage an accepted candidate:
 
-1. Confirm the candidate equals the commit the final council accepted, and that the
-   current run-branch head is its ancestor:
+1. Confirm the candidate equals the commit the final council accepted (or its
+   verified rebase, below), and that the current run-branch head is its ancestor:
    `git merge-base --is-ancestor <run-head> <candidate>`.
 2. Move the branch with a compare-and-swap:
    `git update-ref refs/heads/<run-branch> <candidate> <run-head>`.
-3. Record the staged commit and tree in live state and the event log.
+3. Record the staged commit and tree in `run.json` and the event log.
 
 A verified rebase at landing may move the run branch to rewritten commits with the
 same compare-and-swap form. The run branch is Dreamwork-owned and unpublished.
 
-## Local state
+### Mechanical rebase
 
-```text
-<local_state_dir>/<run-id>.json     live state
-<local_state_dir>/<run-id>/
-  status.md                         human-readable progress
-  events.jsonl                      append-only transitions
-  decisions.jsonl                   autonomy decisions
-  amendments/
-  <issue-key>/                      child staging outputs, progress files
-  logs/                             raw command logs (never committed)
-  uat/
-```
+When an accepted candidate no longer descends from the run-branch head, the
+Implementer rebases it onto that head. The Architect stages the rebased commit
+without another Reviewer round only when all of these hold, and records the
+evidence in the event log:
 
-Live state holds: source checkout path, Git common directory, captured branch and
-execution base, run branch and head, effective config reference, and per issue the
-stage, status (`queued`, `implementing`, `in_review`, `council`, `staged`, `parked`,
-`blocked_by_parked`, `landed`), counters, candidate, reviewed, council-accepted and
-staged identities, T3 task IDs and links, worktree paths and heads, which target
-served each task, and expected output paths.
+- the rebase reported no conflicts and nothing was resolved by hand;
+- the candidate's changed paths are disjoint from those of every commit staged on
+  the run branch since its old base (`git diff --name-only <old-base>..<run-head>`);
+- the diff is byte-identical: the Architect compares
+  `git diff <old-base>..<old-candidate>` with
+  `git diff <run-head>..<rebased-candidate>` itself (for example by hashing both
+  outputs).
 
-Append an event (timestamp, issue, transition, reason, revisions, evidence paths)
-before replacing live state, and replace it via a temporary file in the same
-directory plus rename. Missing local state is uncertainty, not proof that nothing is
-running: reconstruct from Git branches, worktrees and T3 task state before acting.
+The council's acceptance then carries over, and Stage 5 run verification checks the
+combined tree. If any condition fails, a fresh Reviewer verifies the rebased
+candidate and its conflict resolutions, and the council reviews it again only if
+product behaviour changed.
 
 ## Receipts
 
@@ -115,13 +217,32 @@ consuming:
   Implementer `ready_for_review`; Reviewer and council `accepted` or
   `changes_requested`; Researcher and run verification `completed`; any role may
   report `command_pending` or `blocked`;
-- `approval_commit`, `base_commit`, `candidate_commit` and `candidate_tree` match
-  the dispatch, with full hashes;
+- `issue_id` is the dispatched GitHub issue as `#<number>`, `run`, or `pr` for a
+  PR delivery repair (with the affected issues under `extensions.affected_issues`),
+  and `approval_hash` (the reviewed `proposal_hash` or `null` for planning
+  dispatches before Gate 1), `base_commit`, `candidate_commit` and
+  `candidate_tree` match the dispatch, with full hashes;
+- paths are repository-relative for repository files and canonical
+  `.agents/dreamwork/<run-id>/...` for local-state files, with no host absolute
+  paths;
 - `changed_paths` within the issue's scope, its declared boundaries (log each
   boundary addition from `extensions.scope_additions` as a Tier A decision) and
-  approved Tier B additions;
-- every required gate present with reliable exit evidence on the matching revision,
-  and the artifact hashes matching the files;
+  approved Tier B additions; for `pr`, within the PR-level repair scope (the union
+  of the landed issues' approved scopes and their ratified Tier A and approved
+  Tier B additions);
+- for a `base_merge` or PR-level reconcile candidate, scope applies to
+  Dreamwork's own edits and conflict resolutions, not to what the base imported.
+  First verify the imported base revision: it equals the pinned `pr.base_sha`
+  (`extensions.imported_base`), the merge candidate's second parent is that
+  commit, and a rebased candidate descends from it. Then, for each path that
+  differs between the old PR head and the candidate, the path is an upstream
+  import, allowed outside the scope, when its content in the candidate equals
+  `pr.base_sha` (`git diff --quiet <pr.base_sha> <candidate> -- <path>`). Every
+  other changed path must lie within the PR-level repair scope;
+- every required gate assigned to the receipt's role (its `run_by` in
+  `gates.json`, plus any gate the brief adds, such as `final`-tier gates in
+  `ci_repair`) present with reliable exit evidence on the matching revision, and
+  the artifact hashes matching the files;
 - services torn down, and a clean worktree where gates require it.
 
 Consume a receipt once. Preserve stale or duplicate receipts but never advance state
@@ -133,16 +254,17 @@ recovery.
 Per issue, starting at zero and never reset: `repair_round` (every product repair,
 including council-driven and non-mechanical reconciliation),
 `extension_granted`, `review_round`, `council_round`, `uat_repair_round`, and
-`infrastructure_recovery_attempts`. Reserve a counter in live state before the
-dispatch that consumes it.
+`infrastructure_recovery_attempts`. PR delivery keeps its own `pr.ci_repair_round`
+and `pr.flake_reruns`. Reserve a counter in `run.json` before the dispatch that
+consumes it.
 
 Finding IDs are prefixed by source and stable across rounds: `R01` from Reviewers,
 `C01` from the council (merged duplicates keep every source seat), `U01` from UAT.
-Qualify them as `<issue-id>/<run-id>/C01` in run records. Dispositions: `open`,
-`fix_proposed` (Implementer), `disputed` (Implementer), `verified_fixed`,
-`withdrawn`, `escalated_to_council`, `escalated_to_uat`. Only the raising role,
-the council dispute rule, or the human for `U` findings and escalations can set
-`verified_fixed` or `withdrawn`.
+Qualify them as `<issue-id>/<run-id>/C01` (for example `#42/<run-id>/C01`) in run
+records. Dispositions: `open`, `fix_proposed` (Implementer), `disputed`
+(Implementer), `verified_fixed`, `withdrawn`, `escalated_to_council`,
+`escalated_to_uat`. Only the raising role, the council dispute rule, or the human
+for `U` findings and escalations can set `verified_fixed` or `withdrawn`.
 
 ## Handoff recovery
 
@@ -186,13 +308,66 @@ consumes no repair round. If a late continuation delivers the original receipts
 after recovery, compare candidate, exit codes and log hashes, keep both, and consume
 one.
 
-## Landing import
+## Durable summaries
 
-At landing, copy into the tracked layout: events, decisions, amendments, every
-receipt and its Markdown summary, council and UAT records. Copy bytes verbatim so
-SHA-256 values still match; children already used repository-relative paths. Leave
-raw logs, machine paths, process handles and secrets in local state, and list any
-excluded files with their hashes in `run.json`. Write the final `run.json` with
-status `completed` (or `partial`), each issue's landed commit and tree, and the
-council score tables.
+At landing nothing is copied into Git. Instead:
+
+- Update `run.json` with each landed issue's commit, tree and landing comment URL,
+  and set the run status to `landed`, then follow the final run status rule below.
+- Post one concise landing summary comment per landed GitHub issue: landed commit,
+  what changed, and verification status.
+- When a PR is requested, its description carries the Dreamwork PR summary:
+  `Closes #<number>` for landed issues, per-issue summary, council score tables,
+  final gate results, repair, recovery and fallback counts, and key Tier A and B
+  decisions, all drawn from local state.
+
+Never publish raw logs, machine paths, process handles or secrets.
+
+### Final run status
+
+- After landing, the run status is `landed`.
+- With `closing_policy: pr_merge` and no PR delivery requested, the run rests at
+  `landed` until PR delivery runs or the human closes it out.
+- PR delivery moves it through `pr_open`, `ci_pending`, `awaiting_merge` and
+  `merged` (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md)).
+- An audit has no landing or PR: it ends `completed` once the UAT-approved
+  report is delivered and any follow-up issues the human approved at UAT are
+  created (see [UAT and landing](@/skills/planning/dreamwork/resources/manual/uat.md#audits)).
+- A delivery run ends after the PR merges, right after landing under
+  `closing_policy: close_on_landing` with no PR delivery requested, or when the
+  human closes out a `pr_merge` run resting at `landed`. In every case it ends
+  `completed` when every selected issue landed, or `partial` when only a subset
+  landed and parked, rejected or unapproved issues remain.
+
+## Retention
+
+Keep the initiating checkout and `<local_state_dir>/<run-id>/` until the run
+reaches a terminal status (`completed`, `partial` or `abandoned`), or the human
+explicitly ends delivery and accepts losing recovery. Publishing the landing
+comments or the PR summary is not enough: delivery may still need the records.
+After that, offer cleanup; delete local state only when the human agrees. A run
+the human abandons keeps its local state until the human says otherwise. GitHub
+issues and milestones are never deleted to tidy up a run.
+
+T3 Code settles a thread when its linked PR merges, so that offer may never run in
+the old thread. The next run's planning therefore starts with a sweep: it lists the
+run branches, temporary worktrees and run directories of terminal runs, never of an
+active, paused, awaiting-UAT or competing run, and offers the human one-step
+cleanup before creating new run state.
+
+## Migrating from version 2 records
+
+Version 2 runs (legacy, removed) committed records to a tracked directory, used
+proposal, approval and landing commits, and wrote receipts with `approval_commit`.
+
+- An in-flight version 2 run finishes under the version 2 manuals it started with.
+  Resuming it with this skill needs an explicit migration approved by the human:
+  copy its records into `<local_state_dir>/<run-id>/`, compute `approval_hash` over
+  the approved proposal files, keep the legacy approval commit in `approval.json`
+  under `legacy_approval_commit`, and map its issues to GitHub issues before any
+  dispatch.
+- A legacy `AGENTS.md` that names a tracked run records directory needs that fact
+  removed or replaced by the local state fact (see the
+  [project contract](@/skills/planning/dreamwork/resources/manual/project-contract.md)). Already-committed records stay as
+  history; remove them only if the human asks.
 
