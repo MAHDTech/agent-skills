@@ -1,7 +1,30 @@
 <!-- markdownlint-disable MD024 -->
 # Changelog
 
-### [v0.1.62](https://github.com/MAHDTech/agent-skills/compare/v0.1.61...6c8abe875e1875e0493de9e6879c61169d9d12ec) (2026-11-28)
+### [v0.1.63](https://github.com/MAHDTech/agent-skills/compare/v0.1.62...c40e4f46822b7bb8e966f57b597dbe5f32157fae) (2026-12-02)
+
+#### Features
+
+* **dreamwork:** Resolve verified issue acceptance checkboxes (#366)
+([c40e4f4](https://github.com/MAHDTech/agent-skills/commit/c40e4f46822b7bb8e966f57b597dbe5f32157fae)),
+closes [#366](https://github.com/MAHDTech/agent-skills/issues/366)
+* **dreamwork:** migrate to GitHub Issues and Draft-first PR delivery (#363)
+([265a07f](https://github.com/MAHDTech/agent-skills/commit/265a07f063eb779424e49bbe6b6d0a18158d9b5a)),
+closes [#363](https://github.com/MAHDTech/agent-skills/issues/363)
+[#357](https://github.com/MAHDTech/agent-skills/issues/357)
+[#358](https://github.com/MAHDTech/agent-skills/issues/358)
+[#359](https://github.com/MAHDTech/agent-skills/issues/359)
+[#359](https://github.com/MAHDTech/agent-skills/issues/359)
+[#361](https://github.com/MAHDTech/agent-skills/issues/361)
+[#360](https://github.com/MAHDTech/agent-skills/issues/360)
+[#360](https://github.com/MAHDTech/agent-skills/issues/360)
+[#360](https://github.com/MAHDTech/agent-skills/issues/360)
+[#362](https://github.com/MAHDTech/agent-skills/issues/362)
+[#362](https://github.com/MAHDTech/agent-skills/issues/362)
+[#363](https://github.com/MAHDTech/agent-skills/issues/363)
+[#364](https://github.com/MAHDTech/agent-skills/issues/364)
+
+### [v0.1.62](https://github.com/MAHDTech/agent-skills/compare/v0.1.61...v0.1.62) (2026-11-28)
 
 #### Features
 
