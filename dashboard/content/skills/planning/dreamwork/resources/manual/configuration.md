@@ -18,10 +18,8 @@ the [project contract](@/skills/planning/dreamwork/resources/manual/project-cont
 1. A config path named in the request.
 2. Otherwise the project file `.agents/dreamwork.json` in the initiating repository,
    layered over the user file `~/.agents/dreamwork.json`. Either may be absent.
-3. If neither exists, propose a user file shaped like
-   [the example](config.example.json), populating `providerInstanceId`, `model`,
-   and `options` from `orchestrator_capabilities` rather than copying placeholder
-   names from the example, and stop before dispatch.
+3. If neither exists, run the [onboarding wizard](#onboarding-wizard) before
+   dispatch.
 
 Layering replaces whole entries: a project file that defines `roles.implementer`
 replaces the user's `roles.implementer`; one that defines `council` replaces the
@@ -77,6 +75,63 @@ Mid-run, switching to the next listed fallback follows the infrastructure rules 
 options, a higher budget) is a Tier C decision: it parks affected work for the UAT
 packet or waits for an explicit user message. Config changes never switch the
 Architect.
+
+## Onboarding wizard
+
+Run the wizard when the request names no config path and neither
+`~/.agents/dreamwork.json` nor `.agents/dreamwork.json` exists. The user chooses
+every value; the wizard only offers values that live capabilities support, and
+uses [the example](config.example.json) for shape, never for names.
+
+Before the first question, call `orchestrator_capabilities` and keep only
+provider instances that are healthy and can run child tasks. For each, note its
+short-list models and the exact option keys and valid values it reports. If the
+user names a model outside the short list, confirm it and its options with
+catalog search before offering it. Never offer a provider instance, model, option
+key or value that these checks did not return.
+
+Ask one step at a time. Give a recommended default at each step and wait for the
+answer before moving on.
+
+1. **Save location.** `~/.agents/dreamwork.json` (user-wide, recommended: every
+   repository shares it) or `.agents/dreamwork.json` (project-local, layered over
+   any user file as [resolution](#resolution) describes).
+2. **Roles.** For `researcher`, `implementer` and `reviewer` in turn, a primary
+   target and optional fallbacks in preference order. Recommend a Reviewer from a
+   different model family than the Implementer.
+3. **Council.** Two or three `council.seats`, each from a distinct model family,
+   with a `name`, a `family` and at least one target from that family, then
+   `council.min_seats` (recommended: 2). Recommend at least one family used by
+   neither the Implementer nor the Reviewer.
+4. **Workflow budgets.** Accept the `workflow` defaults from
+   [the example](config.example.json) or customise each key within the schema's
+   bounds.
+
+Assemble the complete `version: 4` document and validate it against the schema
+above, rejecting unknown keys, missing fields and wrong types. Show the whole
+JSON and ask the user to confirm or change it. Write nothing before confirmation.
+
+On confirmation, write the chosen path, creating its parent directory if needed.
+If the write fails because of sandbox or permission restrictions (common for
+`~/.agents/`), do not abort. Print the confirmed JSON and a ready-to-paste
+command that saves it, with the chosen path, for example:
+
+```bash
+mkdir -p ~/.agents
+cat > ~/.agents/dreamwork.json <<'EOF'
+<confirmed JSON>
+EOF
+```
+
+Then let the user choose how to continue:
+
+- Save the file, after which the Architect verifies it is readable and parses to
+  the confirmed JSON, and [resolution](#resolution) applies as normal.
+- Authorise proceeding with the confirmed JSON for this planning session only.
+  Record in the plan that the config came from the wizard and was not saved, and
+  snapshot it as `config.json` like any effective config.
+
+Either way, planning continues.
 
 ## Migrating from version 3
 
