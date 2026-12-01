@@ -126,9 +126,12 @@ compares it with `approval_hash`. A mismatch stops dispatch until reconciled.
   comment URL. Issue `status` is one of `queued`, `implementing`, `in_review`,
   `council`, `staged`, `parked`, `blocked_by_parked` or `landed`.
 - `pr` is `null` until PR delivery starts, then
-  `{ number, url, base_branch, head_sha, status, watch_active, ci_repair_round,
-  flake_reruns }`. `pr.status` is one of `open`, `ci_pending`,
-  `changes_requested`, `ready`, `awaiting_merge`, `merged` or `closed`.
+  `{ number, url, base_branch, head_sha, status, draft, watch_active,
+  ci_repair_round, flake_reruns }`. `pr.status` is one of `open`, `ci_pending`,
+  `changes_requested`, `ready`, `awaiting_merge`, `merged` or `closed`. `pr.draft`
+  is a boolean: `true` while the PR is a Draft on GitHub, `false` once it is ready
+  for review. `status` and `resume` use it to tell the draft stage from the ready
+  stage across restarts (see [pull request](pull-request.md#draft-stage)).
 
 Append an event (timestamp, issue, transition, reason, revisions, evidence paths)
 before replacing `run.json`, and replace it via a temporary file in the same

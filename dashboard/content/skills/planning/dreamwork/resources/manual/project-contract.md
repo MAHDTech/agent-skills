@@ -35,6 +35,7 @@ the human one question at a time with a recommendation, and offer the exact
 | `pr_base_branch` | Branch the delivery pull request targets | the repository's default branch |
 | `required_review_bots` | Bot logins whose review must arrive on the current head commit before merge | none |
 | `pr_merge_method` | `merge`, `squash` or `rebase` | the method the repository allows; ask if it allows several |
+| `pr_draft_first` | Whether the delivery pull request opens as a Draft and clears CI before it is marked ready for review (`true`), or opens ready for review (`false`); see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#draft-stage) | `true` (falls back to ready for review if the repository's GitHub plan rejects Draft pull requests) |
 | Commits | Message convention, hook environment, attribution | the repository's existing history style |
 | Evidence | Path portability, secret handling, what stays local | repository-relative paths for repository files, `.agents/dreamwork/<run-id>/...` paths for local state, no secrets, run records and raw logs never committed |
 | UAT launch | Command and checkout to start the app for a human, how to reach it (URL, window), and teardown | none: ask during planning if any issue has UAT items |
@@ -72,7 +73,7 @@ placeholders.
 - Local state: `.agents/dreamwork` (git-ignored; run records are never committed).
 - Issues: GitHub Issues and Milestones on `<owner>/<repo>`.
 - Closing policy: `pr_merge`; active label: `<label or none>`; parked label: `<label or none>`.
-- Pull requests: base branch `<branch>`; required review bots: `<logins or none>`; merge method: `<merge, squash or rebase>`.
+- Pull requests: base branch `<branch>`; required review bots: `<logins or none>`; merge method: `<merge, squash or rebase>`; draft first: `<true or false>`.
 - Command environment: <how to run commands>.
 - Gates: <per change type>; final gates: <list>; hooks: <command>.
 - Services: <start, readiness, isolation variables, teardown>.

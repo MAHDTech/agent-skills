@@ -38,7 +38,8 @@ Plan (GitHub Issues, Milestone, blockedBy) ──► council plan review
         implement ─► reviewer ⇄ repair ─► final council ⇄ repair ─► stage on run branch
   ──► run verification + UAT packet ──► HUMAN GATE 2: UAT
   ──► land on captured branch + landing comments (or repair UAT findings ─► UAT again)
-  ──► PR delivery (when asked, or --yolo): CI green + review-bot threads resolved
+  ──► PR delivery (when asked, or --yolo): open as Draft ─► draft CI green (repairs stay Draft)
+        ─► mark ready ─► wait for CI and review bots ─► one batched repair push, threads resolved
         ─► human merges (or --yolo merge or auto-merge, never --admin)
 ```
 
@@ -258,14 +259,23 @@ Only when the human asks for it after UAT, or `run.json` has `yolo: true`:
 1. Push the captured branch and open a PR against `pr_base_branch` whose body is
    the Dreamwork PR summary: `Closes #N` for landed issues, per-issue summary, final
    gate results, council score tables, repair and fallback counts, and key Tier A
-   and B decisions. Record `pr` in `run.json` and watch the PR.
-2. Wait until every check on the current head passes. Real failures go through the
-   Implementer in `ci_repair` mode and a fresh Reviewer before a push.
-3. Wait for any `required_review_bots`, then resolve every Copilot or other
-   review-bot thread with a verified fix (replying with the commit SHA) or an
-   evidence-backed decline. Never resolve a thread without a reply, and never touch
-   human reviewer threads without human direction.
-4. By default, notify the human to approve and merge. With `yolo: true`, merge
+   and B decisions. Open it as a Draft unless the project sets
+   `pr_draft_first: false` or the repository rejects Draft pull requests. Record
+   `pr` in `run.json`, including `draft`.
+2. While it is a Draft, wait for the draft-triggered checks. Real failures go
+   through the Implementer in `ci_repair` mode and a fresh Reviewer, and are pushed
+   to the Draft, so review bots never review a broken build. If no check runs on
+   the Draft head, promote at once.
+3. When draft CI is green, mark the PR ready for review and record
+   `pr.draft: false`. Wait until both the ready-stage checks and every
+   `required_review_bots` login have settled on the current head.
+4. Batch every verified CI failure and every verified Copilot or other review-bot
+   finding into one `ci_repair` pass that runs all local gates, then push once and
+   reply to each fixed thread with the commit SHA. Decline false positives with
+   evidence and no push. A ready-stage CI failure that draft CI can verify converts
+   the PR back to Draft before the push. Never resolve a thread without a reply,
+   and never touch human reviewer threads without human direction.
+5. By default, notify the human to approve and merge. With `yolo: true`, merge
    normally or enable GitHub auto-merge on the verified head, never with `--admin`.
 
 See the [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md) manual.
