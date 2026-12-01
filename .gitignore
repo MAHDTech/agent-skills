@@ -45,4 +45,5 @@ dashboard/skill_dates.toml
 
 # AI Agents
 .agents/teamwork/
+.agents/dreamwork/
 
