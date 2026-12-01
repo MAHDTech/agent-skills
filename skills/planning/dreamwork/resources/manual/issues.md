@@ -3,10 +3,11 @@
 ## Tracker
 
 GitHub Issues on the repository's GitHub remote is the only issue tracker. Dreamwork
-keeps no issue state in local files: no issue files, no epic or wave lists and no
-review dossier folders. Plans, receipts and other run records stay in the git-ignored
-local state directory (see [records](records.md)); durable summaries go to GitHub as
-issue comments and the pull request description.
+keeps no issue state in local files: no local issue files, no local batch or
+grouping lists and no per-issue review folders. Milestones replace epics (see the
+[grouping model](#grouping-model)). Plans, receipts and other run records stay in
+the git-ignored local state directory (see [records](records.md)); durable
+summaries go to GitHub as issue comments and the pull request description.
 
 ### Entry preconditions
 
@@ -141,15 +142,17 @@ summary and the pull request description.
 
 Label writes for parking happen immediately when an issue parks: remove
 `active_label` and, if the contract names one, apply `parked_label`. When a parked
-issue resumes, reverse both. Record the park reason locally; it reaches the human in
+issue resumes, reverse both. Issues marked `blocked_by_parked` keep their labels
+unchanged while they wait. Record the park reason locally; it reaches the human in
 the UAT packet.
 
 ### Issues that do not land
 
 When the run ends with selected issues that did not land (UAT rejection, abandoned or
-stopped runs, or issues left out of a partial approval), remove `active_label` from
-each of them and keep `parked_label` on parked ones. Never delete, close or retitle
-issues or milestones to tidy up; only the human decides that.
+stopped runs, `blocked_by_parked` issues, or issues left out of a partial approval),
+remove `active_label` from each of them. Issues the run parked keep `parked_label`;
+no other issue gets it. Never delete, close or retitle issues or milestones to tidy
+up; only the human decides that.
 
 ### At landing
 
@@ -157,7 +160,7 @@ Landing follows [UAT and landing](uat.md) after explicit UAT approval. For each 
 issue:
 
 1. Remove `active_label`.
-2. Post one landing summary comment with `comment_on_issue`.
+2. Post one landing summary comment with `comment_on_issue` (template below).
 3. Apply the closing policy from the project contract:
    - `pr_merge` (default): leave the issue open. The pull request body carries
      `Closes #<number>`, so GitHub closes it on merge.
@@ -167,16 +170,19 @@ issue:
 Close a milestone (`gh api -X PATCH repos/{owner}/{repo}/milestones/<number> -f state=closed`)
 only when every issue in it is closed, or when the human asks.
 
-Landing summary comment template:
-
-```markdown
-**Dreamwork landed** in run `<run-id>`
-
-- Commit: `<40-hex landed commit SHA>`
-- Changes: <one or two sentences on what changed for this issue>
-- Verification: <final gates and results>; UAT approved
-- Closing: <"closes when the pull request merges" or "closed on landing">
-```
-
 Completion requires independent review acceptance, final council acceptance, run
 verification, explicit UAT approval and landing on the captured branch.
+
+### Landing summary comment
+
+Keep it short. No secrets, machine paths or em-dashes. Post it with
+`comment_on_issue` (or `gh issue comment <number> --body-file <file>`):
+
+```markdown
+**Dreamwork landed** in run `<run-id>` on `<captured-branch>`
+
+- Commit: `<40-hex landed commit SHA>`
+- Changes: <one to three sentences in user terms>
+- Verification: <final gate ids and results>; Reviewer and council accepted; UAT approved
+- Closing: <"closes when the pull request merges" or "closed on landing">
+```

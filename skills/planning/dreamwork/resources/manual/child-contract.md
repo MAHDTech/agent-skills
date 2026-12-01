@@ -83,8 +83,8 @@ blocked; product edits and gates wait for `ready`. Recheck after a rebase or res
 ## Services
 
 Use the project's service commands with unique runtime and state directories and
-free ports for your task. Record ownership in your local state directory. Never
-touch other tasks' or the human's services. Stop everything you started and verify
+free ports for your task. Record ownership in your task's service state directory.
+Never touch other tasks' or the human's services. Stop everything you started and verify
 it stopped before your final receipt; if teardown fails, report `blocked` with what
 is still running.
 
@@ -95,8 +95,9 @@ paths in your brief.
 
 - Keep every template key. Use full commit and tree hashes. Put role-specific data
   under `extensions`, not new top-level keys.
-- Copy `approval_hash` and `base_commit` from your brief, and set `issue_id` to the
-  GitHub issue as `#<number>` (or `run` for run-level work).
+- Copy `approval_hash` and `base_commit` (the run base commit) from your brief
+  header, and set `issue_id` to the GitHub issue as `#<number>` (or `run` for
+  run-level work).
 - Follow the path rules above, so the Architect can verify every artifact hash
   against the file at its canonical path.
 - `artifacts` lists `{path, sha256}` for every supporting file except the receipt.

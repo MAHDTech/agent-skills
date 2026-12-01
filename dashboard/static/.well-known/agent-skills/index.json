@@ -109,9 +109,9 @@
     {
       "name": "dreamwork",
       "type": "skill-md",
-      "description": "Plan issues with the human, then implement and review them autonomously in T3 Code worktrees until final UAT. Use only when the user explicitly requests Dreamwork in T3 Code.",
+      "description": "Plan GitHub Issues or a Milestone with the human, implement and review them autonomously in T3 Code worktrees, then deliver through UAT and a pull request. Use only when the user explicitly requests Dreamwork in T3 Code.",
       "url": "/.well-known/agent-skills/dreamwork/SKILL.md",
-      "digest": "sha256:fb1b85f22a55092127aaf296d33f375bd3007f656ad572b3849ae88614d68cc3"
+      "digest": "sha256:7d6e9922b4c9fb6f983d9f92cd9b35fc2bbc3b855fc8ca2493755f0aba6f93c4"
     },
     {
       "name": "estimate-work",
@@ -475,7 +475,7 @@
       "type": "skill-md",
       "description": "Browse the skill catalog and choose a workflow for a task, with a map of delivery stages and specialist skills grouped by topic. Use only when the user explicitly requests routing or browsing the catalog.",
       "url": "/.well-known/agent-skills/skill-router/SKILL.md",
-      "digest": "sha256:e56f71ec045a24da75e0b2a4b421b38217aa3cfc680f991adee542e966ac1752"
+      "digest": "sha256:bd3ae0a63e670f02f17e4537a1024605133cefa45d7a3f44b879d4678dd541eb"
     },
     {
       "name": "store-plan",

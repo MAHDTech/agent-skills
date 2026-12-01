@@ -88,7 +88,9 @@ Parking stops work on one issue without stopping the run:
    `missing_access`), the evidence, the exact question for the human and the
    Architect's recommendation. Update its GitHub issue labels as the
    [issues](issues.md) manual prescribes for parked issues, without commenting.
-4. Mark issues that depend on it `blocked_by_parked`.
+4. Mark issues that depend on it `blocked_by_parked`. Their GitHub labels stay
+   unchanged while they wait; at the end of the run they follow the rule for issues
+   that do not land in the [issues](issues.md#issues-that-do-not-land) manual.
 5. Continue independent issues. When nothing runnable remains, build the UAT packet.
 
 Resuming a parked issue after the human answers starts a fresh review cycle on the

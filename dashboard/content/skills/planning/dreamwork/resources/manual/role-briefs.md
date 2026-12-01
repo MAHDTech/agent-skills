@@ -23,6 +23,11 @@ Include as text the resolved project contract facts the role needs and, for issu
 work, the GitHub issue number, URL, title and acceptance criteria, so a child never
 needs GitHub access to learn its task.
 
+Two base revisions appear in briefs. The header's run base commit is the run's
+`base_commit` (the captured landing branch HEAD), which receipts copy. The task
+base in Implementer and Reviewer briefs is the commit the child resets to or diffs
+against: the current run-branch head, or the PR head in `ci_repair` mode.
+
 Every brief starts with:
 
 ```text
@@ -30,7 +35,7 @@ Act as Dreamwork <role> for run <run-id>, issue <#number or "run">.
 Read and follow the child contract: <absolute path>.
 Templates: receipt <absolute path>, preflight <absolute path>.
 Repository: <canonical path>. Approval hash: <64-hex approval_hash>.
-Base commit: <40-hex base_commit>.
+Run base commit: <40-hex base_commit, the captured landing branch HEAD>.
 Project contract: <resolved facts, or absolute path to the plan.md section>.
 Outputs (absolute paths in the source checkout's local state): receipt <path>,
 summary <path>, preflight <path>, progress <path>, logs <directory>.
@@ -57,18 +62,19 @@ worktree.
 Issue: <#number, URL, title, acceptance criteria as text>. Plan: <absolute path>.
 Scope: <absolute scopes.json path>, plus logged Tier A and approved Tier B
 additions: <list>.
-Base: <full commit and tree: current run-branch head, or PR head in ci_repair>.
+Task base: <full commit and tree: current run-branch head, or PR head in ci_repair>.
 Mode: <initial | repair round N of M | reconcile onto <commit> | UAT repair |
 ci_repair round N of M on PR #<number> at <head SHA>>.
 Gates to run: <gate IDs from gates.json>. Visual capture: <states to capture, or none>.
 Findings to address: <paths, or none>.
 
-Reset your fresh checkout to the base, run preflight, then implement only within
-scope. Commit at each milestone following project commit rules, so work survives an
-interruption. You may add paths inside the declared boundaries; list each under
-extensions.scope_additions with the reason. If you need a path outside the
-boundaries, stop and return blocked naming the path and why; the Architect decides. Run every listed gate on your final commit and
-capture the listed visual states (record viewport, scale and theme). For UI work,
+Reset your fresh checkout to the task base, run preflight, then implement only
+within scope. Commit at each milestone following project commit rules, so work
+survives an interruption. You may add paths inside the declared boundaries; list
+each under extensions.scope_additions with the reason. If you need a path outside
+the boundaries, stop and return blocked naming the path and why; the Architect
+decides. Run every listed gate on your final commit and capture the listed visual
+states (record viewport, scale and theme). For UI work,
 exercise entering and leaving the feature and acting in the destination.
 For each finding, respond under extensions.responses with fix_proposed and evidence
 or disputed with a technical argument. Never mark findings fixed, change issue
@@ -89,9 +95,9 @@ say in the summary whether the fix changes any behaviour the human verified at U
 ## Reviewer
 
 ```text
-Issue: <#number, URL, acceptance criteria as text>. Plan: <absolute path>.
+Issue: <#number, URL, title, acceptance criteria as text>. Plan: <absolute path>.
 Scope: <absolute path and additions>.
-Candidate: <full commit and tree>. Base: <commit>. Review round: <N>.
+Candidate: <full commit and tree>. Task base: <commit>. Review round: <N>.
 Gates to run: <gate IDs>. Prior findings and responses: <paths, or none>.
 
 Reset your fresh checkout to the candidate and run preflight there; the

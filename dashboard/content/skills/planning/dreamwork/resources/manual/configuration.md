@@ -87,8 +87,13 @@ Before the first question, call `orchestrator_capabilities` and keep only
 provider instances that are healthy and can run child tasks. For each, note its
 short-list models and the exact option keys and valid values it reports. If the
 user names a model outside the short list, confirm it and its options with
-catalog search before offering it. Never offer a provider instance, model, option
+catalog search before accepting it. Never offer a provider instance, model, option
 key or value that these checks did not return.
+
+If the remaining provider instances serve fewer than two distinct model families,
+no valid council is possible. Stop the wizard, tell the user which families are
+available, and ask them to enable or sign in to another provider. Planning cannot
+continue until a second family is available or the user supplies a config path.
 
 Ask one step at a time. Give a recommended default at each step and wait for the
 answer before moving on.
@@ -127,7 +132,7 @@ Then let the user choose how to continue:
 
 - Save the file, after which the Architect verifies it is readable and parses to
   the confirmed JSON, and [resolution](#resolution) applies as normal.
-- Authorise proceeding with the confirmed JSON for this planning session only.
+- Authorise proceeding with the confirmed JSON for this run only, without saving it.
   Record in the plan that the config came from the wizard and was not saved, and
   snapshot it as `config.json` like any effective config.
 

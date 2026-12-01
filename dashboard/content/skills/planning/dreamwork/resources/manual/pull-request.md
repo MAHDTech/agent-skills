@@ -19,10 +19,12 @@ CI and review bots agree before the merge.
 
 PR delivery starts when either holds:
 
-- the human asks for it at or after UAT (for example "open a PR" or "merge it");
+- the human asks for it at or after UAT (for example "open a PR" or "deliver this
+  as a pull request"); `yolo` stays `false` and the human merges;
 - the run was invoked with `--yolo`, or the human gives an explicit post-UAT
   instruction to merge without waiting for them. Set `run.json` `yolo: true`. It
-  survives `resume` and only a human message turns it off.
+  survives `resume`, and only a human message or a
+  [foreign-commit downgrade](#foreign-commits) turns it off.
 
 Gate 1 never grants `git push`, PR creation or merging. Without one of the
 triggers above, landing ends the run and nothing is pushed.
@@ -47,6 +49,10 @@ record which path served each step.
 
 Never poll, sleep, loop on `gh pr checks --watch`, or schedule wakeups. A watch
 wakes the thread; until then, end the turn.
+
+Wherever this manual says watch, call `watch_pull_request` and set
+`pr.watch_active: true`. Wherever it says unwatch, call `unwatch_pull_request` and
+set `pr.watch_active: false`, so `resume` never rearms a watch the run dropped.
 
 ## Live PR state
 
@@ -74,7 +80,7 @@ second one:
 | --- | --- | --- |
 | `open` | PR created, checks not yet reported on `head_sha` | `pr_open` |
 | `ci_pending` | Checks or required review bots still running, or a CI or thread repair is in progress | `ci_pending` |
-| `changes_requested` | A human reviewer requested changes, or a repair or flake budget is exhausted; waiting on the human | `paused` |
+| `changes_requested` | Waiting on the human: a human reviewer requested changes, a repair or flake budget is exhausted, a fix would change UAT-verified behaviour, or a required review bot never reviewed the head | `paused` |
 | `ready` | CI green, required review bots done, every review-bot thread resolved, no human changes requested | `ci_pending` (transient) |
 | `awaiting_merge` | Ready, handed to the human or queued for auto-merge | `awaiting_merge` |
 | `merged` | Merged on GitHub | `merged`, then `completed` |
@@ -101,8 +107,7 @@ state change (see [records](@/skills/planning/dreamwork/resources/manual/records
    without explicit human approval.
 5. **Create.** Open the PR against `pr_base_branch` with a title following the
    project's commit rules and the Dreamwork PR summary as the body. Record `pr`
-   immediately, link the PR to the thread, then call `watch_pull_request` and set
-   `pr.watch_active: true`.
+   immediately, link the PR to the thread, then watch it.
 
 ## Dreamwork PR summary
 
@@ -175,11 +180,19 @@ pending or failing.
    fresh worktree reset to `pr.head_sha`, with the failing check, its log excerpt
    and the gate commands. Then dispatch a fresh Reviewer on the exact candidate. When
    the Reviewer accepts, fast-forward the captured branch in the source checkout
-   (`git merge --ff-only <candidate>`), push, set `pr.head_sha`, and wait again.
+   (`git merge --ff-only <candidate>`), disarm auto-merge (below), push, set
+   `pr.head_sha`, and wait again.
 5. If a fix changes behaviour the human verified at UAT, do not push it: unwatch,
    set `pr.status: changes_requested`, and ask the human to confirm the change.
 6. When a budget is exhausted, unwatch, set `pr.status: changes_requested`, record
    the evidence and notify the human. Never merge to escape a red build.
+
+**Disarm auto-merge before every Dreamwork push.** Before pushing any CI repair,
+review-bot fix or base reconciliation to the PR branch, check whether GitHub
+auto-merge is enabled and, if so, disable it (`gh pr merge <n> --disable-auto`).
+Otherwise GitHub could merge the new head as soon as its checks pass, before
+review bots and threads are settled. Re-enable it only through the
+[merge policy](#merge-policy) once the new head is ready.
 
 ## Review threads
 
@@ -222,9 +235,9 @@ login has reviewed that head, every review-bot thread is resolved, and no human
 review requests changes. Then:
 
 - **Default (`yolo: false`).** Set `pr.status: awaiting_merge` and run status
-  `awaiting_merge`, call `unwatch_pull_request`, and notify the human with the PR
-  link, the check summary, any human threads, and Milestone status (open and closed
-  issue counts). The human reviews, approves and merges.
+  `awaiting_merge`, unwatch, and notify the human with the PR link, the check
+  summary, any human threads, and Milestone status (open and closed issue counts).
+  The human reviews, approves and merges.
 - **`--yolo` (`yolo: true`).** Merge with `pull_request_merge`, passing
   `expectedHeadSha: pr.head_sha` and the project's `pr_merge_method` (or the
   repository default). If GitHub cannot merge yet but its rules will allow it once
@@ -236,7 +249,8 @@ review requests changes. Then:
   missing.
 
 `--yolo` merges only commits Dreamwork verified. If the PR head contains commits
-Dreamwork did not push, fall back to the default mode for this PR.
+Dreamwork did not push, downgrade to the default mode as
+[foreign commits](#foreign-commits) describes.
 
 ### After merge
 
@@ -249,7 +263,7 @@ Dreamwork did not push, fall back to the default mode for this PR.
    (`gh api -X PATCH repos/{owner}/{repo}/milestones/<number> -f state=closed`).
    With `yolo: false`, report the count and offer to close it when all are closed;
    close it only on the human's yes.
-4. Unwatch, set `pr.watch_active: false`, set run status `completed`, and report.
+4. Unwatch, set run status `completed`, and report.
 
 ## Foreign commits
 
@@ -258,27 +272,34 @@ pushed):
 
 1. If auto-merge is enabled, disable it first (`gh pr merge <n> --disable-auto`),
    so GitHub cannot merge the unverified head once its checks pass.
-2. Record the new head, wait for CI on it, and treat the run as `yolo: false` for
-   this PR.
-3. Tell the human what changed. Never force-push over their commits.
+2. Set `run.json` `yolo: false` and append an event giving the foreign head as the
+   reason, so `resume` keeps the downgrade. Only a new explicit human instruction
+   sets it back to `true`.
+3. Record the new head and wait for CI on it.
+4. Tell the human what changed. Never force-push over their commits.
 
 ## Status and resume
 
 When the run status is `pr_open`, `ci_pending`, `awaiting_merge`, `merged` or
 `paused` with a `pr` recorded, `status` and `resume` read the PR before anything
-else:
+else.
+
+`status` only reports: it describes what GitHub shows (for example "merged on
+GitHub; `resume` will finish closure") and never changes `run.json`, issues,
+milestones or watches, and never pushes, replies, resolves or merges. `resume`
+reconciles:
 
 - **Merged** while the thread was not watching, whoever merged it (a human under
   `yolo: false`, or GitHub auto-merge under `yolo: true`) and whatever the
   `closing_policy`: set `pr.status: merged` and run status `merged`, then run
-  "After merge" steps 2 to 4. Step 3 keeps its `yolo` rule: close an all-closed
-  Milestone under `yolo: true`, otherwise report and offer to close it.
-- **Closed without merge:** set `pr.status: closed`, keep the run `paused`, and ask
-  the human whether to reopen, replace or abandon delivery. Never reopen it
-  unasked.
+  [after merge](#after-merge) steps 2 to 4. Step 3 keeps its `yolo` rule: close
+  an all-closed Milestone under `yolo: true`, otherwise report and offer to close
+  it.
+- **Closed without merge:** set `pr.status: closed`, unwatch, keep the run
+  `paused`, and ask the human whether to reopen, replace or abandon delivery. Never
+  reopen it unasked.
 - **Still open:** reconcile `pr.head_sha`, checks and threads with GitHub, rearm
   `watch_pull_request` if `pr.watch_active` was true and the PR is not waiting on
   the human, and continue from the matching section above.
 
-`status` only reports; it never pushes, replies, resolves or merges.
 

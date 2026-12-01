@@ -107,7 +107,7 @@
     },
     {
       "name": "dreamwork",
-      "description": "Plan issues with the human, then implement and review them autonomously in T3 Code worktrees until final UAT. Use only when the user explicitly requests Dreamwork in T3 Code.",
+      "description": "Plan GitHub Issues or a Milestone with the human, implement and review them autonomously in T3 Code worktrees, then deliver through UAT and a pull request. Use only when the user explicitly requests Dreamwork in T3 Code.",
       "files": [
         "SKILL.md"
       ]

@@ -69,13 +69,16 @@ Outcomes:
   packet; only the human closes `U` findings.
 - **Partial approval:** land approved issues whose dependencies are also approved,
   following the same landing rules, and keep the rest on the run branch for repair.
+  Issues left out of the landing follow the same label rule as rejected ones
+  (below).
   If landing a subset needs history surgery the plan did not anticipate, ask the
   human rather than rewrite history.
 - **Rejected, abandoned or stopped:** keep branches and worktrees and record the
   decision in local state; records never go to Git. Remove `active_label` from the
-  affected GitHub issues (and apply `parked_label` if the project configures one).
-  Never delete or close GitHub issues or milestones for this; they stay open for
-  the human to decide.
+  affected GitHub issues; issues the run parked keep `parked_label`, and no other
+  issue gets it (see [issues](@/skills/planning/dreamwork/resources/manual/issues.md#issues-that-do-not-land)). Never delete or
+  close GitHub issues or milestones for this; they stay open for the human to
+  decide.
 
 ## Landing
 
@@ -118,11 +121,12 @@ Keep it short. No secrets, machine paths or em-dashes. Post it with
 `comment_on_issue` (or `gh issue comment <number> --body-file <file>`):
 
 ```markdown
-Landed by Dreamwork run `<run-id>` on `<captured-branch>` at `<landed-commit-sha>`.
+**Dreamwork landed** in run `<run-id>` on `<captured-branch>`
 
+- Commit: `<40-hex landed commit SHA>`
 - Changes: <one to three sentences in user terms>
-- Verification: <final gate ids and results>; Reviewer and council accepted; UAT approved.
-- Closing: <"closes when the PR merges" or "closed on landing">
+- Verification: <final gate ids and results>; Reviewer and council accepted; UAT approved
+- Closing: <"closes when the pull request merges" or "closed on landing">
 ```
 
 ### Audits

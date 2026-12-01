@@ -124,7 +124,9 @@ compares it with `approval_hash`. A mismatch stops dispatch until reconciled.
   `partial`, `paused` or `abandoned`.
 - `yolo` is a boolean set from the `--yolo` invocation flag or an explicit post-UAT
   instruction. It survives `resume` and authorises normal merge or GitHub
-  auto-merge only, never `--admin`.
+  auto-merge only, never `--admin`. Only a human message or a foreign-commit
+  downgrade (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#foreign-commits)) sets it back to
+  `false`.
 - `milestone` is `null` when the run has none.
 - Each entry under `issues` is keyed by its issue key and also holds the stage,
   counters, candidate, reviewed, council-accepted and staged identities, T3 task
