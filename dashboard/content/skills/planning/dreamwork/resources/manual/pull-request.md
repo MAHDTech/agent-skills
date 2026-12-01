@@ -188,9 +188,12 @@ threads.
 
 1. **Required review bots.** For each login in `required_review_bots`, wait until
    it has submitted a review on `pr.head_sha`. Until all have, the PR is not ready,
-   even with green CI. This keeps `--yolo` from racing ahead of Copilot. If a
-   required bot never reviews the current head, notify the human rather than
-   declaring ready.
+   even with green CI. This keeps `--yolo` from racing ahead of Copilot. Stop
+   waiting for a bot when every check on `pr.head_sha` has completed, no check run
+   or pending review request for that bot is still active, and the next watch wake
+   still shows no review from it on `pr.head_sha`. Then unwatch, set
+   `pr.status: changes_requested`, and notify the human that the review is missing
+   (they can request it again or waive it). Never declare ready without it.
 2. **Read every unresolved thread** with `pull_request_read` and
    `include: ["threads"]`, including outdated ones.
 3. **Review-bot threads** (Copilot and other bot accounts). Verify each claim
@@ -251,8 +254,13 @@ Dreamwork did not push, fall back to the default mode for this PR.
 ## Foreign commits
 
 If the PR head moves to commits Dreamwork did not push (a human or another tool
-pushed), record the new head, wait for CI on it, and treat the run as `yolo: false`
-for this PR. Tell the human what changed. Never force-push over their commits.
+pushed):
+
+1. If auto-merge is enabled, disable it first (`gh pr merge <n> --disable-auto`),
+   so GitHub cannot merge the unverified head once its checks pass.
+2. Record the new head, wait for CI on it, and treat the run as `yolo: false` for
+   this PR.
+3. Tell the human what changed. Never force-push over their commits.
 
 ## Status and resume
 
@@ -260,10 +268,11 @@ When the run status is `pr_open`, `ci_pending`, `awaiting_merge`, `merged` or
 `paused` with a `pr` recorded, `status` and `resume` read the PR before anything
 else:
 
-- **Merged by the human** (`yolo: false`, `closing_policy: pr_merge`): set
-  `pr.status: merged` and run status `merged`, then run "After merge" steps 2 to 4.
-  Report the merge, and when every issue in the Milestone is closed, offer to close
-  it.
+- **Merged** while the thread was not watching, whoever merged it (a human under
+  `yolo: false`, or GitHub auto-merge under `yolo: true`) and whatever the
+  `closing_policy`: set `pr.status: merged` and run status `merged`, then run
+  "After merge" steps 2 to 4. Step 3 keeps its `yolo` rule: close an all-closed
+  Milestone under `yolo: true`, otherwise report and offer to close it.
 - **Closed without merge:** set `pr.status: closed`, keep the run `paused`, and ask
   the human whether to reopen, replace or abandon delivery. Never reopen it
   unasked.

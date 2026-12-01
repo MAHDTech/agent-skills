@@ -82,7 +82,8 @@ Only after explicit UAT approval, in the captured source checkout:
 3. Fast-forward: `git merge --ff-only <run-branch>`. Never land a tree that no
    Reviewer has verified, and never create a merge commit the plan did not approve.
    Landing adds no other commit: run records stay in local state.
-4. Update GitHub for each landed issue (Gate 1 authority covers these writes):
+4. Update GitHub for each landed issue. Gate 1 standing authority covers these
+   writes once UAT is approved (see [autonomy](autonomy.md)):
    - remove `active_label` if the project configures one;
    - post one landing summary comment (format below);
    - with the default `closing_policy: pr_merge`, leave the issue open: the PR's

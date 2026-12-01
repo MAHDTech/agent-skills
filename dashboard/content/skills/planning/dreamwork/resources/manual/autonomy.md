@@ -22,15 +22,18 @@ Gate 1 approval grants, for this run only:
 - scoped GitHub Issue and Milestone writes for the approved selection (see
   [issues](@/skills/planning/dreamwork/resources/manual/issues.md)): create the approved Milestone and issues, set their
   Milestone, labels and `blockedBy` links, apply and remove `active_label` and
-  `parked_label`, link issues to the thread, and post the landing summary comment.
+  `parked_label`, link issues to the thread, and post the landing summary comment;
+- after Gate 2 UAT approval only: close landed issues when
+  `closing_policy: close_on_landing` is configured, and close a Milestone only
+  when every issue in it is closed (see [UAT and landing](@/skills/planning/dreamwork/resources/manual/uat.md)).
 
 It never grants `git push`, PR creation, merging, releases or any other
 publication. Those wait for an explicit human request after UAT, or for `--yolo`.
 
-`--yolo` (persisted as `yolo: true` in `run.json`, surviving `resume`) authorizes
+`--yolo` (persisted as `yolo: true` in `run.json`, surviving `resume`) authorises
 only PR delivery and a normal merge or GitHub auto-merge once CI is green, required
 review bots have reviewed the current head and every review-bot thread is resolved
-(see [merge policy](@/skills/planning/dreamwork/resources/manual/pull-request.md#merge-policy)). It never authorizes `--admin`,
+(see [merge policy](@/skills/planning/dreamwork/resources/manual/pull-request.md#merge-policy)). It never authorises `--admin`,
 bypassing branch protection, dismissing reviews or force-pushing. When protection
 still needs a human approval, the run notifies the human and stops there.
 
