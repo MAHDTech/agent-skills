@@ -30,10 +30,12 @@ about ten minutes. Lead with what needs them.
    steps that only a human can do (physical actions, real devices, taste).
 4. **Evidence summary:** final gate results, council score tables, repair and
    recovery counts, fallbacks used, Tier A and B decisions, and reclassified scope
-   creep.
+   creep. The Dreamwork PR summary reuses it, so keep it free of secrets and
+   machine paths.
 5. **Known limitations** and proposed follow-up issues (not yet created).
 
-Notify the human (autonomy manual) and end the turn with owned services stopped.
+Set run status `awaiting_uat`, notify the human (autonomy manual) and end the turn
+with owned services stopped.
 
 ## Running UAT
 
@@ -48,7 +50,9 @@ On `uat`:
 
 Outcomes:
 
-- **Approved:** land the approved issues.
+- **Approved:** land the approved issues. Unless `run.json` already has
+  `yolo: true`, ask whether to continue with PR delivery after landing, and record
+  the answer verbatim.
 - **Findings:** each human finding gets an ID (`U01`, ...). Send them through the
   Implementer, then a fresh Reviewer that also checks each finding's fix. UAT
   repairs have their own counter and do not consume `max_repair_rounds`. Rerun the
@@ -58,8 +62,11 @@ Outcomes:
   following the same landing rules, and keep the rest on the run branch for repair.
   If landing a subset needs history surgery the plan did not anticipate, ask the
   human rather than rewrite history.
-- **Rejected or abandoned:** keep branches and worktrees, record the decision, and
-  commit only the records if the human wants them kept.
+- **Rejected, abandoned or stopped:** keep branches and worktrees and record the
+  decision in local state; records never go to Git. Remove `active_label` from the
+  affected GitHub issues (and apply `parked_label` if the project configures one).
+  Never delete or close GitHub issues or milestones for this; they stay open for
+  the human to decide.
 
 ## Landing
 
@@ -67,20 +74,50 @@ Only after explicit UAT approval, in the captured source checkout:
 
 1. Verify it is the captured repository, on the captured branch, and clean. If not,
    stop and ask. The human is present at this point.
-2. If the source branch has moved past the run's execution base, dispatch the
+2. If the source branch has moved past the run's `base_commit`, dispatch the
    Implementer to rebase the run branch onto it in the UAT checkout, then a fresh
    Reviewer to verify the rebase and rerun final gates. Tell the human what changed
    between the tree they tested and the tree that will land, and get a yes if the
    rebase touched anything they tested.
 3. Fast-forward: `git merge --ff-only <run-branch>`. Never land a tree that no
    Reviewer has verified, and never create a merge commit the plan did not approve.
-4. Write one bookkeeping commit following project commit rules. It imports the run
-   records (see [records](records.md#landing-import)), moves issues to their
-   completed state and review dossiers to their project location, and updates
-   indexes. Never describe it as reviewed.
-5. Verify all owned services are stopped. List the remaining worktrees and the run
-   branch, and offer to clean them up. Do not push, publish or open a PR unless the
-   human asks separately.
+   Landing adds no other commit: run records stay in local state.
+4. Update GitHub for each landed issue (Gate 1 authority covers these writes):
+   - remove `active_label` if the project configures one;
+   - post one landing summary comment (format below);
+   - with the default `closing_policy: pr_merge`, leave the issue open: the PR's
+     `Closes #N` closes it on merge;
+   - with `closing_policy: close_on_landing` in `AGENTS.md`, close it now, then
+     close its Milestone only when every issue in the Milestone is closed or the
+     human asks.
+5. Record each issue as `landed` with its landed commit and tree, write the final
+   council score tables to `run.json`, and set run status `landed` (or `partial`
+   when some issues parked or were not approved). Under `close_on_landing` with no
+   PR delivery requested, the run then ends `completed`.
+6. Verify all owned services are stopped. List the remaining worktrees and the run
+   branch, and offer to clean them up. Keep the initiating checkout and its local
+   state until the landing comments (and any PR summary) are on GitHub.
+7. If the human asked for PR delivery, or `run.json` has `yolo: true`, continue
+   with [pull request delivery](pull-request.md). CI and review-bot fixes found
+   there dispatch the Implementer in `ci_repair` mode, then a fresh Reviewer.
+   Otherwise do not push, publish or open a PR unless the human asks separately.
 
-For audits, landing is steps 1 and 4 only: the bookkeeping commit adds the accepted
-report and run records.
+### Landing summary comment
+
+Keep it short. No secrets, machine paths or em-dashes. Post it with
+`comment_on_issue` (or `gh issue comment <number> --body-file <file>`):
+
+```markdown
+Landed by Dreamwork run `<run-id>` on `<captured-branch>` at `<landed-commit-sha>`.
+
+- Changes: <one to three sentences in user terms>
+- Verification: <final gate ids and results>; Reviewer and council accepted; UAT approved.
+- Closing: <"closes when the PR merges" or "closed on landing">
+```
+
+### Audits
+
+An audit has no run branch. After UAT approval, deliver the accepted report to the
+human and, if the human approved them at UAT, create the planned follow-up GitHub
+issues (adding them to the run's Milestone when one exists). The report and all run
+records stay in local state; nothing is committed.
