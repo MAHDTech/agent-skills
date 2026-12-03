@@ -84,6 +84,7 @@ dockerfiles
 docstrings
 drivedownload
 driveupload
+ECDH
 edgecase
 eframe
 egui
@@ -100,6 +101,7 @@ evolog
 fastcdc
 fastembed
 feff
+FFDHE
 fileset
 filesets
 fips
@@ -135,6 +137,8 @@ helixdb
 herdr
 hexdump
 hitl
+HMAC
+HNDL
 husky
 icap
 icat
@@ -186,6 +190,7 @@ minto
 misconfig
 mksquashfs
 mktemp
+MLKEM
 mmdc
 mocharc
 mockability
@@ -212,6 +217,7 @@ npx
 ntnx
 nutanix
 nygard
+OAEP
 objdump
 olshansk
 olshansk's

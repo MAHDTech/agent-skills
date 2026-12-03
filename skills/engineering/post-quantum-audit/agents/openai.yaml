@@ -1,0 +1,7 @@
+interface:
+  display_name: "Post-Quantum Audit"
+  short_description: "Audit codebases for quantum-vulnerable crypto and PQC fixes"
+  default_prompt: "Use $post-quantum-audit to find quantum-vulnerable crypto and recommend post-quantum replacements."
+
+policy:
+  allow_implicit_invocation: true
