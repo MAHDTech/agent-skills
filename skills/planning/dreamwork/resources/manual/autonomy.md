@@ -12,7 +12,8 @@ Gate 1 approval grants, for this run only:
 - the Tier A and Tier B decisions below, the approved fallbacks and budgets;
 - scoped GitHub Issue and Milestone writes for the approved selection (see
   [issues](issues.md)): create the approved Milestone and issues, set their
-  Milestone, labels and `blockedBy` links, apply and remove `active_label` and
+  Milestone, labels and `blockedBy` links, write the approved `### Files`,
+  `### Owns` and `### Dependencies` body sections, apply and remove `active_label` and
   `parked_label`, link issues to the thread, and post the landing summary comment;
 - after Gate 2 UAT approval only: tick verified Markdown acceptance-criteria
   checkboxes (`- [ ]` to `- [x]`) in landed issue bodies while preserving all
