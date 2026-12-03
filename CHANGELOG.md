@@ -1,7 +1,18 @@
 <!-- markdownlint-disable MD024 -->
 # Changelog
 
-### [v0.1.63](https://github.com/MAHDTech/agent-skills/compare/v0.1.62...c40e4f46822b7bb8e966f57b597dbe5f32157fae) (2026-12-02)
+### [v0.1.64](https://github.com/MAHDTech/agent-skills/compare/v0.1.63...e53545ded37edb0e4d632fe2037f526cb4290524) (2026-12-03)
+
+#### Features
+
+* **skills:** Add post-quantum-audit skill (#369)
+([e53545d](https://github.com/MAHDTech/agent-skills/commit/e53545ded37edb0e4d632fe2037f526cb4290524)),
+closes [#369](https://github.com/MAHDTech/agent-skills/issues/369)
+* **dreamwork:** Make milestone issues runnable by GUARDS (#367)
+([efc2a5f](https://github.com/MAHDTech/agent-skills/commit/efc2a5f5b65b2f40332d54a17cf1f14b5f96a870)),
+closes [#367](https://github.com/MAHDTech/agent-skills/issues/367)
+
+### [v0.1.63](https://github.com/MAHDTech/agent-skills/compare/v0.1.62...v0.1.63) (2026-12-02)
 
 #### Features
 
