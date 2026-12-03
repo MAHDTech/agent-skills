@@ -159,10 +159,10 @@ on GitHub issues, milestones and pull requests.
    or upstream branch. A detached checkout needs an explicit destination.
 5. Establish outcome, kind (`delivery` or `audit`), constraints, non-goals and
    acceptance. Resolve the selection on GitHub (issues, milestone, labels or a
-   parent's sub-issues) with its native `blockedBy` dependencies, and confirm any
-   informal `Blocked by #N` links with the human. A fresh goal gets draft issues (and
-   a draft milestone if needed) in the local `plan.md`. Nothing is written to GitHub
-   before Gate 1.
+   parent's sub-issues) with its native `blockedBy` dependencies and `### Dependencies`
+   body sections, and confirm any informal `Blocked by #N` links with the human. A
+   fresh goal gets draft issues (and a draft milestone per phase if needed) in the
+   local `plan.md`. Nothing is written to GitHub before Gate 1.
 6. Investigate directly or with Researchers in parallel. Pin evidence to revisions;
    separate facts, inference and gaps.
 7. Write the plan in local state: goal, research, ordered issues with dependencies,
@@ -171,6 +171,11 @@ on GitHub issues, milestones and pull requests.
    checks, UAT checklist per issue, and the run branch name. Walk each user journey
    end to end (entry, exit, adjacent destinations, every adapter or transport) when
    deriving scope. Flag issues too broad for one review cycle and propose a split.
+8. Give every leaf issue a GUARDS-compatible body (issues manual, issue body
+   shape): `### Files` for existing paths it modifies, `### Owns` for paths it
+   creates, and `### Dependencies` mirroring its `blockedBy` links, so the
+   milestone can also run through `plugin-agy-guards` without triage. Existing
+   selected issues get a planned body edit; never invent a path to fill a section.
 
 Planning may read a dirty checkout. Execution needs a clean one. Never stash or
 commit unrelated edits.
@@ -194,11 +199,23 @@ The approved `proposal_hash` becomes the run's `approval_hash`. Write
 `approval.json`, freeze the four proposal files, and, for a delivery run, create
 the run branch at `base_commit` with no other commits (records manual). An audit
 creates no run branch. Then use the scoped GitHub write authority: create the
-approved milestone and draft issues one at a time, recording each number in
-`run.json` before creating the next, set milestones, labels and `blockedBy` links,
-apply `active_label`, and link the issues to the thread (issues manual). An audit's
-proposed follow-up issues are not created here; they wait for UAT approval (UAT
-manual). After this point, run without the human.
+approved milestone, then the draft issues one at a time in dependency order, each
+already assigned to its milestone, recording each number in `run.json` before
+creating the next. Set labels and `blockedBy` links, keep each issue's
+`### Dependencies` section equal to its `blockedBy` links, write the planned scope
+sections into existing issues, apply `active_label`, and link the issues to the
+thread (issues manual). Create no tracking or `guards-epic` issue for a milestone
+unless the human asked for one. An audit's proposed follow-up issues are not
+created here; they wait for UAT approval (UAT manual).
+
+When the run has a milestone, end the write summary with the GUARDS handoff
+(issues manual), then continue without the human:
+
+```text
+/guards-run-milestone <milestone-number> --yolo --merge        interactive (TARS)
+agy-guards factory . --milestone <milestone-number> --merge    unattended factory
+/guards-triage-backlog --milestone <milestone-number>          only if an issue has no ### Files
+```
 
 ## 4. Execute each issue
 

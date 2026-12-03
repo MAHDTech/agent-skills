@@ -111,7 +111,7 @@
       "type": "skill-md",
       "description": "Plan GitHub Issues or a Milestone with the human, implement and review them autonomously in T3 Code worktrees, then deliver through UAT and a pull request. Use only when the user explicitly requests Dreamwork in T3 Code.",
       "url": "/.well-known/agent-skills/dreamwork/SKILL.md",
-      "digest": "sha256:fc50841775645646d8b208c4145c7cf4f75917754a20bb0198b2fb440b85a865"
+      "digest": "sha256:f0adf0ba51cb53baa1e568382028987df556fa7a546fd4eff5fc341ea3b25108"
     },
     {
       "name": "estimate-work",

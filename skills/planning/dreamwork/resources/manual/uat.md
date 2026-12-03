@@ -135,7 +135,9 @@ Keep it short. No secrets, machine paths or em-dashes. Post it with
 
 An audit has no run branch. After UAT approval, deliver the accepted report to the
 human and, if the human approved them at UAT, create the planned follow-up GitHub
-issues (adding them to the run's Milestone when one exists). The report and all run
+issues in the [issue body shape](issues.md#issue-body-shape) (creating them in the
+run's Milestone when one exists, and ending with the
+[GUARDS handoff](issues.md#guards-handoff)). The report and all run
 records stay in local state; nothing is committed. Once the report is delivered and
 any approved follow-up issues exist, set the run status to `completed` (see
 [final run status](records.md#final-run-status)).
