@@ -56,7 +56,7 @@ Issue: <#number, URL, title, acceptance criteria as text>. Plan: <absolute path>
 Scope: <absolute scopes.json path>, plus logged Tier A and approved Tier B
 additions: <list>.
 Task base: <full commit and tree: current run-branch head, or PR head in ci_repair>.
-Mode: <initial | repair round N of M | reconcile onto <commit> | UAT repair |
+Mode: <initial | repair round N of M | reconcile onto <commit> | sweep_repair |
 ci_repair round N of M on PR #<number> at <head SHA> |
 base_merge of <pinned base SHA> into PR #<number, or "none yet" with branch
 <pr.head_branch>> at <head SHA>>.
@@ -80,21 +80,26 @@ tree, changed paths and honest gate results.
 In reconcile mode: rebase onto the named commit, resolve conflicts within scope,
 rerun the listed gates, and list each conflict resolution in the summary.
 
-In ci_repair and base_merge modes, and in reconcile mode during PR delivery, the
-brief names issue `pr`, lists the affected issue IDs, and gives the PR-level
+In `sweep_repair` mode (fixing a Stage 5 final merged sweep finding or final gate
+failure on `dreamwork/<run-id>`): reset to the run-branch head, fix the listed
+findings within the named issue or combined run scope, run the listed `final` gates,
+and note in the summary whether the fix changes product behaviour.
+
+In `ci_repair` and `base_merge` modes, and in reconcile mode during PR delivery,
+the brief names issue `pr`, lists the affected issue IDs, and gives the PR-level
 repair scope: the union of the landed issues' approved scopes with their ratified
 Tier A and approved Tier B additions. Before the PR exists, the brief says
 `PR: none yet` and names `pr.head_branch` pinned at `pr.head_sha` instead of a PR
 number. Record the affected issue IDs under `extensions.affected_issues`.
 
-In ci_repair mode (after UAT, while the PR is open): the findings are failing CI
-checks with their log excerpts, or review-bot comments the Architect verified
-against the source. Reset to the named PR head, fix only those findings within
-scope, and commit on top so the result fast-forwards the PR branch. Never push,
-reply to or resolve review threads; the Architect does. Rerun the listed gates and
-say in the summary whether the fix changes any behaviour the human verified at UAT.
+In `ci_repair` mode (while the PR is open, for Draft CI failures, verified
+review-bot/Copilot findings, ready-stage CI failures, or confirmed human PR UAT
+findings): reset to the named PR head, fix only those findings within scope, and
+commit on top so the result fast-forwards the PR branch. Never push, reply to or
+resolve review threads; the Architect does. Rerun all listed local `final` gates on
+the candidate commit.
 
-In base_merge mode (only when an already-pushed PR branch must take the advanced
+In `base_merge` mode (only when an already-pushed PR branch must take the advanced
 `pr_base_branch` without a force-push): reset to the named PR head, merge the named
 pinned base commit into it in your own worktree, and record that commit under
 `extensions.imported_base`. Files the base changed arrive unchanged as upstream
@@ -108,7 +113,8 @@ same rules.
 ## Reviewer
 
 ```text
-Issue: <#number, URL, title, acceptance criteria as text>. Plan: <absolute path>.
+Issue: <#number, URL, title, acceptance criteria as text (or "run" for final merged sweep)>.
+Plan: <absolute path>.
 Scope: <absolute path and additions>.
 Candidate: <full commit and tree>. Task base: <commit>. Review round: <N>.
 Gates to run: <gate IDs>. Prior findings and responses: <paths, or none>.
@@ -126,17 +132,28 @@ accepted only for this exact candidate with zero open blocking findings and all
 required gates passed; otherwise changes_requested or blocked.
 ```
 
+In **final merged sweep** mode (Stage 5 on a multi-issue run or after a rebase or
+reconciliation): set `issue_id` to `run`, pass `base_commit` (or the reconciled
+captured-branch head) as `Task base`, pass all staged issues and their combined
+scope, list every `final`-tier gate (and any gate whose `run_by` includes
+`run_verification`), and instruct the Reviewer to review the combined diff
+specifically for cross-issue integration bugs, conflicting assumptions, duplication,
+dead code and end-to-end journey gaps.
+
 ## Run verification
 
+Used on a single-issue delivery run with no rebase or reconciliation (where that
+exact commit already passed per-issue Reviewer and Council) and on audits:
+
 ```text
-Run-branch head: <full commit and tree>.
+Run-branch head: <full commit and tree (or base_commit for audits)>.
 Gates: <IDs of final-tier gates and any other gate whose run_by includes
 run_verification>.
 
-Reset your fresh checkout to the run-branch head, run preflight, then run those
-gates only. Do not review code. Write "role": "verifier" in your receipt and
-return completed with gate results, or blocked. Leave the checkout clean and
-services stopped: it becomes the UAT checkout.
+Reset your fresh checkout to the named commit, run preflight, then run those gates
+only. Do not review code. Write "role": "verifier" in your receipt and return
+completed with gate results, or blocked. Leave the checkout clean and services
+stopped.
 ```
 
 Dispatch with the Reviewer target and T3 `role: "test"`, passing `<role>` as
@@ -146,22 +163,30 @@ for Architect validation.
 ## Council member
 
 ```text
-Seat: <name>. Review type: <plan | final | amendment>. Round: <N>.
+Seat: <name>. Review type: <plan | final | pr_repair | amendment>. Round: <N>.
+Min score: <council.min_score (default 9) for final and pr_repair; "advisory" for plan; "n/a" for amendment>.
 Inputs: <per type, from the council manual, as absolute local-state paths>.
 Earlier council findings, responses and disputes: <absolute paths, or none>.
 
 Review independently; you will not see other seats' output this round. Stay
-read-only: never edit files, issues or records. For final reviews you may reset your
-own fresh checkout to the candidate and run targeted checks, but do not rerun the
-full gate suite; judge the supplied gate evidence and say if it does not prove what
-it claims. Check cited commands, paths and test names against the logs.
-Judge against the approved acceptance criteria, confirming each criterion
-(including checklist items) in your summary while staying read-only on GitHub.
-Put anything beyond them under suggestions, not blocking findings.
+read-only: never edit files, issues or records. For final and pr_repair reviews you
+may reset your own fresh checkout to the candidate and run targeted checks, but do
+not rerun the full gate suite; judge the supplied gate evidence and say if it does
+not prove what it claims. Check cited commands, paths and test names against the
+logs.
+Judge against the approved acceptance criteria (and, for pr_repair, the targeted
+review-bot, CI or human PR findings), confirming each criterion (including
+checklist items) in your summary while staying read-only on GitHub. Put anything
+beyond them under suggestions, not blocking findings.
 Return status accepted or changes_requested, a score out of 10 under
 extensions.score, and findings with severity, location, evidence, affected
-requirement and resolution condition. Reuse the canonical C-prefixed ID for any
-earlier finding you address; give new findings provisional IDs <seat-key>-01,
-<seat-key>-02, and so on. For each listed dispute, state whether you uphold or
-refute the finding, with evidence.
+requirement and resolution condition.
+For final and pr_repair reviews, passing requires accepted, zero open blocking
+findings and extensions.score >= <min_score>. If your score is below <min_score>,
+you MUST return changes_requested with at least one concrete, in-scope blocking
+finding stating what prevents reaching <min_score>; never invent out-of-scope
+demands to justify a lower score.
+Reuse the canonical C-prefixed ID for any earlier finding you address; give new
+findings provisional IDs <seat-key>-01, <seat-key>-02, and so on. For each listed
+dispute, state whether you uphold or refute the finding, with evidence.
 ```

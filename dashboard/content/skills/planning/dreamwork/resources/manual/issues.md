@@ -296,20 +296,21 @@ Label writes for parking happen immediately when an issue parks: remove
 `active_label` and, if the contract names one, apply `parked_label`. When a parked
 issue resumes, reverse both. Issues marked `blocked_by_parked` keep their labels
 unchanged while they wait. Record the park reason locally; it reaches the human in
-the UAT packet.
+the pause report before landing or opening a PR.
 
 ### Issues that do not land
 
-When the run ends with selected issues that did not land (UAT rejection, abandoned or
-stopped runs, `blocked_by_parked` issues, or issues left out of a partial approval),
-remove `active_label` from each of them. Issues the run parked keep `parked_label`;
-no other issue gets it. Never delete, close or retitle issues or milestones to tidy
-up; only the human decides that.
+When the run ends with selected issues that did not land (rejected, abandoned or
+stopped runs, `blocked_by_parked` issues, or issues left out of an approved partial
+delivery), remove `active_label` from each of them. Issues the run parked keep
+`parked_label`; no other issue gets it. Never delete, close or retitle issues or
+milestones to tidy up; only the human decides that.
 
 ### At landing
 
-Landing follows [UAT and landing](@/skills/planning/dreamwork/resources/manual/uat.md) after explicit UAT approval. For each landed
-issue:
+Landing follows [sweep and landing](@/skills/planning/dreamwork/resources/manual/uat.md) after Stage 5 final merged sweep passes
+(authorised by Gate 1 for full runs, or by explicit partial-delivery approval when
+any issue parked). For each landed issue:
 
 1. Remove `active_label`.
 2. Resolve verified [acceptance-criteria checkboxes](#acceptance-criteria-checkboxes)
@@ -325,8 +326,10 @@ issue:
 Close a milestone (`gh api -X PATCH repos/{owner}/{repo}/milestones/<number> -f state=closed`)
 only when every issue in it is closed, or when the human asks.
 
-Completion requires independent review acceptance, final council acceptance, run
-verification, explicit UAT approval and landing on the captured branch.
+Completion requires independent review acceptance, final council acceptance
+(`>= council.min_score`), Stage 5 final merged sweep, landing on the captured
+branch, and PR delivery through Gate 2 PR UAT and merge (or direct landing under
+`close_on_landing`).
 
 ### Acceptance-criteria checkboxes
 
@@ -337,15 +340,15 @@ closes it, while unchecked task-list items remain.
 
 Children stay read-only on GitHub: the Reviewer and final council verify every
 criterion against the candidate and gates in their receipts, and only the Architect
-edits the issue body on GitHub at landing (after UAT approval):
+edits the issue body on GitHub at landing (after Stage 5 final sweep passes):
 
 1. Read the live issue body (`gh issue view <number> --json body`). Skip this step
    when the body has no Markdown task-list checkboxes outside fenced code blocks.
 2. Change `- [ ]` to `- [x]` (or `* [ ]` to `* [x]`, preserving indentation for
    nested items) only for acceptance-criteria items whose satisfaction is verified
-   by the accepted Reviewer receipt, final council acceptance, run verification
-   and Gate 2 UAT approval. Preserve every other line verbatim: prose,
-   indentation, order, fenced code blocks, inline code and the trailing
+   by the accepted Reviewer receipt, final council acceptance (`>= council.min_score`)
+   and final merged sweep. Preserve every other line verbatim: prose, indentation,
+   order, fenced code blocks, inline code and the trailing
    `<!-- dreamwork:run=... -->` marker.
 3. Write the updated body through a temporary file outside the repository
    (`gh issue edit <number> --body-file <tmp>`), delete `<tmp>`, and re-read
@@ -353,7 +356,7 @@ edits the issue body on GitHub at landing (after UAT approval):
 4. Check whether any unchecked task-list checkbox (`- [ ]` or `* [ ]`, at any
    indentation; `[x]` and `[X]` both count as checked) still remains outside
    fenced code blocks (for example, a human-added checklist item outside the
-   verified acceptance criteria or an item deferred during UAT). Never silently
+   verified acceptance criteria or an item left unverified). Never silently
    tick an unverified box and never silently close over one: report the exact
    remaining unchecked line(s) to the human so they can resolve, remove, defer to
    a follow-up issue or explicitly waive them (recorded as a decision) before
@@ -370,7 +373,7 @@ Keep it short. No secrets, machine paths or em-dashes. Post it with
 
 - Commit: `<40-hex landed commit SHA>`
 - Changes: <one to three sentences in user terms>
-- Verification: <final gate ids and results>; Reviewer and council accepted; UAT approved
+- Verification: <final gate ids and results>; Reviewer, council and final sweep accepted
 - Closing: <"closes when the pull request merges" or "closed on landing">
 ```
 

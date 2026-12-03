@@ -1,6 +1,6 @@
 +++
 title = "dreamwork"
-description = "Plan GitHub Issues or a Milestone with the human, implement and review them autonomously in T3 Code worktrees, then deliver through UAT and a pull request. Use only when the user explicitly requests Dreamwork in T3 Code."
+description = "Plan GitHub Issues or a Milestone with the human, implement and council-review them autonomously in T3 Code worktrees, and deliver a CI-green, bot-reviewed pull request for human UAT and merge. Use only when the user explicitly requests Dreamwork in T3 Code."
 sort_by = "title"
 template = "skill.html"
 [extra]
@@ -22,8 +22,8 @@ There are no scripts, daemons, schedulers or extra MCP servers. Discussing,
 configuring or editing this skill does not start a run.
 
 It is project-agnostic. Every project fact (gates, services, commit rules, labels,
-pull request settings, UAT launch) comes from the repository's `AGENTS.md` and the
-documents it references, resolved through the
+pull request settings, UAT checklist inputs) comes from the repository's `AGENTS.md`
+and the documents it references, resolved through the
 [project contract](@/skills/planning/dreamwork/resources/manual/project-contract.md). Never carry a default
 toolchain or folder layout from another project. The issue tracker is always GitHub
 Issues on the repository's GitHub remote; see [issues](@/skills/planning/dreamwork/resources/manual/issues.md).
@@ -35,31 +35,40 @@ Plan (GitHub Issues, Milestone, blockedBy) ──► council plan review
   ──► HUMAN GATE 1: approve the proposal (approval_hash)
   ──► scoped GitHub Issue/Milestone writes; run branch at base_commit
   ──► per issue (parallel along the dependency graph):
-        implement ─► reviewer ⇄ repair ─► final council ⇄ repair ─► stage on run branch
-  ──► run verification + UAT packet ──► HUMAN GATE 2: UAT
-  ──► land on captured branch + landing comments (or repair UAT findings ─► UAT again)
-  ──► PR delivery (when asked, or --yolo): open as Draft ─► draft CI green (repairs stay Draft)
-        ─► mark ready ─► wait for CI and review bots ─► one batched repair push, threads resolved
-        ─► human merges (or --yolo merge or auto-merge, never --admin)
+        implement ─► reviewer ⇄ repair ─► final council (>= min_score) ⇄ repair ─► stage on run branch
+  ──► if any issue parked: pause on run branch and notify human (unblock or approve partial delivery)
+  ──► final sweep on merged tree (final gates + fresh Reviewer cross-issue code sweep)
+  ──► land on captured branch + tick verified issue checkboxes + issue summary comments
+  ──► PR delivery (Draft-first):
+        open as Draft ─► draft CI green (Draft CI repairs: Implementer + Reviewer, stay Draft)
+        ─► mark Ready ─► wait for ready-stage CI and review bots (e.g. Copilot)
+        ─► one batched repair pass (Implementer ─► Reviewer ─► Council >= min_score)
+           ─► demote to Draft when Draft CI exists ─► push once ─► Draft CI green ─► mark Ready again
+  ──► HUMAN GATE 2: PR UAT, approval and merge (Ready, CI-green, bot-clean PR)
+        (human PR change requests go through Ready-stage PR repair;
+         --yolo opts out of Gate 2 and merges when CI, bots and branch protection allow, never --admin)
 ```
 
-The human is the bottleneck. Between the two gates the run never waits for them:
-decisions inside approved authority are made and logged, everything else parks the
-affected issue and goes into the UAT packet while independent work continues. See
-[autonomy](@/skills/planning/dreamwork/resources/manual/autonomy.md).
+The human is the bottleneck and appears only at the start (Gate 1) and the end
+(Gate 2: the Ready PR, or the delivered report for an audit). Between the two gates
+the run never waits for them: decisions inside approved authority are made and
+logged, and anything outside it parks the affected issue while independent work
+continues. If any issue parks, the run pauses on the run branch before landing or
+opening a PR so no incomplete work lands and no review-bot tokens are spent on an
+incomplete PR. See [autonomy](@/skills/planning/dreamwork/resources/manual/autonomy.md) and the full
+[workflow diagram](@/skills/planning/dreamwork/resources/manual/workflow.md).
 
 ## Requests
 
 Accept natural language and `plan <goal or selector>`, `resume <run-id>`,
-`status [run-id]`, `uat [run-id]` and `stop <run-id>`. With no actionable goal,
-report status.
+`status [run-id]` and `stop <run-id>`. With no actionable goal, report status.
 
 A selector is one or more GitHub issues (`#42`, or a parent tracking issue whose
 sub-issues form the run), a milestone (`milestone "<name>"`), labels (`label <name>`;
 several mean their intersection), or a fresh goal that becomes draft issues. Adding
-`--yolo` sets `yolo: true` in `run.json`: after UAT, Dreamwork opens the pull
-request and merges it normally or with GitHub auto-merge once CI and review bots
-are green, never with `--admin` (see
+`--yolo` sets `yolo: true` in `run.json`: it opts out of Gate 2 (human PR UAT) so
+Dreamwork merges the Ready PR normally or with GitHub auto-merge once CI, required
+review bots, threads and branch protection allow, never with `--admin` (see
 [merge policy](@/skills/planning/dreamwork/resources/manual/pull-request.md#merge-policy)).
 
 ```text
@@ -69,23 +78,23 @@ $dreamwork plan milestone "Reconnect hardening"
 $dreamwork plan label mvp
 $dreamwork plan reconnect handling --yolo
 $dreamwork audit the codebase for security problems; report only
-$dreamwork uat reconnect-handling-20261109-01
 ```
 
 Read manuals when their stage starts, not all up front:
 
 | Manual                                                   | Read before                                                                |
 | -------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [workflow diagram](@/skills/planning/dreamwork/resources/manual/workflow.md)         | inspecting the full Mermaid flowchart of every stage, loop and pause path  |
 | [configuration](@/skills/planning/dreamwork/resources/manual/configuration.md)       | resolving role targets, or first-run onboarding when no config file exists |
 | [project contract](@/skills/planning/dreamwork/resources/manual/project-contract.md) | planning; it lists the facts to resolve from `AGENTS.md`                   |
 | [issues](@/skills/planning/dreamwork/resources/manual/issues.md)                     | selecting, drafting or writing GitHub issues, milestones and labels        |
 | [autonomy](@/skills/planning/dreamwork/resources/manual/autonomy.md)                 | approval, and any mid-run decision                                         |
-| [council](@/skills/planning/dreamwork/resources/manual/council.md)                   | plan review, final review or amendment review                              |
+| [council](@/skills/planning/dreamwork/resources/manual/council.md)                   | plan review, final review, PR repair review or amendment review            |
 | [verification](@/skills/planning/dreamwork/resources/manual/verification.md)         | writing the gate plan                                                      |
 | [records](@/skills/planning/dreamwork/resources/manual/records.md)                   | writing or reconciling run state in local state                            |
 | [role briefs](@/skills/planning/dreamwork/resources/manual/role-briefs.md)           | any delegation                                                             |
-| [UAT and landing](@/skills/planning/dreamwork/resources/manual/uat.md)               | building the UAT packet or landing                                         |
-| [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md)         | PR delivery after landing: CI gating, review-bot threads and merge policy  |
+| [sweep and landing](@/skills/planning/dreamwork/resources/manual/uat.md)             | final merged sweep, landing, partial-run pauses, PR UAT or audit delivery  |
+| [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md)         | PR delivery after landing: Draft CI, Ready bots, repair loops and merging  |
 
 Children receive the [child contract](@/skills/planning/dreamwork/resources/manual/child-contract.md) and their
 brief, not these Architect manuals.
@@ -93,43 +102,50 @@ brief, not these Architect manuals.
 ## Roles
 
 - **Architect**: the active session. Owns plan, local records, every GitHub write,
-  dispatch, Tier A/B amendments, run branch, UAT coordination, landing and PR
-  delivery. Never accepts its own work, never closes a finding, never edits product
-  code.
+  dispatch, Tier A/B amendments, run branch, landing and PR delivery. Never accepts
+  its own work, never closes a finding, never edits product code.
 - **Researcher**: read-only investigation with distinct scopes; may run in parallel.
 - **Implementer**: one writer per issue in its own T3 worktree. Owns code, tests and
-  required product docs, and responds to findings. Also fixes CI failures and
-  verified review-bot findings on the PR (`ci_repair` mode).
+  required product docs, and responds to findings. Also fixes merged-sweep findings,
+  CI failures, verified review-bot findings and human PR change requests
+  (`ci_repair` mode).
 - **Reviewer**: one fresh delegate per repair round. Runs the gates on the exact
-  candidate in its own worktree and owns its findings. Also runs run verification.
+  candidate in its own worktree and owns its findings. Also runs the final merged
+  sweep (final gates plus cross-issue code review on the combined diff).
 - **Council**: two or three seats on different model families. Reviews the plan
-  before Gate 1, each issue's reviewer-accepted candidate before staging, and Tier B
-  amendments. Read-only.
+  before Gate 1, each issue's reviewer-accepted candidate before staging, Ready-stage
+  PR repairs (Copilot, ready-stage CI and human PR findings), and Tier B amendments.
+  Code reviews enforce per-seat `council.min_score` (default `9/10`). Read-only.
 
 Children never spawn agents, merge, push, publish or open PRs, and stay read-only
 on GitHub issues, milestones and pull requests.
 
 ## Invariants
 
-- Exactly two human gates: plan approval and UAT. Nothing reaches the captured
-  branch before UAT approval. Gate 1 approval grants scoped GitHub Issue and
-  Milestone writes for the approved selection, and never `git push`, PR creation,
-  merging or publication. PR merge approval is delivery, not a third gate.
+- Exactly two human gates: Gate 1 (plan approval) and Gate 2 (PR UAT, approval and
+  merge on the Ready PR, or report delivery for an audit). Gate 1 approval grants
+  standing authority for scoped GitHub Issue and Milestone writes, landing verified
+  work onto the captured branch, pushing the PR branch, Draft-to-Ready PR delivery
+  and CI/review-bot repairs. It never grants merging (unless `--yolo` is explicitly
+  requested), releases or other publication.
 - Run records never enter Git. Plans, snapshots, receipts, decisions and logs stay
   in git-ignored local state (`.agents/dreamwork/<run-id>/` by default). The
   captured branch only ever receives reviewed product commits. Durable summaries go
-  to GitHub: one landing summary comment per issue and the Dreamwork PR summary.
+  to GitHub: one summary comment per landed issue and the Dreamwork PR summary
+  (which includes the UAT checklist and evidence).
 - Between gates, never block on the human. Park and continue (autonomy manual).
   Only out-of-authority decisions or human-only inputs (secrets, physical actions,
-  taste) need them, and those wait for the UAT packet. When every remaining issue
-  is parked, the run goes straight to the UAT packet. Stay quiet on GitHub mid-run.
+  taste) need them. If any issue parks, the run pauses on the run branch before
+  landing or opening a PR and notifies the human to unblock parked work or approve
+  partial delivery. Stay quiet on GitHub mid-run.
 - Never merge with pending or failing checks or unresolved review-bot threads.
   Never use `--admin`, bypass branch protection or dismiss reviews, even with
   `--yolo`.
 - Fallback targets come only from the approved config snapshot. Never improvise a
   provider, model or option.
 - Only the role that raised a finding (or the council, under its dispute rule)
-  withdraws or verifies it. The human decides findings escalated to UAT.
+  withdraws or verifies it. The human decides findings escalated on parked issues or
+  PR review.
 - Product edits invalidate review. A changed candidate needs fresh review.
 - One Architect per run. Competing Dreamwork runs targeting the same captured
   branch block execution until reconciled.
@@ -153,16 +169,20 @@ on GitHub issues, milestones and pull requests.
    creating any run state, list leftover run branches (`dreamwork/<run-id>` by
    default), temporary worktrees and `<local_state_dir>/<run-id>/` directories of
    earlier runs whose status is terminal (`completed`, `partial` or `abandoned`).
-   Never include an active, paused or awaiting-UAT run, or one competing for the
+   Never include an active, paused or awaiting-merge run, or one competing for the
    current branch. A run whose records stop short of terminal although GitHub
    shows its PR merged is not swept; offer `resume <run-id>` to finish its closure
    first. Orphan run branches or worktrees with no readable run status are never
    swept automatically: list them separately and leave them untouched unless the
-   human confirms each one. Offer the human one-step cleanup of the list and delete only on their yes
-   (records manual, retention).
+   human confirms each one. Offer the human one-step cleanup of the list and delete
+   only on their yes (records manual, retention).
 4. Capture the initiating checkout, repository identity, branch ref and full HEAD
-   as `base_commit`. That branch is the landing destination. Never infer a default
-   or upstream branch. A detached checkout needs an explicit destination.
+   as `base_commit`. That branch is the landing destination and PR head branch.
+   Never infer a default or upstream branch. A detached checkout needs an explicit
+   destination. For a delivery run with PR delivery (the default), if the captured
+   branch equals `pr_base_branch`, stop during planning before Gate 1 and ask the
+   human to switch to a feature/worktree branch or name the feature branch to open
+   the PR from, so delivery never blocks mid-run.
 5. Establish outcome, kind (`delivery` or `audit`), constraints, non-goals and
    acceptance. Resolve the selection on GitHub (issues, milestone, labels or a
    parent's sub-issues) with its native `blockedBy` dependencies and `### Dependencies`
@@ -174,9 +194,10 @@ on GitHub issues, milestones and pull requests.
 7. Write the plan in local state: goal, research, ordered issues with dependencies,
    acceptance, per-issue scope (initial paths plus declared boundaries for
    autonomous growth), gate plan and preflight inventory, automation of human-only
-   checks, UAT checklist per issue, and the run branch name. Walk each user journey
-   end to end (entry, exit, adjacent destinations, every adapter or transport) when
-   deriving scope. Flag issues too broad for one review cycle and propose a split.
+   checks, PR UAT checklist per issue, and the run branch name. Walk each user
+   journey end to end (entry, exit, adjacent destinations, every adapter or
+   transport) when deriving scope. Flag issues too broad for one review cycle and
+   propose a split.
 8. Give every leaf issue a GUARDS-compatible body (issues manual, issue body
    shape): `### Files` for existing paths it modifies, `### Owns` for paths it
    creates, and `### Dependencies` mirroring its `blockedBy` links, so the
@@ -190,16 +211,18 @@ commit unrelated edits.
 
 Snapshot the proposal under `proposals/<proposal_hash>/` (records manual) and
 dispatch the council on it. Fix blocking findings and repeat while the human is
-present; each revision is a new snapshot. Show the human the score table, open
-disagreements and anything you declined as scope creep.
+present; each revision is a new snapshot. Plan review does not enforce
+`council.min_score`: show the human the score table, open disagreements and
+anything you declined as scope creep so they can judge trade-offs at Gate 1.
 
 ## 3. Gate 1: approval
 
 Present the `proposal_hash`, the issue list and order (existing `#<number>` issues
-and drafts), the milestone, scope boundaries, gates, standing authority (autonomy
-manual), effective config with fallbacks, and the expected UAT checklist. Approval
-must be an explicit human message naming or clearly accepting that proposal;
-invocation alone is not approval.
+and drafts), the milestone, scope boundaries, gates, standing authority (including
+autonomous landing, pushing and Draft-to-Ready PR delivery; autonomy manual),
+effective config with fallbacks and `council.min_score`, and the planned PR UAT
+checklist. Approval must be an explicit human message naming or clearly accepting
+that proposal; invocation alone is not approval.
 
 The approved `proposal_hash` becomes the run's `approval_hash`. Write
 `approval.json`, freeze the four proposal files, and, for a delivery run, create
@@ -212,7 +235,7 @@ creating the next. Set labels and `blockedBy` links, keep each issue's
 sections into existing issues, apply `active_label`, and link the issues to the
 thread (issues manual). Create no tracking or `guards-epic` issue for a milestone
 unless the human asked for one. An audit's proposed follow-up issues are not
-created here; they wait for UAT approval (UAT manual).
+created here; they wait for Gate 2 report review (sweep and landing manual).
 
 When the run has a milestone, end the write summary with the GUARDS handoff
 (issues manual), then continue without the human:
@@ -231,12 +254,13 @@ Dispatch issues whose dependencies are staged, up to `workflow.max_parallel_issu
    The brief carries the GitHub issue, its acceptance criteria, the `approval_hash`,
    `base_commit` and absolute local-state paths. The child resets its fresh checkout
    to the task base (current run-branch head), runs preflight, implements within
-   scope, commits at milestones, runs the gates its brief names and captures UAT
-   evidence such as screenshots.
+   scope, commits at milestones, runs the gates its brief names and captures visual
+   or verification evidence such as screenshots.
 2. **Validate the handoff.** Check the receipt against the child contract: exact
    commit/tree, changed paths within scope, every required gate assigned to that
-   role (`run_by`) with reliable exit evidence, clean worktree, services stopped. A terminal provider event is not a
-   finished handoff; incomplete handoffs go to recovery (records manual).
+   role (`run_by`) with reliable exit evidence, clean worktree, services stopped. A
+   terminal provider event is not a finished handoff; incomplete handoffs go to
+   recovery (records manual).
 3. **Review loop.** Fresh Reviewer per round (round 0 first) in its own worktree on
    the exact candidate. On `changes_requested`, increment the repair round, send
    findings to the Implementer (continue its thread with `t3_thread_send` once its
@@ -244,15 +268,19 @@ Dispatch issues whose dependencies are staged, up to `workflow.max_parallel_issu
    in two consecutive rounds goes to the council.
 4. **Final council.** When the Reviewer accepts, dispatch the council on that exact
    candidate with the Reviewer's gate evidence, screenshots, disputes and Tier A
-   amendments to ratify. Blocking findings go back through repair and a Reviewer fix
-   check, then a new council round, up to `workflow.max_council_rounds`.
+   amendments to ratify. Passing requires every responding seat (at least
+   `council.min_seats`) to return `accepted`, zero open blocking findings, and a
+   score of at least `council.min_score` (default `9/10`). A seat scoring below
+   `min_score` must return `changes_requested` with concrete, in-scope blocking
+   findings. Blocking findings go back through repair and a Reviewer fix check, then
+   a new council round, up to `workflow.max_council_rounds`.
 5. **Stage.** If the accepted candidate descends from the current run-branch head,
    fast-forward the run branch to it (records manual). Otherwise the Implementer
    rebases onto the run-branch head. A mechanical rebase (no conflicts, changed
    paths disjoint from every commit staged since the old base, and a byte-identical
    diff) is staged once the Architect verifies byte-identity itself, without
-   another Reviewer round; Stage 5 run verification covers the combined tree. Any
-   other rebase needs a fresh Reviewer on the rebased candidate and its conflict
+   another Reviewer round; Stage 5 final sweep covers the combined tree. Any other
+   rebase needs a fresh Reviewer on the rebased candidate and its conflict
    resolutions, and council re-review only if the reconciliation changed product
    behaviour (records manual, mechanical rebase).
 
@@ -265,75 +293,108 @@ For audits, Researchers write the report, the Reviewer checks it against the pla
 coverage and acceptance, and the final council reviews it. No implementation is
 dispatched and audit findings are reported, not fixed.
 
-## 5. Run verification and the UAT packet
+## 5. Final merged sweep and partial-run check
 
-When every issue is staged or parked, dispatch the Reviewer target in a fresh
-worktree to run the plan's final gates at the run-branch head. That worktree becomes
-the UAT checkout. For an audit, run verification checks the accepted report at
-`base_commit` instead, with no run branch and no delivery-branch writes. Build the
-UAT packet in local state and notify the human (UAT manual). Stop owned services
-before ending the turn.
+When every issue is staged or parked:
 
-## 6. Gate 2: UAT
+- **If any issue is parked:** stop before landing or opening a PR. Keep completed
+  work staged on `dreamwork/<run-id>`, leave the captured branch untouched, record
+  status `paused`, and notify the human with each parked issue's evidence, options
+  and recommendation. Do not land or open a PR until the human either unblocks the
+  parked work or explicitly approves shipping the completed subset (sweep and
+  landing manual).
+- **If all issues are staged (or the human approved shipping a partial subset):**
+  first reconcile any advance on the captured branch onto `dreamwork/<run-id>`, then
+  dispatch the Reviewer target in a fresh worktree at the run-branch head to run
+  both the plan's `final` gates and a cross-issue code review sweep of the combined
+  diff (`base_commit..run_head`), checking for cross-issue integration bugs,
+  conflicting assumptions, duplication and end-to-end journey gaps. On a single-issue
+  run with no rebase or reconciliation, run the `final` gates only without duplicating
+  code review. Any failing gate or blocking sweep finding goes through Implementer
+  repair and a fresh Reviewer sweep (plus council if the fix changes product
+  behaviour or expands scope via Tier B). Stop owned services before moving on.
 
-When the human returns (`uat`), start the UAT environment from the UAT checkout per
-the project contract, walk them through the packet, record each verdict and
-decision verbatim with its message reference, then tear the environment down.
-UAT findings go back through the Implementer and a Reviewer, then a new packet. On
-approval, unless `run.json` already has `yolo: true`, ask whether to continue with
-PR delivery after landing and record the answer.
+For an audit, run verification checks the accepted report at `base_commit` with no
+run branch, then hands the report straight to the human as Gate 2 (sweep and landing
+manual).
 
-## 7. Land
+## 6. Land
 
-Only after explicit UAT approval: verify the source checkout is still on the
-captured branch and clean, reconcile any source advance through a reviewed rebase,
-and fast-forward. Landing adds no commit of its own. For each landed issue, remove
-`active_label`, check off verified acceptance-criteria Markdown checkboxes in its
-GitHub body (never ticking unverified items, and flagging any remaining unchecked
-box before closing), post one landing summary comment, and apply the
-`closing_policy`: `pr_merge` (default) leaves the issue open for the PR's
-`Closes #N`, and `close_on_landing` closes it now (UAT manual).
+Automatically after Stage 5 passes (authorized by Gate 1 for delivery runs, or by
+explicit human partial-delivery approval when issues were parked):
 
-## 8. Deliver the pull request
+1. Verify the source checkout is still on the captured branch and clean. Fast-forward
+   `captured_branch` to the verified run-branch head (`git merge --ff-only <run-branch>`).
+   Landing adds no commit of its own.
+2. For each landed issue, remove `active_label`, check off verified
+   acceptance-criteria Markdown checkboxes in its GitHub body (never ticking
+   unverified items, and flagging any remaining unchecked box before merge), post
+   one landing summary comment, and apply `closing_policy`: `pr_merge` (default)
+   leaves the issue open for the PR's `Closes #N`, and `close_on_landing` closes it
+   now (sweep and landing manual).
+3. Under `closing_policy: close_on_landing` with no PR workflow configured, the run
+   ends here and notifies the human. Otherwise continue straight to Stage 7.
 
-Only when the human asks for it after UAT, or `run.json` has `yolo: true`:
+## 7. Deliver the pull request (Draft -> Ready -> bots)
 
-1. Resolve the base and push remotes, fetch and pin the base, and pin the
-   verified head. Push that exact head of `pr.head_branch` (normally the captured
-   branch) after the human authorises any commits outside the run's reviewed
-   work, and open a PR against `pr_base_branch` whose body is
-   the Dreamwork PR summary: `Closes #N` for landed issues, per-issue summary, final
-   gate results, council score tables, repair and fallback counts, and key Tier A
-   and B decisions. Open it as a Draft unless the project sets
-   `pr_draft_first: false` or the repository rejects Draft pull requests. Record
-   `pr` in `run.json`, including `draft`.
-2. While it is a Draft, wait for the draft-triggered checks. Real failures go
-   through the Implementer in `ci_repair` mode and a fresh Reviewer, and are pushed
-   to the Draft, so review bots never review a broken build. Promote at once only
-   when the workflow triggers show no check is expected on the Draft head; one
-   empty read is not proof.
-3. When draft CI is green, mark the PR ready for review and record
-   `pr.draft: false`. Wait until both the ready-stage checks and every
-   `required_review_bots` login have settled on the current head.
-4. Batch every verified CI failure and every verified Copilot or other review-bot
-   finding into one `ci_repair` pass that runs all local gates, then push once and
-   reply to each fixed thread with the commit SHA. Decline false positives with
-   evidence and no push. A ready-stage CI failure that draft CI can verify converts
-   the PR back to Draft before the push. Never resolve a thread without a reply,
-   and never touch human reviewer threads without human direction.
-5. Before declaring the PR ready, re-verify that every landed issue linked by
-   `Closes #N` has zero unresolved task-list checkboxes. By default, notify the
-   human to approve and merge. With `yolo: true`, perform a fresh normal merge
-   guarded by the verified head SHA, using GitHub auto-merge only when branch
-   protection enforces the full readiness policy on any head, never `--admin`.
+Runs automatically after Stage 6 under Gate 1 standing authority:
+
+1. Resolve the base and push remotes, fetch and pin the base, and pin the verified
+   head. Inventory commits since `pr.base_sha`; if any commit outside the run's
+   reviewed work is present, stop and ask the human before pushing. Otherwise push
+   that exact head of `pr.head_branch` (normally the captured branch) and open a PR
+   against `pr_base_branch` whose body is the Dreamwork PR summary: `Closes #N` for
+   landed issues, per-issue summary, PR UAT checklist (user-facing steps, expected
+   results and any human-only checks), final gate results, council score tables,
+   repair and fallback counts, and key Tier A and B decisions. Open it as a Draft
+   unless `pr_draft_first: false` or the repository rejects Draft PRs. Record `pr`
+   in `run.json`, including `draft`, and link the PR to the thread.
+2. **Draft stage:** while `pr.draft` is `true`, wait for draft-triggered CI checks.
+   Promote immediately only when workflow triggers prove no check will run on a
+   Draft head (one empty read is not proof). Real Draft CI failures go through
+   Implementer (`ci_repair` mode) and a fresh Reviewer, and are pushed while still
+   in Draft so review bots never scan a broken build.
+3. **Promotion:** once every expected Draft check on `pr.head_sha` is green, mark
+   the PR ready for review (`pr.draft: false`). Wait until both ready-stage checks
+   and every `required_review_bots` login (such as Copilot) have settled on
+   `pr.head_sha`.
+4. **Ready-stage repairs (Copilot and ready CI):** batch every verified ready-stage
+   CI failure and every verified review-bot finding into one `ci_repair` pass that
+   runs **Implementer -> Reviewer -> Council (`>= council.min_score`)** with all
+   local `final` gates. Decline false positives with evidence and no push. Whenever
+   the repository runs Draft CI (`pr_draft_first: true` and Draft-triggered checks
+   exist), demote the PR back to Draft before pushing the batched fix, wait for
+   Draft CI to go green, and mark Ready again so Copilot never scans an unverified
+   commit. Reply to each fixed thread with the commit SHA and resolve it. Never
+   resolve a thread without a reply, and never touch human reviewer threads without
+   human direction.
+5. Before handing the PR to Gate 2, re-verify that every landed issue linked by
+   `Closes #N` has zero unresolved task-list checkboxes.
 
 See the [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md) manual.
+
+## 8. Gate 2: PR UAT, approval and merge
+
+- **Default (`yolo: false`):** when the Ready PR is CI-green, required review bots
+  have reviewed `pr.head_sha` with all bot threads resolved, and linked issue
+  checkboxes are resolved, set `pr.status: awaiting_merge`, unwatch, and notify the
+  human with the PR link, check summary, UAT checklist summary and Milestone status.
+  The human performs UAT on the PR, approves and merges. If the human requests
+  changes on the PR (or reports PR UAT findings in the thread), address them through
+  the Ready-stage PR repair pipeline (Implementer -> Reviewer -> Council
+  `>= min_score`, demoting to Draft first when Draft CI exists), then return the
+  updated green, bot-clean Ready PR to the human.
+- **`--yolo` (`yolo: true`):** explicitly opts out of Gate 2 human PR UAT. Perform a
+  fresh normal merge guarded by `expectedHeadSha: pr.head_sha`, using GitHub
+  auto-merge only when branch protection enforces the full readiness policy on any
+  head, never `--admin`. If branch protection still requires a human approval, stop
+  at `awaiting_merge` and tell the human plainly.
 
 ## Status, resume and stop
 
 - Follow T3's returned `next`. When a completion will wake the thread, end the
   turn. Never poll, sleep, schedule loops or add ad-hoc watchers. The one exception
-  is T3 Code's native `watch_pull_request` during PR delivery (stage 8), which the
+  is T3 Code's native `watch_pull_request` during PR delivery (stage 7), which the
   [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md) manual requires.
 - `status` is read-only: reconcile local state with Git, GitHub and T3, then report
   each issue's stage, candidate, repair and recovery budgets, open findings, parked

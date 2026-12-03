@@ -1,121 +1,102 @@
-# UAT and landing
+# Final sweep, landing and PR UAT
 
-## Run verification
+## Partial-run check (parked issues)
 
-When every issue is staged or parked:
+When every selected issue is either `staged` on `dreamwork/<run-id>` or `parked` /
+`blocked_by_parked`:
 
-1. Dispatch the Reviewer target in a fresh worktree with T3 `role: "test"` to
-   reset its checkout to the run-branch head, run preflight, and run the plan's
-   final gates. The brief must instruct the child to write `"role": "verifier"`
-   in its returned receipt (required for Architect receipt validation). It does
-   not review code. Its receipt is the run-level gate evidence.
-2. If a final gate fails, find the responsible issue from the evidence and send it
-   back through repair, Reviewer verification and restaging. If the cause is unclear
-   or spans issues, park the run's remaining work as not converged and report it.
-3. Keep that worktree. It is the UAT checkout. Record its path and head locally.
+- **If any issue is parked:** stop before running the final sweep, landing or
+  opening a PR. Keeping `captured_branch` untouched avoids partial landing comments
+  and prevents spending review-bot tokens on an incomplete PR.
+  1. Verify all owned services are stopped.
+  2. Set `run.json` status to `paused` and write a concise pause report in local
+     state (`uat/pause-<n>.md`) listing:
+     - every parked issue with its reason, evidence, options and Architect
+       recommendation;
+     - any unresolved disputes or Tier C questions;
+     - the completed issues currently staged on `dreamwork/<run-id>` and their
+       council score tables;
+     - two explicit choices for the human: answer/unblock the parked issues
+       (continuing on `dreamwork/<run-id>`) or approve landing and opening a PR for
+       the completed subset only.
+  3. Notify the human (see [autonomy](autonomy.md)) and end the turn.
+  4. Do not land or open a PR until the human either unblocks the parked issues or
+     explicitly approves shipping the completed subset. If shipping a subset
+     requires history surgery the plan did not anticipate, ask the human rather
+     than rewrite history.
+- **If all selected issues are staged** (or the human explicitly approved shipping
+  the completed subset): proceed straight to [final merged sweep](#final-merged-sweep).
+
+## Final merged sweep
+
+Before fast-forwarding `captured_branch` and opening the Draft PR, verify the exact
+combined tree that will land:
+
+1. Check the captured source checkout: verify it is still the captured repository,
+   on `captured_branch`, and clean. If not, set status `paused` and ask the human.
+   If `captured_branch` has moved past the run's `base_commit`, dispatch the
+   Implementer to rebase `dreamwork/<run-id>` onto the current `captured_branch`
+   head first, so the sweep tests the exact tree that will land.
+2. Dispatch the Reviewer target in a fresh worktree reset to the run-branch head:
+   - **Multi-issue run, or any run with a rebase or reconciliation:** dispatch with
+     T3 `role: "review"` in final merged sweep mode (see
+     [role briefs](role-briefs.md#reviewer)). The Reviewer runs preflight, runs all
+     `final`-tier gates (and any gate whose `run_by` includes `run_verification`),
+     and performs a cross-issue code review sweep of the combined diff
+     (`base_commit..run_head`), checking for cross-issue integration bugs,
+     conflicting assumptions, duplication, dead code and end-to-end journey gaps.
+   - **Single-issue run with no rebase or reconciliation:** that exact commit just
+     cleared per-issue Reviewer and Council (`>= council.min_score`). Dispatch with
+     T3 `role: "test"` and `"role": "verifier"` in the receipt (see
+     [role briefs](role-briefs.md#run-verification)) to run `final`-tier gates only
+     without duplicating code review.
+3. If a final gate fails or the cross-issue sweep raises blocking findings:
+   - Identify the responsible issue(s) from the evidence (or use the union of staged
+     issue scopes for cross-issue fixes) and dispatch the Implementer in
+     `sweep_repair` mode, followed by a fresh Reviewer to re-run the final sweep.
+   - Dispatch the council (`>= council.min_score`) if the sweep fix changes product
+     behaviour or requires a Tier B amendment.
+   - If the cause cannot converge within budget, set status `paused` and notify the
+     human with full evidence before landing.
+4. Verify all owned services are stopped.
 
 For audits there is no run branch: run verification checks the accepted report at
-`base_commit`, and that report is the UAT subject.
-
-## The packet
-
-Write `uat/packet-<n>.md` in local state. The human should be able to finish it in
-about ten minutes. Lead with what needs them.
-
-1. **Decisions needed:** every Tier C question, parked issue and unresolved dispute.
-   Give the evidence, options and the Architect's recommendation for each.
-2. **How to run it:** the project's UAT launch command and checkout, how to reach
-   the app, and the run-branch head it shows.
-3. **Checklist per issue:** what changed in user terms, the steps to try, the
-   expected result, and screenshots or recordings captured by agents. Mark the
-   steps that only a human can do (physical actions, real devices, taste).
-4. **Evidence summary:** final gate results, council score tables, repair and
-   recovery counts, fallbacks used, Tier A and B decisions, and reclassified scope
-   creep. The Dreamwork PR summary reuses it, so keep it free of secrets and
-   machine paths.
-5. **Known limitations** and proposed follow-up issues (not yet created).
-
-Set run status `awaiting_uat`, notify the human (autonomy manual) and end the turn
-with owned services stopped.
-
-## Running UAT
-
-On `uat`:
-
-1. Recheck that the UAT checkout is at the recorded head and clean. Start the UAT
-   environment there with project isolation rules, recording ownership locally.
-2. Walk the human through the packet. Record every verdict, answer and finding
-   verbatim with its message reference in `uat/decision-<n>.json`. An ambiguous
-   answer gets one clarifying question, not an assumption.
-3. Tear down the environment and verify it stopped.
-
-Outcomes:
-
-- **Approved:** land the approved issues. Unless `run.json` already has
-  `yolo: true`, ask whether to continue with PR delivery after landing, and record
-  the answer verbatim.
-- **Findings:** each human finding gets an ID (`U01`, ...). Send them through the
-  Implementer, then a fresh Reviewer that also checks each finding's fix. UAT
-  repairs have their own counter and do not consume `max_repair_rounds`. Rerun the
-  council only if the human asks or the fix needs a Tier B decision. Build a new
-  packet; only the human closes `U` findings.
-- **Partial approval:** land approved issues whose dependencies are also approved,
-  following the same landing rules, and keep the rest on the run branch for repair.
-  Issues left out of the landing follow the same label rule as rejected ones
-  (below).
-  If landing a subset needs history surgery the plan did not anticipate, ask the
-  human rather than rewrite history.
-- **Rejected, abandoned or stopped:** keep branches and worktrees and record the
-  decision in local state; records never go to Git. Remove `active_label` from the
-  affected GitHub issues; issues the run parked keep `parked_label`, and no other
-  issue gets it (see [issues](issues.md#issues-that-do-not-land)). Never delete or
-  close GitHub issues or milestones for this; they stay open for the human to
-  decide.
+`base_commit` and delivers it directly to the human (see [audits](#audits)).
 
 ## Landing
 
-Only after explicit UAT approval, in the captured source checkout:
+Automatically after [final merged sweep](#final-merged-sweep) passes (authorised by
+Gate 1 for full runs, or by explicit human approval of a partial subset):
 
-1. Verify it is the captured repository, on the captured branch, and clean. If not,
-   stop and ask. The human is present at this point.
-2. If the source branch has moved past the run's `base_commit`, dispatch the
-   Implementer to rebase the run branch onto it in the UAT checkout, then a fresh
-   Reviewer to verify the rebase and rerun final gates. Tell the human what changed
-   between the tree they tested and the tree that will land, and get a yes if the
-   rebase touched anything they tested.
-3. Fast-forward: `git merge --ff-only <run-branch>`. Never land a tree that no
-   Reviewer has verified, and never create a merge commit the plan did not approve.
-   Landing adds no other commit: run records stay in local state.
-4. Update GitHub for each landed issue. Gate 1 standing authority covers these
-   writes once UAT is approved (see [autonomy](autonomy.md)):
+1. Re-verify the captured source checkout is still the captured repository, on
+   `captured_branch`, and clean. If not, stop and ask the human.
+2. Fast-forward: `git merge --ff-only <run-branch>`. Never land a tree that failed
+   the final merged sweep, and never create a merge commit the plan did not
+   approve. Landing adds no other commit: run records stay in local state.
+3. Update GitHub for each landed issue (covered by Gate 1 standing authority; see
+   [autonomy](autonomy.md)):
    - remove `active_label` if the project configures one;
-   - tick every verified acceptance-criteria Markdown checkbox (`- [ ]` to
-     `- [x]`) in the issue body and verify whether any unchecked task-list item
-     remains outside fenced code blocks (see
+   - tick every verified acceptance-criteria Markdown checkbox (`- [ ]` to `- [x]`)
+     in the issue body and verify whether any unchecked task-list item remains
+     outside fenced code blocks (see
      [acceptance-criteria checkboxes](issues.md#acceptance-criteria-checkboxes));
-     never silently tick an unverified item, and stop to ask the human before
-     closing or merging if any unchecked box remains;
+     never silently tick an unverified item, and flag any remaining unchecked box
+     before closing or merging;
    - post one landing summary comment (format below);
    - with the default `closing_policy: pr_merge`, leave the issue open: the PR's
      `Closes #N` closes it on merge;
-   - with `closing_policy: close_on_landing` in `AGENTS.md`, close it now (once
-     no unresolved task-list checkboxes block closure), then close its Milestone
-     only when every issue in the Milestone is closed or the human asks.
-5. Record each issue as `landed` with its landed commit and tree, write the final
-   council score tables to `run.json`, and set run status `landed`. Under
-   `close_on_landing` with no PR delivery requested, the run then ends `completed`
-   or `partial`; under `pr_merge` without PR delivery it rests at `landed` (see
-   [final run status](records.md#final-run-status)).
-6. Verify all owned services are stopped. List the remaining worktrees and the run
-   branch, and offer to clean them up. Keep the initiating checkout and its local
-   state until the run is terminal (see [retention](records.md#retention)). T3
-   Code settles this thread when the linked PR merges, so cleanup left for after
-   the merge may never run here; the next run's planning sweeps terminal runs'
-   leftovers before it starts.
-7. If the human asked for PR delivery, or `run.json` has `yolo: true`, continue
-   with [pull request delivery](pull-request.md). CI and review-bot fixes found
-   there dispatch the Implementer in `ci_repair` mode, then a fresh Reviewer.
-   Otherwise do not push, publish or open a PR unless the human asks separately.
+   - with `closing_policy: close_on_landing` in `AGENTS.md`, close it now (once no
+     unresolved task-list checkboxes block closure), then close its Milestone only
+     when every issue in it is closed and the human or `--yolo` authorises it.
+4. Record each issue as `landed` with its landed commit and tree, write the final
+   council score tables to `run.json`, and set run status `landed`.
+5. For any issues excluded under an approved partial delivery, remove
+   `active_label` (keeping `parked_label` only on parked issues; see
+   [issues that do not land](issues.md#issues-that-do-not-land)).
+6. Under `closing_policy: close_on_landing` with no PR workflow, verify all owned
+   services are stopped, set the final run status (`completed` or `partial`; see
+   [final run status](records.md#final-run-status)), and notify the human. Otherwise
+   continue immediately with [pull request delivery](pull-request.md).
 
 ### Landing summary comment
 
@@ -127,17 +108,48 @@ Keep it short. No secrets, machine paths or em-dashes. Post it with
 
 - Commit: `<40-hex landed commit SHA>`
 - Changes: <one to three sentences in user terms>
-- Verification: <final gate ids and results>; Reviewer and council accepted; UAT approved
+- Verification: <final gate ids and results>; Reviewer, council and final sweep accepted
 - Closing: <"closes when the pull request merges" or "closed on landing">
 ```
 
-### Audits
+## Gate 2: PR UAT
 
-An audit has no run branch. After UAT approval, deliver the accepted report to the
-human and, if the human approved them at UAT, create the planned follow-up GitHub
-issues in the [issue body shape](issues.md#issue-body-shape) (creating them in the
-run's Milestone when one exists, and ending with the
-[GUARDS handoff](issues.md#guards-handoff)). The report and all run
-records stay in local state; nothing is committed. Once the report is delivered and
-any approved follow-up issues exist, set the run status to `completed` (see
+For delivery runs, the Ready, CI-green, review-bot-clean PR is Gate 2 (human UAT,
+approval and merge). There is no separate local pre-PR UAT gate.
+
+- **UAT checklist in the PR body:** [pull request delivery](pull-request.md) puts
+  the user-facing UAT checklist (what changed per issue, steps to try, expected
+  results, visual verification summary and any human-only checks) directly in the
+  Dreamwork PR summary alongside final gate results, council score tables, repair
+  and fallback counts, key Tier A/B decisions and known limitations. Keep it free
+  of secrets and machine paths.
+- **Approved and merged:** the human reviews, tests and merges the PR on GitHub
+  (or `--yolo` merges once CI, bots and branch protection allow). Post-merge
+  closure runs per [after merge](pull-request.md#after-merge).
+- **Human findings / changes requested:** if the human requests changes on the PR
+  or reports PR UAT findings in the thread, record each finding (`U01`, ...) and
+  address confirmed findings through the Ready-stage PR repair pipeline
+  (Implementer in `ci_repair` mode -> fresh Reviewer -> Council
+  `>= council.min_score`, demoting back to Draft before pushing whenever Draft CI
+  exists; see [pull request](pull-request.md#ready-stage)), then return the
+  updated green, bot-clean Ready PR to the human. Never resolve human PR threads
+  without explicit human direction.
+- **Rejected or abandoned:** keep branches and worktrees and record the decision in
+  local state; records never go to Git. Remove `active_label` from affected GitHub
+  issues; issues the run parked keep `parked_label`, and no other issue gets it
+  (see [issues that do not land](issues.md#issues-that-do-not-land)). Never delete
+  or close GitHub issues or milestones for this; they stay open for the human to
+  decide.
+
+## Audits
+
+An audit has no run branch and no PR. After Researchers, Reviewer and final council
+accept the report, run verification checks the accepted report at `base_commit`.
+Then deliver the report directly to the human as Gate 2, together with any proposed
+follow-up GitHub issues (not yet created). If the human approves follow-up issues,
+create them in the [issue body shape](issues.md#issue-body-shape) (assigning them
+to the run's Milestone when one exists, and ending with the
+[GUARDS handoff](issues.md#guards-handoff)). The report and all run records stay in
+local state; nothing is committed. Once the report is delivered and any approved
+follow-up issues exist, set the run status to `completed` (see
 [final run status](records.md#final-run-status)).

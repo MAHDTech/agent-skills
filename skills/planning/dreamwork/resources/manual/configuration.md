@@ -32,8 +32,14 @@ governs the run.
   models. Every target in a seat must be from that seat's family, and no two seats
   share a family, so a fallback never collapses the council's diversity. `name`
   labels the seat in score tables.
-- `council.min_seats`: integer from 2 to the number of seats. A final or amendment
-  council proceeds only with at least this many seats responding.
+- `council.min_seats`: integer from 2 to the number of seats. A final, PR repair or
+  amendment council proceeds only with at least this many seats responding.
+- `council.min_score`: optional integer from 1 to 10 (default `9` when omitted for
+  backward compatibility with existing `version: 4` configs). Every responding seat
+  must score at least `min_score` to pass a per-issue final review or a Ready-stage
+  PR repair council review. Plan review stays blocking-findings plus score table
+  for human judgment at Gate 1, and Tier B amendments stay binary (see
+  [council](council.md)).
 - A target is `{ "providerInstanceId", "model", "options" }`: nonempty strings and
   an object of string or boolean values matching `orchestrator_capabilities`. It maps
   directly to `delegate_task.target`. Provider instances name harness connections,
@@ -41,7 +47,7 @@ governs the run.
 - `workflow.max_parallel_issues`: integer of at least 1.
 - `workflow.max_repair_rounds`: integer of at least 0, per issue, counting every
   product repair (reviewer, council, reconciliation edits beyond mechanical conflict
-  resolution). UAT repairs are counted separately.
+  resolution). PR delivery repairs (`pr.ci_repair_round`) are counted separately.
 - `workflow.repair_extension_rounds`: integer of at least 0. Extra rounds granted
   once per issue when the extension rule in [autonomy](autonomy.md) holds.
 - `workflow.max_council_rounds`: integer of at least 1 per issue.
@@ -72,9 +78,9 @@ failed catalog check, so the problem surfaces before dispatch.
 
 Mid-run, switching to the next listed fallback follows the infrastructure rules in
 [records](records.md#infrastructure-recovery). Any other change (a new model, new
-options, a higher budget) is a Tier C decision: it parks affected work for the UAT
-packet or waits for an explicit user message. Config changes never switch the
-Architect.
+options, a higher budget) is a Tier C decision: it parks affected work (pausing
+before landing or opening a PR) or waits for an explicit user message. Config
+changes never switch the Architect.
 
 ## Onboarding wizard
 
@@ -112,8 +118,8 @@ answer before moving on.
    different model family than the Implementer.
 3. **Council.** Two or three `council.seats`, each from a distinct model family,
    with a `name`, a `family` and at least one target from that family, then
-   `council.min_seats` (recommended: 2). Recommend at least one family used by
-   neither the Implementer nor the Reviewer.
+   `council.min_seats` (recommended: 2) and `council.min_score` (recommended: 9).
+   Recommend at least one family used by neither the Implementer nor the Reviewer.
 4. **Workflow budgets.** Accept the `workflow` defaults from
    [the example](config.example.json) or customise each key within the schema's
    bounds.
