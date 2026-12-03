@@ -23,6 +23,7 @@ description: Single source of truth for agent instructions
 - **nutanix-kubernetes-platform**: Configure, operate, or troubleshoot Nutanix Kubernetes Platform (NKP), Konvoy, or Kommander. Use for NKP cluster lifecycle, image builds, air-gapped installs, or Insights.
 - **nutanix-objects**: Configure or troubleshoot Nutanix Objects storage. Use for its S3 APIs, buckets, IAM, WORM policies, replication, cloud tiering, monitoring, or Objects Browser.
 - **optimize-performance**: Improve an existing hot path using benchmarks and profiling. Use for latency, throughput, or memory targets; route newly introduced slowdowns to regression diagnosis.
+- **post-quantum-audit**: Audit a codebase for quantum-vulnerable crypto (RSA, ECC, DH, SHA-1, MD5, AES-128) and produce a prioritized post-quantum replacement table. Use for PQC readiness research or migration planning.
 - **productionize-app**: Prepare an entire application for production when explicitly requested. Audit and fix configuration, reliability, security, observability, packaging, and deployment readiness.
 - **research**: Research a technical question against primary sources and save the cited findings as a Markdown note in the repo. Use when the user wants a saved, cited research note, not a quick doc lookup.
 - **reverse-engineer-binary**: Reverse engineer compiled binaries, packaged apps, Electron bundles, or APKs via tiered CLI triage and evidence-backed critique when explicitly requested. Skip for ordinary source repositories.

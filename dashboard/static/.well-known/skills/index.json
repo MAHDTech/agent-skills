@@ -337,6 +337,13 @@
       ]
     },
     {
+      "name": "post-quantum-audit",
+      "description": "Audit a codebase for quantum-vulnerable crypto (RSA, ECC, DH, SHA-1, MD5, AES-128) and produce a prioritized post-quantum replacement table. Use for PQC readiness research or migration planning.",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "pr-build-context",
       "description": "Prepare a briefing before reviewing a pull request: explain the diff, key files, risks, and questions for the author. Use for PR context, or a whole-repository overview when on its default branch.",
       "files": [

@@ -22,6 +22,7 @@
         "nutanix-kubernetes-platform",
         "nutanix-objects",
         "optimize-performance",
+        "post-quantum-audit",
         "productionize-app",
         "research",
         "reverse-engineer-binary",
