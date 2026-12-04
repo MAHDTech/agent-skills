@@ -8,6 +8,7 @@ README.md
 dashboard/static/
 dashboard/themes/
 skills/vendor/
+**/resources/auto/
 themes/templates/
 
 skills.sh.json

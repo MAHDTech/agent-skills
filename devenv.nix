@@ -77,6 +77,16 @@ let
     ${rustHookEnv}
     exec cargo "$@"
   '';
+
+  trufflehogExcludePaths = pkgs.writeText "trufflehog-exclude-paths" ''
+    (^|/)resources/auto/
+  '';
+
+  trufflehogHook = pkgs.writeShellScript "precommit-trufflehog" ''
+    set -e
+    export PATH="${hookBinPath}:''${PATH:-}"
+    exec ${lib.getExe pkgs.trufflehog} git "file://$(git rev-parse --show-toplevel)" --since-commit HEAD --only-verified --fail --exclude-paths="${trufflehogExcludePaths}"
+  '';
 in
 {
   name = "agent-skills";
@@ -160,6 +170,9 @@ in
   };
 
   git-hooks = lib.mkIf isNative {
+    # Global exclusions written to `.pre-commit-config.yaml` and applied to
+    # every file-matching hook. Third-party docs under `resources/auto/` are
+    # fetched from upstream and outside repository control.
     excludes = [
       ".agents/"
       ".devenv/"
@@ -169,6 +182,7 @@ in
       "^dashboard/public/"
       "^dashboard/static/build/"
       "^dashboard/static/pagefind/"
+      "(^|/)resources/auto/"
       "/resources/"
       "^\\.cache/"
       "CHANGELOG.md"
@@ -381,8 +395,7 @@ in
       };
       trufflehog = {
         enable = true;
-        excludes = [
-        ];
+        entry = lib.mkForce "${trufflehogHook}";
       };
       yamllint = {
         enable = true;

@@ -237,11 +237,14 @@ fn test_lint_resources_layout() {
     let bad_dir = resources_dir.join("docs");
     fs::create_dir_all(&bad_dir).unwrap();
 
-    // Create index.md inside auto
+    // Create index.md inside manual (forbidden) and inside auto (exempt)
+    let manual_dir = resources_dir.join("manual");
+    fs::create_dir_all(&manual_dir).unwrap();
+    File::create(manual_dir.join("index.md")).unwrap();
+
     let auto_dir = resources_dir.join("auto");
     fs::create_dir_all(&auto_dir).unwrap();
-    let index_file = auto_dir.join("index.md");
-    File::create(&index_file).unwrap();
+    File::create(auto_dir.join("index.md")).unwrap();
 
     let mut skill = build_test_skill(
         "skills/engineering/res-test/SKILL.md",

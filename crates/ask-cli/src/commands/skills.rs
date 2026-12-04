@@ -433,17 +433,33 @@ async fn run_uninstall_target(skill: &str, target_env: &TargetEnvironment) -> Re
     Ok(())
 }
 
+fn is_exempt_lint_fix_dir(path: &Path) -> bool {
+    let name = path.file_name().and_then(|s| s.to_str());
+    let parent = path
+        .parent()
+        .and_then(|p| p.file_name())
+        .and_then(|s| s.to_str());
+    matches!(
+        (parent, name),
+        (Some("resources"), Some("auto")) | (Some("skills"), Some("vendor"))
+    )
+}
+
 fn collect_markdown_files(path: &Path, files: &mut Vec<PathBuf>) {
     if path.is_file() {
         if path.extension().and_then(|s| s.to_str()) == Some("md") {
             files.push(path.to_path_buf());
         }
     } else if path.is_dir()
+        && !is_exempt_lint_fix_dir(path)
         && let Ok(entries) = std::fs::read_dir(path)
     {
         for entry in entries.flatten() {
             let entry_path = entry.path();
             if entry_path.is_dir() {
+                if is_exempt_lint_fix_dir(&entry_path) {
+                    continue;
+                }
                 collect_markdown_files(&entry_path, files);
             } else if entry_path.extension().and_then(|s| s.to_str()) == Some("md") {
                 files.push(entry_path);
@@ -992,5 +1008,36 @@ mod tests {
         let sanitized = std::fs::read_to_string(&fixable_file).unwrap();
         assert!(!sanitized.contains('\u{2014}'));
         assert!(sanitized.contains("# Content - with em dash"));
+    }
+
+    #[test]
+    fn test_collect_markdown_files_skips_auto_resources_and_vendor() {
+        let temp = tempdir().unwrap();
+        let skill_dir = temp.path().join("skills/tooling/demo");
+        let auto_dir = skill_dir.join("resources/auto");
+        let manual_dir = skill_dir.join("resources/manual");
+        let vendor_dir = temp.path().join("skills/vendor/upstream/demo");
+
+        std::fs::create_dir_all(&auto_dir).unwrap();
+        std::fs::create_dir_all(&manual_dir).unwrap();
+        std::fs::create_dir_all(&vendor_dir).unwrap();
+
+        let skill_md = skill_dir.join("SKILL.md");
+        let manual_md = manual_dir.join("notes.md");
+        let auto_md = auto_dir.join("third-party.md");
+        let vendor_md = vendor_dir.join("SKILL.md");
+
+        std::fs::write(&skill_md, "# Skill\n").unwrap();
+        std::fs::write(&manual_md, "# Manual\n").unwrap();
+        std::fs::write(&auto_md, "# Auto \u{2014} third party\n").unwrap();
+        std::fs::write(&vendor_md, "# Vendor \u{2014} upstream\n").unwrap();
+
+        let mut files = Vec::new();
+        collect_markdown_files(&temp.path().join("skills"), &mut files);
+
+        assert!(files.contains(&skill_md));
+        assert!(files.contains(&manual_md));
+        assert!(!files.contains(&auto_md));
+        assert!(!files.contains(&vendor_md));
     }
 }
