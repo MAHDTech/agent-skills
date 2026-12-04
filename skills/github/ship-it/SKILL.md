@@ -72,16 +72,19 @@ If the working tree is already clean and the branch has commits ahead of `BASE_R
 1. Check for an existing open PR for this branch from the `origin` push repository before pushing, including its draft and auto-merge state, so you catch auto-merge early, avoid matching a same-named branch from an unrelated fork, and summarize against the PR's actual base branch (for example a release or stacked branch):
 
    ```bash
-   CURRENT_BRANCH="$(git branch --show-current)"
-   ORIGIN_PUSH_URL="$(git remote get-url --push origin)"
-   ORIGIN_REPO="$(gh repo view "$ORIGIN_PUSH_URL" --json nameWithOwner -q '.nameWithOwner')"
+   CURRENT_BRANCH="$(git branch --show-current)" || exit 1
+   ORIGIN_PUSH_URL="$(git remote get-url --push origin)" || exit 1
+   ORIGIN_REPO="$(gh repo view "$ORIGIN_PUSH_URL" --json nameWithOwner -q '.nameWithOwner')" || exit 1
+   [ -n "$CURRENT_BRANCH" ] && [ -n "$ORIGIN_REPO" ] || exit 1
    PR_LIST_JSON="$(gh pr list --head "$CURRENT_BRANCH" --state open --limit 100 \
-     --json number,url,state,baseRefName,isDraft,autoMergeRequest,headRepository,headRepositoryOwner)"
+     --json number,url,state,baseRefName,isDraft,autoMergeRequest,headRepository,headRepositoryOwner)" || exit 1
+   PR_COUNT="$(printf '%s\n' "$PR_LIST_JSON" | jq 'length')" || exit 1
+   [ "$PR_COUNT" -lt 100 ] || { echo "PR list reached limit 100; paginate before continuing" >&2; exit 1; }
    printf '%s\n' "$PR_LIST_JSON" | jq --arg repo "$ORIGIN_REPO" \
      '[.[] | select(((.headRepositoryOwner.login + "/" + .headRepository.name) | ascii_downcase) == ($repo | ascii_downcase))]'
    ```
 
-   (`gh pr list --head` takes a bare branch name and does not accept `owner:branch`, so always filter by the returned head repository owner and name against `git remote get-url --push origin`.) When T3 Code PR tools are available, use `pull_request_list` or `pull_request_read` and match against `ORIGIN_REPO` and `CURRENT_BRANCH`. Require a successful command exit (`0`): an empty list (`[]`) establishes that no open PR exists; if the lookup fails (authentication, network, or rate-limit error), stop and report the error rather than pushing past the state check. If multiple open PRs match, stop and ask the user which PR to update rather than editing an ambiguous PR.
+   (`gh pr list --head` takes a bare branch name and does not accept `owner:branch`, so always filter by the returned head repository owner and name against `git remote get-url --push origin`.) When T3 Code PR tools are available, use `pull_request_list` or `pull_request_read` (checking `truncated == false` or paginating `nextCursor` completely) and match against `ORIGIN_REPO` and `CURRENT_BRANCH`. Verify every lookup command exits `0`, confirm `ORIGIN_REPO` is non-empty, and reject a full 100-result page (`PR_COUNT >= 100`, or `truncated == true`) as potentially truncated before treating an empty filtered list (`[]`) as authoritative proof that no open PR exists; stop and report any lookup or truncation error rather than pushing past the state check. If multiple open PRs match, stop and ask the user which PR to update rather than editing an ambiguous PR.
    - If the uniquely matched open PR has auto-merge enabled (`autoMergeRequest` is non-null, or `autoMergeEnabled: true` in T3 `pull_request_read`), stop before pushing and ask the user whether to disable auto-merge (`gh pr merge <number> --disable-auto`) before pushing, so GitHub cannot merge the branch before bot review or user handoff.
    - If the uniquely matched open PR has `state == "OPEN"` and its `baseRefName` differs from `BASE_BRANCH`, fetch `origin "$baseRefName"` and set `BASE_BRANCH` and `BASE_REF` to that PR's base branch (stopping to ask the user if neither `origin/$BASE_BRANCH` nor `$BASE_BRANCH` exists locally).
 
