@@ -112,11 +112,14 @@ candidate.
 
 - For per-issue final review, stop at `workflow.max_council_rounds`; open blocking
   findings or sub-`min_score` scores then park the issue as not converged.
-- For a Ready-stage PR repair, council rounds share the PR repair budget
-  (`pr.ci_repair_round` bounded by `workflow.max_repair_rounds`, or stop after
-  `workflow.max_council_rounds` on the same repair pass); exhaustion sets
-  `pr.status: changes_requested`, unwatches and notifies the human with full
-  evidence.
+- For a Ready-stage PR repair, each `pr.ci_repair_round` pass resets
+  `pr.ci_council_round` to `0` in `run.json` (see
+  [records](@/skills/planning/dreamwork/resources/manual/records.md#counters-and-findings)). Each council dispatch reserves
+  `pr.ci_council_round` (bounded by `workflow.max_council_rounds`). Council-driven
+  re-repairs (Implementer fix -> fresh Reviewer -> next council round) stay within
+  that same `pr.ci_repair_round` rather than consuming another repair pass. When
+  `pr.ci_council_round` is exhausted, set `pr.status: changes_requested`, unwatch
+  and notify the human with full evidence.
 
 ## Disputes
 

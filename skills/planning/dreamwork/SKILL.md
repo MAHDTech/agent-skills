@@ -322,12 +322,18 @@ explicit human partial-delivery approval when issues were parked):
    Landing adds no commit of its own.
 2. For each landed issue, remove `active_label`, check off verified
    acceptance-criteria Markdown checkboxes in its GitHub body (never ticking
-   unverified items, and flagging any remaining unchecked box before merge), post
-   one landing summary comment, and apply `closing_policy`: `pr_merge` (default)
-   leaves the issue open for the PR's `Closes #N`, and `close_on_landing` closes it
-   now (sweep and landing manual).
-3. Under `closing_policy: close_on_landing` with no PR workflow configured, the run
-   ends here and notifies the human. Otherwise continue straight to Stage 7.
+   unverified items or planned human-only checks, and flagging any remaining
+   non-human-only unchecked box), post one landing summary comment, and apply
+   `closing_policy`:
+   - `pr_merge` (default, PR delivery): leave the issue open for the PR's
+     `Closes #N` and continue straight to Stage 7.
+   - `close_on_landing` (direct delivery without a PR, for projects that push
+     directly without pull requests): with `yolo: false`, stop here for Gate 2
+     human acceptance before closing the landed issues (leaving the run `landed`
+     until the human confirms acceptance, verifies any human-only checks and
+     authorises closing the issues). Only once human acceptance is recorded (or
+     under explicit `--yolo` with zero unresolved checkboxes) close the landed
+     issues and mark the run `completed` or `partial` (sweep and landing manual).
 
 ## 7. Deliver the pull request (Draft -> Ready -> bots)
 
@@ -362,27 +368,36 @@ Runs automatically after Stage 6 under Gate 1 standing authority:
    commit. Reply to each fixed thread with the commit SHA and resolve it. Never
    resolve a thread without a reply, and never touch human reviewer threads without
    human direction.
-5. Before handing the PR to Gate 2, re-verify that every landed issue linked by
-   `Closes #N` has zero unresolved task-list checkboxes.
+5. Before handing the PR to Gate 2, re-verify linked issue checkboxes: every
+   automated/verifiable acceptance-criteria checkbox on issues linked by
+   `Closes #N` must be checked, while explicitly planned human-only checkboxes
+   may remain unchecked for Gate 2 PR UAT (and must be verified or waived before
+   merge or `--yolo` auto-merge).
 
 See the [pull request](resources/manual/pull-request.md) manual.
 
 ## 8. Gate 2: PR UAT, approval and merge
 
 - **Default (`yolo: false`):** when the Ready PR is CI-green, required review bots
-  have reviewed `pr.head_sha` with all bot threads resolved, and linked issue
-  checkboxes are resolved, set `pr.status: awaiting_merge`, unwatch, and notify the
-  human with the PR link, check summary, UAT checklist summary and Milestone status.
-  The human performs UAT on the PR, approves and merges. If the human requests
-  changes on the PR (or reports PR UAT findings in the thread), address them through
-  the Ready-stage PR repair pipeline (Implementer -> Reviewer -> Council
-  `>= min_score`, demoting to Draft first when Draft CI exists), then return the
-  updated green, bot-clean Ready PR to the human.
-- **`--yolo` (`yolo: true`):** explicitly opts out of Gate 2 human PR UAT. Perform a
-  fresh normal merge guarded by `expectedHeadSha: pr.head_sha`, using GitHub
-  auto-merge only when branch protection enforces the full readiness policy on any
-  head, never `--admin`. If branch protection still requires a human approval, stop
-  at `awaiting_merge` and tell the human plainly.
+  have reviewed `pr.head_sha` with all bot threads resolved, and all automated
+  acceptance-criteria checkboxes on linked issues are resolved (only explicitly
+  planned human-only checks may remain unchecked for UAT), set
+  `pr.status: awaiting_merge`, unwatch, and notify the human with the PR link,
+  check summary, UAT checklist summary (including any remaining human-only items)
+  and Milestone status. The human performs UAT on the PR, approves and merges. If
+  the human requests changes on the PR (or reports PR UAT findings in the thread),
+  address them through the Ready-stage PR repair pipeline (Implementer -> Reviewer
+  -> Council `>= min_score`, demoting to Draft first when Draft CI exists), then
+  notify the human once the repaired head is CI-green and bot-clean so they can
+  re-review and clear their review (merge stays blocked until their review is
+  updated).
+- **`--yolo` (`yolo: true`):** explicitly opts out of Gate 2 human PR UAT. Requires
+  zero unresolved task-list checkboxes on linked issues (including human-only
+  items, unless explicitly waived) and no open human `CHANGES_REQUESTED` review.
+  Perform a fresh normal merge guarded by `expectedHeadSha: pr.head_sha`, using
+  GitHub auto-merge only when branch protection enforces the full readiness policy
+  on any head, never `--admin`. If branch protection still requires a human
+  approval, stop at `awaiting_merge` and tell the human plainly.
 
 ## Status, resume and stop
 

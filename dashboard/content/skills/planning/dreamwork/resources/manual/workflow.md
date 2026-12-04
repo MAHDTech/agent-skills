@@ -51,7 +51,7 @@ flowchart TD
 
     Land["6. Land: ff captured_branch, tick verified checkboxes, post issue summary comments"]
     ClosingCheck{"closing_policy?"}
-    CloseOnLandingDone(["Issues closed on landing (completed / partial)"])
+    CloseOnLandingDone(["HUMAN GATE 2 (or --yolo): Direct delivery acceptance and issue closure"])
 
     OpenDraft["7. Push pinned head and open Draft PR (with UAT checklist and council scores)"]
     HasDraftCI{"Draft CI workflows trigger?"}

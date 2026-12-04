@@ -60,13 +60,25 @@ combined tree that will land:
      [role briefs](@/skills/planning/dreamwork/resources/manual/role-briefs.md#run-verification)) to run `final`-tier gates only
      without duplicating code review.
 3. If a final gate fails or the cross-issue sweep raises blocking findings:
+   - Reserve `sweep_repair_round` in `run.json` before dispatch (bounded by
+     `workflow.max_repair_rounds`; see [records](@/skills/planning/dreamwork/resources/manual/records.md#counters-and-findings)).
+     If `sweep_repair_round` is exhausted, stop before landing, set status
+     `paused`, and notify the human with full evidence.
    - Identify the responsible issue(s) from the evidence (or use the union of staged
      issue scopes for cross-issue fixes) and dispatch the Implementer in
-     `sweep_repair` mode, followed by a fresh Reviewer to re-run the final sweep.
-   - Dispatch the council (`>= council.min_score`) if the sweep fix changes product
-     behaviour or requires a Tier B amendment.
-   - If the cause cannot converge within budget, set status `paused` and notify the
-     human with full evidence before landing.
+     `sweep_repair` mode (`issue_id: "run"`).
+   - Dispatch a fresh Reviewer in a worktree reset to that **exact repair
+     candidate** (never the stale `dreamwork/<run-id>` head) to run all `final`
+     gates and code-review the repair diff (including on single-issue runs: any
+     product edit invalidates prior acceptance).
+   - Dispatch the council (`>= council.min_score`) on that exact repair candidate
+     if the sweep fix changes product behaviour or requires a Tier B amendment.
+   - Once accepted (Reviewer, plus Council when required), stage the repair
+     candidate onto `dreamwork/<run-id>` via compare-and-swap
+     (`git update-ref refs/heads/<run-branch> <candidate> <run-head>`) and update
+     `run_head` in `run.json` (see [records](@/skills/planning/dreamwork/resources/manual/records.md#staging-on-the-run-branch)).
+     Repeat step 3 if another gate or sweep finding remains open, up to the
+     `sweep_repair_round` limit.
 4. Verify all owned services are stopped.
 
 For audits there is no run branch: run verification checks the accepted report at
@@ -85,26 +97,34 @@ Gate 1 for full runs, or by explicit human approval of a partial subset):
 3. Update GitHub for each landed issue (covered by Gate 1 standing authority; see
    [autonomy](@/skills/planning/dreamwork/resources/manual/autonomy.md)):
    - remove `active_label` if the project configures one;
-   - tick every verified acceptance-criteria Markdown checkbox (`- [ ]` to `- [x]`)
-     in the issue body and verify whether any unchecked task-list item remains
-     outside fenced code blocks (see
+   - tick every verified automated acceptance-criteria Markdown checkbox (`- [ ]`
+     to `- [x]`) in the issue body while leaving planned human-only checkboxes
+     unchecked for Gate 2, and verify whether any non-human-only unchecked
+     task-list item remains outside fenced code blocks (see
      [acceptance-criteria checkboxes](@/skills/planning/dreamwork/resources/manual/issues.md#acceptance-criteria-checkboxes));
-     never silently tick an unverified item, and flag any remaining unchecked box
-     before closing or merging;
+     never silently tick an unverified item;
    - post one landing summary comment (format below);
-   - with the default `closing_policy: pr_merge`, leave the issue open: the PR's
-     `Closes #N` closes it on merge;
-   - with `closing_policy: close_on_landing` in `AGENTS.md`, close it now (once no
-     unresolved task-list checkboxes block closure), then close its Milestone only
-     when every issue in it is closed and the human or `--yolo` authorises it.
+   - apply `closing_policy`:
+     - `pr_merge` (default, PR delivery): leave the issue open so the PR's
+       `Closes #N` closes it on merge.
+     - `close_on_landing` (direct delivery without a PR, for projects that push
+       directly without pull requests): with `yolo: false`, leave the landed
+       issues open and pause at `landed` for Gate 2 human acceptance (so the human
+       can verify the landed branch and any human-only checks before issues close
+       and the run completes). Only after explicit human acceptance (or under
+       `--yolo` with zero unresolved checkboxes) close the landed issues and close
+       the Milestone when every issue in it is closed and authorised.
 4. Record each issue as `landed` with its landed commit and tree, write the final
    council score tables to `run.json`, and set run status `landed`.
 5. For any issues excluded under an approved partial delivery, remove
    `active_label` (keeping `parked_label` only on parked issues; see
    [issues that do not land](@/skills/planning/dreamwork/resources/manual/issues.md#issues-that-do-not-land)).
-6. Under `closing_policy: close_on_landing` with no PR workflow, verify all owned
-   services are stopped, set the final run status (`completed` or `partial`; see
-   [final run status](@/skills/planning/dreamwork/resources/manual/records.md#final-run-status)), and notify the human. Otherwise
+6. Under `closing_policy: close_on_landing` (direct delivery), verify all owned
+   services are stopped; with `yolo: false`, notify the human at `landed` for Gate
+   2 acceptance before closing issues and setting the final run status
+   (`completed` or `partial`; see [final run status](@/skills/planning/dreamwork/resources/manual/records.md#final-run-status)).
+   With `yolo: true` and zero unresolved checkboxes, close the landed issues and
+   set the final run status now. Under `closing_policy: pr_merge` (default),
    continue immediately with [pull request delivery](@/skills/planning/dreamwork/resources/manual/pull-request.md).
 
 ### Landing summary comment

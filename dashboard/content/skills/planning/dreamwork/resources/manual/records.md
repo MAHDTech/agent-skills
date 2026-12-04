@@ -30,7 +30,7 @@ pull request description.
   config.json           effective config snapshot
   proposals/<proposal_hash>/  immutable copies of the four proposal files
   approval.json         approval identity, issue_map, milestone
-  run.json              live state (version 3)
+  run.json              live state (version 4)
   status.md             human-readable progress
   events.jsonl          append-only transitions
   decisions.jsonl       autonomy decisions
@@ -102,11 +102,11 @@ plan review's brief and receipt carry the reviewed `proposal_hash` in its place,
 and a planning Researcher dispatched before any proposal exists is marked
 `unapproved` in its brief and `null` in its receipt.
 
-## Live state (`run.json`, version 3)
+## Live state (`run.json`, version 4)
 
 ```json
 {
-  "version": 3,
+  "version": 4,
   "run_id": "<run-id>",
   "kind": "delivery",
   "status": "running",
@@ -118,6 +118,7 @@ and a planning Researcher dispatched before any proposal exists is marked
   "captured_branch": "<branch>",
   "run_branch": "dreamwork/<run-id>",
   "run_head": "<40-hex-commit>",
+  "sweep_repair_round": 0,
   "milestone": { "number": 7, "title": "<title>", "url": "<url>" },
   "issues": {
     "issue-42": {
@@ -133,6 +134,10 @@ and a planning Researcher dispatched before any proposal exists is marked
 }
 ```
 
+- `version`: integer `4` (PR-as-UAT workflow revision: Gate 1 authorises autonomous
+  landing and Draft-to-Ready PR delivery, and `--yolo` opts out of Gate 2). Runs
+  started under `version: 3` stay under version 3 authority rules until explicitly
+  migrated (see [migrating from version 3 records](#migrating-from-version-3-records)).
 - `status` is one of `awaiting_approval`, `running`, `verifying`, `landed`,
   `pr_open`, `ci_pending`, `awaiting_merge`, `merged`, `completed`, `partial`,
   `paused` or `abandoned`.
@@ -141,6 +146,8 @@ and a planning Researcher dispatched before any proposal exists is marked
   authorises normal merge or GitHub auto-merge only, never `--admin`. Only a human
   message or a foreign-commit downgrade (see
   [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#foreign-commits)) sets it back to `false`.
+- `sweep_repair_round` is a run-level counter starting at `0`, reserved before
+  each Stage 5 `sweep_repair` dispatch and bounded by `workflow.max_repair_rounds`.
 - `milestone` is `null` when the run has none.
 - Each entry under `issues` is keyed by its issue key and also holds the stage,
   counters, candidate, reviewed, council-accepted and staged identities, T3 task
@@ -151,20 +158,24 @@ and a planning Researcher dispatched before any proposal exists is marked
 - `pr` is `null` until PR delivery starts, then
   `{ number, url, base_branch, base_remote, base_sha, push_remote, head_branch,
   head_sha, status, draft, draft_ci_observed, watch_active, ci_repair_round,
-  flake_reruns }`, with `number` and `url` `null` until the PR exists.
-  `base_remote` and `push_remote` are the resolved remotes for the base and head
-  branches, and `base_sha` is the base commit last fetched and pinned (see
-  [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#opening-the-pr)). `pr.head_branch` is the branch
-  the PR is opened from: the captured branch, or a feature branch when the
+  ci_council_round, flake_reruns }`, with `number` and `url` `null` until the PR
+  exists. `base_remote` and `push_remote` are the resolved remotes for the base
+  and head branches, and `base_sha` is the base commit last fetched and pinned
+  (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#opening-the-pr)). `pr.head_branch` is the
+  branch the PR is opened from: the captured branch, or a feature branch when the
   captured branch equals `pr_base_branch`. `captured_branch` stays the landing
   destination; pushes, repairs and `resume` use `pr.head_branch`. `pr.status` is
   one of `open`, `ci_pending`, `changes_requested`, `ready`, `awaiting_merge`,
   `merged` or `closed`. `pr.draft` is a boolean: `true` while the PR is a Draft on
   GitHub, `false` once it is ready for review. `pr.draft_ci_observed` is a boolean
   recording whether the repository runs Draft-triggered CI checks on this PR, so
-  Ready-stage repairs know whether to demote back to Draft before pushing. `status`
-  and `resume` use them to tell the draft stage from the ready stage across
-  restarts (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#draft-stage)).
+  Ready-stage repairs know whether to demote back to Draft before pushing.
+  `pr.ci_council_round` tracks council rounds within the current Ready-stage
+  `pr.ci_repair_round` pass (reset to `0` at the start of each new
+  `pr.ci_repair_round`, bounded by `workflow.max_council_rounds`). `status` and
+  `resume` use `pr.draft` and `pr.draft_ci_observed` to tell the draft stage from
+  the ready stage across restarts (see
+  [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md#draft-stage)).
 
 Append an event (timestamp, issue, transition, reason, revisions, evidence paths)
 before replacing `run.json`, and replace it via a temporary file in the same
@@ -178,11 +189,14 @@ No worktree ever checks out the run branch; children use their own T3 branches a
 the final sweep checkout resets its own branch. To stage an accepted candidate:
 
 1. Confirm the candidate equals the commit the final council accepted (or its
-   verified rebase, below), and that the current run-branch head is its ancestor:
+   verified rebase, below, or a Stage 5 `sweep_repair` candidate accepted by a
+   fresh Reviewer plus Council when product behaviour changed or a Tier B
+   amendment applied), and that the current run-branch head is its ancestor:
    `git merge-base --is-ancestor <run-head> <candidate>`.
 2. Move the branch with a compare-and-swap:
    `git update-ref refs/heads/<run-branch> <candidate> <run-head>`.
-3. Record the staged commit and tree in `run.json` and the event log.
+3. Record the staged commit and tree (and updated `run_head`) in `run.json` and
+   the event log.
 
 A verified rebase at landing may move the run branch to rewritten commits with the
 same compare-and-swap form. The run branch is Dreamwork-owned and unpublished.
@@ -259,10 +273,15 @@ recovery.
 Per issue, starting at zero and never reset: `repair_round` (every product repair,
 including council-driven and non-mechanical reconciliation),
 `extension_granted`, `review_round`, `council_round` and
-`infrastructure_recovery_attempts`. PR delivery keeps its own `pr.ci_repair_round`
-and `pr.flake_reruns` (covering Draft CI repairs, Ready Copilot/CI repairs and
-human PR UAT repairs). Reserve a counter in `run.json` before the dispatch that
-consumes it.
+`infrastructure_recovery_attempts`. Stage 5 final merged sweep repairs keep a
+run-level `sweep_repair_round` counter (starting at zero, never reset, bounded by
+`workflow.max_repair_rounds`; exhaustion pauses the run before landing). PR
+delivery keeps its own `pr.ci_repair_round` (bounded by
+`workflow.max_repair_rounds`), `pr.ci_council_round` (reset to zero when each new
+`pr.ci_repair_round` starts, bounded by `workflow.max_council_rounds` for
+Ready-stage council reviews within that pass), and `pr.flake_reruns` (bounded by
+`workflow.max_infrastructure_recovery_attempts`). Reserve every counter in
+`run.json` before the dispatch that consumes it.
 
 Finding IDs are prefixed by source and stable across rounds: `R01` from Reviewers,
 `C01` from the council (merged duplicates keep every source seat), `U01` from
@@ -339,10 +358,12 @@ Never publish raw logs, machine paths, process handles or secrets.
 - An audit has no landing or PR: it ends `completed` once the report is delivered
   at Gate 2 and any follow-up issues the human approved are created (see
   [sweep and landing](@/skills/planning/dreamwork/resources/manual/uat.md#audits)).
-- A delivery run ends after the PR merges, or right after landing under
-  `closing_policy: close_on_landing` when no PR workflow is configured. In every
-  case it ends `completed` when every selected issue landed, or `partial` when only
-  an approved subset landed and parked or excluded issues remain.
+- A delivery run ends after the PR merges, or under
+  `closing_policy: close_on_landing` once Gate 2 human acceptance is recorded (or
+  under explicit `--yolo` with zero unresolved checkboxes) and the landed issues
+  are closed. In every case it ends `completed` when every selected issue landed,
+  or `partial` when only an approved subset landed and parked or excluded issues
+  remain.
 
 ## Retention
 
@@ -359,6 +380,23 @@ the old thread. The next run's planning therefore starts with a sweep: it lists 
 run branches, temporary worktrees and run directories of terminal runs, never of an
 active, paused, awaiting-merge or competing run, and offers the human one-step
 cleanup before creating new run state.
+
+## Migrating from version 3 records
+
+Version 3 `run.json` records were approved under the legacy pre-PR local UAT
+contract: Gate 1 withheld `git push`, landing and PR authority until local Gate 2
+UAT, and `yolo: true` still required human UAT before landing.
+
+- On `resume` of a `version: 3` run, never silently apply version 4's expanded
+  Gate 1 authority, auto-land, push, open a PR, or treat legacy `yolo: true` as a
+  Gate 2 UAT waiver, and never silently translate `status: awaiting_uat`.
+- Pause and ask the human for explicit migration approval: either finish the
+  in-flight run under its approved version 3 human-confirmation boundaries (ask
+  before landing, pushing, PR creation and closing), or explicitly authorise
+  upgrading `run.json` to `version: 4` (recording the human approval in the
+  decision log, adding `sweep_repair_round: 0`, `pr.draft_ci_observed` and
+  `pr.ci_council_round: 0` where applicable, and explicitly reconfirming whether
+  `yolo` should opt out of Gate 2).
 
 ## Migrating from version 2 records
 

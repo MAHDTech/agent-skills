@@ -85,6 +85,7 @@ opens a second PR. Until the PR exists, `number` and `url` are `null`:
     "draft_ci_observed": false,
     "watch_active": true,
     "ci_repair_round": 0,
+    "ci_council_round": 0,
     "flake_reruns": 0
   }
 }
@@ -96,9 +97,9 @@ opens a second PR. Until the PR exists, `number` and `url` are `null`:
 | --- | --- | --- |
 | `open` | PR created, checks not yet reported on `head_sha` | `pr_open` |
 | `ci_pending` | Checks or required review bots still running, or a CI or thread repair is in progress | `ci_pending` |
-| `changes_requested` | Waiting on the human: a human reviewer requested changes, a repair, council or flake budget is exhausted, a required job stayed skipped after promotion, a carried-forward check cannot run on the new head, a linked issue still has unchecked task-list checkboxes, or a required review bot never reviewed the head or stalled | `paused` |
-| `ready` | Marked ready for review (`pr.draft: false`), CI green, required review bots done, every review-bot thread resolved, every linked issue's acceptance-criteria checkboxes resolved, no human changes requested | `ci_pending` (transient) |
-| `awaiting_merge` | Ready, handed to the human for Gate 2 PR UAT and merge (or queued for auto-merge under `--yolo`) | `awaiting_merge` |
+| `changes_requested` | Waiting on the human: a human reviewer requested changes (before confirmation of repairs), a repair, council or flake budget is exhausted, a required job stayed skipped after promotion, a carried-forward check cannot run on the new head, a linked issue still has non-human-only unchecked task-list checkboxes (or human-only checkboxes blocking `--yolo` merge), or a required review bot never reviewed the head or stalled | `paused` |
+| `ready` | Marked ready for review (`pr.draft: false`), CI green, required review bots done, every review-bot thread resolved, every automated acceptance-criteria checkbox resolved (explicitly planned human-only checks may remain for Gate 2 UAT) | `ci_pending` (transient) |
+| `awaiting_merge` | Ready, handed to the human for Gate 2 PR UAT, re-review and merge (or queued for auto-merge under `--yolo` when no human changes requested or unchecked boxes remain) | `awaiting_merge` |
 | `merged` | Merged on GitHub | `merged`, then `completed` or `partial` |
 | `closed` | Closed without merge | `paused` until the human decides |
 
@@ -117,9 +118,14 @@ update `status.md`, as for any other run state change (see [records](records.md)
    branch agreed during planning if the captured branch equalled `pr_base_branch`).
    If `pr.head_branch` still equals `pr_base_branch`, stop and ask the human before
    creating a feature branch or pushing. Never push to `pr_base_branch` unasked.
-   Record `pr.head_branch` and the landed head as `pr.head_sha` before pushing,
-   with `pr.number: null` until the PR exists. `captured_branch` stays the landing
-   destination; every push, repair and `resume` uses `pr.head_branch`.
+   When `pr.head_branch` differs from `captured_branch` (an agreed feature branch),
+   create that local ref at the landed commit (`git branch <pr.head_branch> <landed-sha>`)
+   if it does not yet exist; if the ref already exists at a commit other than
+   `<landed-sha>`, stop and ask the human rather than overwriting it or pushing a
+   mismatched ref. Record `pr.head_branch` and the landed head as `pr.head_sha`
+   before pushing, with `pr.number: null` until the PR exists. `captured_branch`
+   stays the landing destination; every push, repair and `resume` uses
+   `pr.head_branch`.
 2. **Remotes and base.** Never assume a remote named `origin`. Resolve the base
    remote (the GitHub remote of the repository whose `pr_base_branch` the PR
    targets) and the push remote that receives `pr.head_branch` (the same remote
@@ -259,8 +265,9 @@ whether Council reviews it, and whether the PR demotes to Draft before pushing.
 4. **CI repair.** One repair pass fixes everything verified on the current head:
    every real CI failure and, in the ready stage, every review-bot finding verified
    for a fix (see [review threads](#review-threads)) or confirmed human PR UAT
-   finding. Increment `pr.ci_repair_round` once per pass before dispatch; it is
-   bounded by `workflow.max_repair_rounds`.
+   finding. Increment `pr.ci_repair_round` once per pass and reset
+   `pr.ci_council_round` to `0` before dispatch; `pr.ci_repair_round` is bounded by
+   `workflow.max_repair_rounds`.
    - Dispatch the Implementer in `ci_repair` mode in a fresh worktree reset to
      `pr.head_sha`, with every failing check and its log excerpt, every verified
      review-bot or human finding with its thread, and all local `final` gate
@@ -276,14 +283,15 @@ whether Council reviews it, and whether the PR demotes to Draft before pushing.
        amendment (in which case run council too).
      - **Ready-stage PR repair (`pr.draft: false`, covering Copilot/review-bot
        findings, ready-stage CI failures, or human PR change requests):** once the
-       Reviewer
-       accepts, dispatch the council in `pr_repair` mode on that exact candidate
-       (see [council](council.md)). Passing requires every responding seat (at
-       least `council.min_seats`) to return `accepted`, zero open blocking
-       findings, and a score of at least `council.min_score` (default `9/10`).
-       Council blocking findings go back through Implementer repair and a fresh
-       Reviewer before the next council round (bounded by
-       `workflow.max_council_rounds`).
+       Reviewer accepts, reserve `pr.ci_council_round` (bounded by
+       `workflow.max_council_rounds`) and dispatch the council in `pr_repair` mode
+       on that exact candidate (see [council](council.md)). Passing requires every
+       responding seat (at least `council.min_seats`) to return `accepted`, zero
+       open blocking findings, and a score of at least `council.min_score`
+       (default `9/10`). Council-driven re-repairs stay within this same
+       `pr.ci_repair_round` pass (Implementer fix -> fresh Reviewer -> next
+       `pr.ci_council_round`) rather than consuming another `pr.ci_repair_round`,
+       stopping when `pr.ci_council_round` reaches `workflow.max_council_rounds`.
    - Before moving any local branch or pushing, verify the source checkout is still
      the captured repository and clean, and that `pr.head_branch` still points at
      `pr.head_sha`. If not, stop and ask.
@@ -484,26 +492,47 @@ The hard rule for both modes: **never use `--admin`**, never bypass or disable
 branch protection, never dismiss reviews, never turn off required checks, and never
 merge a head other than `pr.head_sha`.
 
-The PR is ready for Gate 2 (or `--yolo` merge) when it is ready for review
-(`pr.draft: false`), CI is green on `pr.head_sha`, every `required_review_bots`
-login has reviewed that head, every review-bot thread is resolved, every landed
-issue referenced by `Closes #N` has zero unresolved task-list checkboxes outside
-fenced code blocks (re-read live via `gh issue view <number> --json body` to catch
-items missed at landing or added on GitHub since, per
-[acceptance-criteria checkboxes](issues.md#acceptance-criteria-checkboxes)), and
-no human review requests changes. If any linked issue still has unchecked
-checkboxes (without a recorded human waiver), do not declare ready, merge or enable
-auto-merge: unwatch, set `pr.status: changes_requested`, and notify the human with
-each issue number and remaining unchecked item. Then:
+Separate **Gate 2 UAT / re-review handoff eligibility** from **merge eligibility**:
+
+1. **Gate 2 handoff eligibility (`yolo: false`):** the PR is ready to hand to (or
+   hand back to) the human when it is ready for review (`pr.draft: false`), CI is
+   green on `pr.head_sha`, every `required_review_bots` login has reviewed that
+   head, every review-bot thread is resolved, and every automated/verifiable
+   acceptance-criteria checkbox on landed issues linked by `Closes #N` is checked
+   (re-read live via `gh issue view <number> --json body` per
+   [acceptance-criteria checkboxes](issues.md#acceptance-criteria-checkboxes)).
+   - Explicitly planned **human-only** checkboxes (real devices, physical actions,
+     taste checks that Gate 2 UAT exists to verify) may remain unchecked at
+     handoff and are listed prominently in the handoff message. Any unexpected or
+     non-human-only unchecked checkbox still pauses handoff (`pr.status:
+     changes_requested`) so it is reported before UAT.
+   - When returning after addressing confirmed human `CHANGES_REQUESTED`
+     feedback, pushing a repair does not clear the human's review on GitHub:
+     still notify the human (`pr.status: awaiting_merge`, unwatched) once the
+     repaired head is CI-green and bot-clean so they can re-review and clear their
+     review, while keeping merge blocked until their review is updated.
+2. **Merge eligibility (`--yolo`, or before final merge):** requires every Gate 2
+   handoff condition **plus** zero unresolved task-list checkboxes on every linked
+   issue (including human-only items, verified or explicitly waived and recorded
+   as a decision) **and** no active human `CHANGES_REQUESTED` review. If any
+   unchecked checkbox or human `CHANGES_REQUESTED` review remains, do not merge or
+   enable auto-merge: unwatch, set `pr.status: changes_requested` (or
+   `awaiting_merge` when awaiting human re-review after a repair), and notify the
+   human with each remaining item.
+
+Then:
 
 - **Default (`yolo: false`, Gate 2: PR UAT).** Set `pr.status: awaiting_merge` and
   run status `awaiting_merge`, unwatch, and notify the human with the PR link, the
-  check and review-bot summary, the UAT checklist highlights, any human threads,
-  and, when the run has a Milestone, its status (open and closed issue counts).
-  The human performs UAT on the PR, approves and merges.
-- **`--yolo` (`yolo: true`, opts out of Gate 2).** Perform a fresh normal merge
-  with `pull_request_merge`, passing `auto: false`, `expectedHeadSha: pr.head_sha`
-  and the project's `pr_merge_method` (or the repository default). If GitHub cannot
+  check and review-bot summary, the UAT checklist highlights (including any
+  human-only checkboxes awaiting verification), any human threads or pending
+  re-reviews, and, when the run has a Milestone, its status (open and closed issue
+  counts). The human performs UAT on the PR, approves and merges.
+- **`--yolo` (`yolo: true`, opts out of Gate 2).** Only when **merge eligibility**
+  above holds (zero unresolved checkboxes on linked issues and no open human
+  `CHANGES_REQUESTED` review), perform a fresh normal merge with
+  `pull_request_merge`, passing `auto: false`, `expectedHeadSha: pr.head_sha` and
+  the project's `pr_merge_method` (or the repository default). If GitHub cannot
   merge yet, keep watching and merge this way once it can. GitHub checks
   `expectedHeadSha` when auto-merge is enabled, not when it later merges, and
   required checks plus approval of the most recent push do not stop a foreign

@@ -31,10 +31,11 @@ Gate 1 approval grants, for this run only:
   tick verified Markdown acceptance-criteria checkboxes (`- [ ]` to `- [x]`) in
   landed issue bodies while preserving all other body text verbatim (see
   [acceptance-criteria checkboxes](@/skills/planning/dreamwork/resources/manual/issues.md#acceptance-criteria-checkboxes)),
-  post one landing summary comment per landed issue, close landed issues when
-  `closing_policy: close_on_landing` is configured and no unresolved checkboxes
-  remain, and close a Milestone only when every issue in it is closed and the human
-  or `--yolo` authorises it (see [sweep and landing](@/skills/planning/dreamwork/resources/manual/uat.md));
+  post one landing summary comment per landed issue, close landed issues under
+  `closing_policy: close_on_landing` only after Gate 2 human acceptance (or under
+  `--yolo` when zero unresolved checkboxes remain), and close a Milestone only
+  when every issue in it is closed and the human or `--yolo` authorises it (see
+  [sweep and landing](@/skills/planning/dreamwork/resources/manual/uat.md));
 - PR delivery through Gate 2: push `pr.head_branch` (after verifying no unreviewed
   commits are included), open the Draft PR, run Draft CI repairs, promote to Ready
   once Draft CI is green, run Ready-stage CI and review-bot (Copilot) repairs

@@ -319,8 +319,8 @@ only when every issue in it is closed, or when the human asks.
 
 Completion requires independent review acceptance, final council acceptance
 (`>= council.min_score`), Stage 5 final merged sweep, landing on the captured
-branch, and PR delivery through Gate 2 PR UAT and merge (or direct landing under
-`close_on_landing`).
+branch, and Gate 2 human acceptance (PR UAT and merge under `pr_merge`, or direct
+delivery acceptance under `close_on_landing`, unless `--yolo` explicitly opts out).
 
 ### Acceptance-criteria checkboxes
 
@@ -338,21 +338,21 @@ edits the issue body on GitHub at landing (after Stage 5 final sweep passes):
 2. Change `- [ ]` to `- [x]` (or `* [ ]` to `* [x]`, preserving indentation for
    nested items) only for acceptance-criteria items whose satisfaction is verified
    by the accepted Reviewer receipt, final council acceptance (`>= council.min_score`)
-   and final merged sweep. Preserve every other line verbatim: prose, indentation,
-   order, fenced code blocks, inline code and the trailing
-   `<!-- dreamwork:run=... -->` marker.
+   and final merged sweep. Leave explicitly planned human-only checks unchecked for
+   Gate 2 UAT. Preserve every other line verbatim: prose, indentation, order,
+   fenced code blocks, inline code and the trailing `<!-- dreamwork:run=... -->`
+   marker.
 3. Write the updated body through a temporary file outside the repository
    (`gh issue edit <number> --body-file <tmp>`), delete `<tmp>`, and re-read
    `gh issue view <number> --json body` to confirm the update took effect.
 4. Check whether any unchecked task-list checkbox (`- [ ]` or `* [ ]`, at any
    indentation; `[x]` and `[X]` both count as checked) still remains outside
-   fenced code blocks (for example, a human-added checklist item outside the
-   verified acceptance criteria or an item left unverified). Never silently
-   tick an unverified box and never silently close over one: report the exact
-   remaining unchecked line(s) to the human so they can resolve, remove, defer to
-   a follow-up issue or explicitly waive them (recorded as a decision) before
-   closure (under `close_on_landing`) or before merging the pull request (under
-   `pr_merge`).
+   fenced code blocks. Explicitly planned human-only checkboxes may remain unchecked
+   at Gate 2 UAT handoff (listed prominently for the human); any other unchecked
+   checkbox pauses handoff (`pr.status: changes_requested`). Never silently tick an
+   unverified box and never silently close or merge over one: require recorded
+   human verification or explicit waiver before closure (under `close_on_landing`)
+   or before merging the pull request (under `pr_merge` or `--yolo`).
 
 ### Landing summary comment
 

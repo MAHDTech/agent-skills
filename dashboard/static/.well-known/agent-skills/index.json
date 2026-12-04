@@ -111,7 +111,7 @@
       "type": "skill-md",
       "description": "Plan GitHub Issues or a Milestone with the human, implement and council-review them autonomously in T3 Code worktrees, and deliver a CI-green, bot-reviewed pull request for human UAT and merge. Use only when the user explicitly requests Dreamwork in T3 Code.",
       "url": "/.well-known/agent-skills/dreamwork/SKILL.md",
-      "digest": "sha256:da3b1bebe4d3d7ba7e4cd086bec8bcb5a5bb138dfb6008336cd968e60fb36788"
+      "digest": "sha256:613c9a2a40375388da2d73efc290d4fddc34388a7dc978ea27576dc41d275b7a"
     },
     {
       "name": "estimate-work",
@@ -447,7 +447,7 @@
       "type": "skill-md",
       "description": "Commit pending changes, push the branch, open a Draft PR through CI before marking Ready, address review-bot findings, and notify the user when the user says \"ship it\". Trigger only on the phrase \"ship it\", not general commit or PR requests.",
       "url": "/.well-known/agent-skills/ship-it/SKILL.md",
-      "digest": "sha256:d5e17a7877977c8a5d22419b321a132c912b7bf8741f9c59a9996b28cadb3278"
+      "digest": "sha256:0f65d50ee3d67ee3a0766ecadcff65701a2930bd261a584f9a2e01b3948cdfe9"
     },
     {
       "name": "simplify-docs",

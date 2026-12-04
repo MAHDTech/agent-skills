@@ -47,10 +47,14 @@ governs the run.
 - `workflow.max_parallel_issues`: integer of at least 1.
 - `workflow.max_repair_rounds`: integer of at least 0, per issue, counting every
   product repair (reviewer, council, reconciliation edits beyond mechanical conflict
-  resolution). PR delivery repairs (`pr.ci_repair_round`) are counted separately.
+  resolution). Stage 5 sweep repairs (`sweep_repair_round`) and PR delivery
+  repairs (`pr.ci_repair_round`) each keep a separate counter bounded by this same
+  limit (see [records](records.md#counters-and-findings)).
 - `workflow.repair_extension_rounds`: integer of at least 0. Extra rounds granted
   once per issue when the extension rule in [autonomy](autonomy.md) holds.
-- `workflow.max_council_rounds`: integer of at least 1 per issue.
+- `workflow.max_council_rounds`: integer of at least 1 per issue, and per
+  Ready-stage PR repair pass (`pr.ci_council_round`, reset at the start of each
+  new `pr.ci_repair_round`).
 - `workflow.max_infrastructure_recovery_attempts`: integer of at least 0, per issue
   (per run for audits and planning tasks), separate from repairs.
 
