@@ -96,8 +96,9 @@ Beyond `/code-review` on the main flow:
 ## GitHub and git
 
 - `/gh-create-issue` - reach for this when conversation context should become a structured GitHub issue.
-- `/gh-create-pr` - reach for this to ship: generate a PR title and description, then commit and open the PR on approval.
-- `/ship-it` - shortcut triggered automatically when you say "ship it": commit pending changes on a feature branch, push, open a Draft PR through CI before marking Ready, handle verified review-bot findings, and notify you for review.
+- `/gh-author-pr` - reach for this whenever drafting, opening, or updating a PR title and description; prefers target repo/org PR templates and repo rules before falling back to the standard problem-first format.
+- `/gh-create-pr` - reach for this to ship interactively: draft a PR title and description via `/gh-author-pr`, then commit and open the PR on approval.
+- `/ship-it` - meta-skill (requires `gh-author-pr`, `gh-create-pr`, `gh-babysit-pr`, `gh-resolve-pr-comments`, `gh-pr-comments`) invoked explicitly via `$ship-it` / `/ship-it` to commit pending changes, push, gate Draft CI before marking Ready, handle verified review-bot findings, and notify you for review.
 - `/gh-pr-comments` - reach for this when posting PR or issue comments, inline review notes, or thread replies on a user's behalf; it owns the attribution format and secret preflight scan.
 - `/gh-babysit-pr` - reach for this when you want to monitor an open PR through CI checks, review bots, and base-branch updates with `pr-wait`.
 - `/gh-takeover` - reach for this when adopting an unfinished PR, branch, or agent handoff to completion while preserving contributor credit.

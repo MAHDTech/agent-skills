@@ -121,6 +121,13 @@
       "digest": "sha256:f05c76dcd1a8afa51ff9cb2b983f4646410392b499848bc74a1f7d400b0a56dd"
     },
     {
+      "name": "gh-author-pr",
+      "type": "skill-md",
+      "description": "Draft GitHub pull request titles and descriptions using repo templates and rules first, falling back to the standard problem-first format. Use whenever drafting, opening, or updating a PR.",
+      "url": "/.well-known/agent-skills/gh-author-pr/SKILL.md",
+      "digest": "sha256:fb1f1dca464f085c29823c1157aa34e57f0a9a87d5f25f40237a92b5eeff8f29"
+    },
+    {
       "name": "gh-babysit-pr",
       "type": "skill-md",
       "description": "Monitor an open pull request through CI checks, review bots, and base-branch updates with pr-wait. Use only when the user explicitly asks to watch, monitor, or babysit a PR.",
@@ -137,9 +144,9 @@
     {
       "name": "gh-create-pr",
       "type": "skill-md",
-      "description": "Draft a problem-first Conventional Commit PR title and description, then create or update the PR once the user approves the draft. Use when asked to open or update a pull request.",
+      "description": "Draft a pull request title and description with /gh-author-pr, then create or update the PR once the user approves the draft. Use when asked to open or update a pull request.",
       "url": "/.well-known/agent-skills/gh-create-pr/SKILL.md",
-      "digest": "sha256:e72287136526a934c5d1303aa9f8559a83cfdf82cd3c54ed93df306a2b9170cc"
+      "digest": "sha256:7074a9b5c978251a35e8fdce094e001a2176e9fb0211e64cb72f318a2d7907fd"
     },
     {
       "name": "gh-pr-comments",
@@ -160,7 +167,7 @@
       "type": "skill-md",
       "description": "Triage and address human and AI bot PR review comments, push back on false positives, and reply before resolving threads. Use when asked to handle PR feedback.",
       "url": "/.well-known/agent-skills/gh-resolve-pr-comments/SKILL.md",
-      "digest": "sha256:312d3142ee4a993e9a4d59b47e8acf62b7c718f3f3d18ab1430a2ff9c7f17f69"
+      "digest": "sha256:a02a7dccccbe2cfd8520a2ff5d7b7cc9ed1001ce40362909ea6168d892f28ba6"
     },
     {
       "name": "gh-submit-review",
@@ -445,9 +452,9 @@
     {
       "name": "ship-it",
       "type": "skill-md",
-      "description": "Commit pending changes, push the branch, open a Draft PR through CI before marking Ready, address review-bot findings, and notify the user when the user says \"ship it\". Trigger only on the phrase \"ship it\", not general commit or PR requests.",
+      "description": "Meta-skill orchestrating commit, Draft PR creation through CI, Ready promotion, review-bot resolution, and user handoff via github sibling skills. Use only when explicitly invoked.",
       "url": "/.well-known/agent-skills/ship-it/SKILL.md",
-      "digest": "sha256:5396d68dba59dec9318fca402ce3f0326eb60483ee5dd99ab4407e575d880f35"
+      "digest": "sha256:ae2c03836d167cf7ac174a447988202c2007790a3cf0b081bc40e76fda6795b7"
     },
     {
       "name": "simplify-docs",
@@ -468,21 +475,21 @@
       "type": "skill-md",
       "description": "Audit the custom skill catalog for invocation policies, descriptions, frontmatter, references, duplicates, and lifecycle drift. Use only when the user explicitly requests a catalog audit.",
       "url": "/.well-known/agent-skills/skill-audit/SKILL.md",
-      "digest": "sha256:0253c2b01a106e9a0643f6fcd39aec09ed15a0a2c7ca81da355e6259fe35cf07"
+      "digest": "sha256:efc0d2f72e0b21261559cf19d6a0f4c9ebbe2ae7b0f2d2704975d89657c69a82"
     },
     {
       "name": "skill-creator",
       "type": "skill-md",
       "description": "Create or update custom agent skills with concise discovery descriptions, matching invocation policies, supporting resources, and catalog checks.",
       "url": "/.well-known/agent-skills/skill-creator/SKILL.md",
-      "digest": "sha256:0c16f442f95d432ddc3781bafa9cb121138608a873b296a699efda587ea97b22"
+      "digest": "sha256:add2aaa54394eeb704d3e553d5670ef7d23c87604e2158f58b808bd7baf6902c"
     },
     {
       "name": "skill-router",
       "type": "skill-md",
       "description": "Browse the skill catalog and choose a workflow for a task, with a map of delivery stages and specialist skills grouped by topic. Use only when the user explicitly requests routing or browsing the catalog.",
       "url": "/.well-known/agent-skills/skill-router/SKILL.md",
-      "digest": "sha256:62075cff313dbe42c0ff3f928207069543eabdb4eb1bdd350f0cb8364b75128d"
+      "digest": "sha256:6dbc3a78acef6c8207d1d0b90a560095c9f6a9ede92394f69801dd560b36c54f"
     },
     {
       "name": "store-plan",

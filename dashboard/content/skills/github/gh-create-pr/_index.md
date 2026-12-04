@@ -1,6 +1,6 @@
 +++
 title = "gh-create-pr"
-description = "Draft a problem-first Conventional Commit PR title and description, then create or update the PR once the user approves the draft. Use when asked to open or update a pull request."
+description = "Draft a pull request title and description with /gh-author-pr, then create or update the PR once the user approves the draft. Use when asked to open or update a pull request."
 sort_by = "title"
 template = "skill.html"
 [extra]
@@ -51,7 +51,7 @@ git log "$BASE_REF"..HEAD --oneline
 
 ## 3. Draft the title and description
 
-Read [pr-format.md](@/skills/github/gh-create-pr/resources/manual/pr-format.md) before drafting, and follow its title format, description template, admonition rules, section rules, and example.
+Follow `/gh-author-pr` (checking target repository/organization PR templates and repo rules before falling back to [pr-format.md](@/skills/github/gh-author-pr/resources/manual/pr-format.md)) when installed. Otherwise follow any repository PR template or rules first, falling back to a Conventional Commit title (70 characters or fewer), a concise summary, bulleted key changes, and verification results.
 
 Write the description to a temp file outside the working tree so it never lands in a commit:
 
@@ -68,37 +68,39 @@ Display the title and description to the user.
 
 ## 4. Get approval
 
-Ask the user to approve as-is, request changes (then re-draft), or reject (stop here). Proceed to step 5 only after explicit approval.
+Ask the user to approve as-is, request changes (then re-draft), or reject (stop here). Proceed to step 5 only after explicit approval. Skip this interactive pause only when an explicitly authorized parent workflow (such as `/ship-it`) invokes step 5 with Draft-first publishing.
 
 ## 5. Commit, push, and create or update the PR
 
 Re-run the secret and private-detail scan if the user edited the draft, then:
 
-1. Commit pending changes, if any. Stage only the specific files this PR should include:
+1. Commit pending changes, if any, with repository hooks enabled (never pass `--no-verify`). Stage only the specific files this PR should include:
 
    ```bash
    git add <specific intended files>
    git commit -m "<generated title>"
    ```
 
-2. Push the branch:
+2. Scan all outgoing commits (`git log -p -m "$BASE_REF"..HEAD`) for secrets or private details, then push the branch:
 
    ```bash
    git push -u origin HEAD
    ```
 
-3. Create or update the PR. Open a ready (non-draft) PR by default so CI and review bots run immediately; pass `--draft` only when the user asks for one. Check for an existing PR first:
+3. Create or update the PR. Open a ready (non-draft) PR by default so CI and review bots run immediately; pass `--draft` only when the user asks for one. Check for an existing **open** PR first:
 
    ```bash
-   gh pr view --json number,url 2>/dev/null
+   gh pr view --json number,url,state 2>/dev/null
    ```
 
-   If a PR exists, update it; otherwise create one, always passing `--base` so it targets the right branch:
+   If an open PR (`state == "OPEN"`) exists, update it; otherwise create a new PR, always passing `--base` so it targets the right branch:
 
    ```bash
-   gh pr edit --title "<generated title>" --body-file "$PR_BODY"
+   gh pr edit <number> --title "<generated title>" --body-file "$PR_BODY"
    gh pr create --base "$BASE_BRANCH" --title "<generated title>" --body-file "$PR_BODY"
    ```
+
+   When host PR tools (such as MCP `pull_request_create` / `pull_request_read`) are available, use them with the same approved title and body.
 
    If `gh pr create` or `gh pr edit` fails because the GraphQL rate limit is exhausted, use the REST API instead (check `gh api rate_limit --jq '.resources.graphql'`, or use `/gh-babysit-pr` when installed and authorized):
 

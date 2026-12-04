@@ -1,0 +1,7 @@
+interface:
+  display_name: "GitHub Author PR"
+  short_description: "Draft PR titles and bodies from templates or standard format"
+  default_prompt: "Use $gh-author-pr to draft a pull request title and description."
+
+policy:
+  allow_implicit_invocation: true

@@ -71,6 +71,7 @@
       "title": "GitHub",
       "description": "GitHub and git workflows via the gh CLI.",
       "skills": [
+        "gh-author-pr",
         "gh-babysit-pr",
         "gh-create-issue",
         "gh-create-pr",

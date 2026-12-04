@@ -172,9 +172,10 @@ Review diffs, pull requests, and test plans.
 
 GitHub and git workflows via the gh CLI.
 
+- **[gh-author-pr](skills/github/gh-author-pr/SKILL.md)** - Draft GitHub pull request titles and descriptions using repo templates and rules first, falling back to the standard problem-first format. Use whenever drafting, opening, or updating a PR.
 - **[gh-babysit-pr](skills/github/gh-babysit-pr/SKILL.md)** - Monitor an open pull request through CI checks, review bots, and base-branch updates with pr-wait. Use only when the user explicitly asks to watch, monitor, or babysit a PR.
 - **[gh-create-issue](skills/github/gh-create-issue/SKILL.md)** - Create a structured GitHub issue from the current conversation with gh CLI. Use when asked to file an issue that preserves the problem, discussion, constraints, and agreed implementation plan.
-- **[gh-create-pr](skills/github/gh-create-pr/SKILL.md)** - Draft a problem-first Conventional Commit PR title and description, then create or update the PR once the user approves the draft. Use when asked to open or update a pull request.
+- **[gh-create-pr](skills/github/gh-create-pr/SKILL.md)** - Draft a pull request title and description with /gh-author-pr, then create or update the PR once the user approves the draft. Use when asked to open or update a pull request.
 - **[gh-pr-comments](skills/github/gh-pr-comments/SKILL.md)** - Format and preflight-scan GitHub comments posted on a user's behalf with account-aware attribution. Use when posting PR or issue comments, inline review notes, or thread replies.
 - **[gh-release-notes](skills/github/gh-release-notes/SKILL.md)** - Curate release notes from commits and merged PRs since the last tag, then create a GitHub release. Use when asked to cut or publish a versioned release, with draft and prerelease options.
 - **[gh-resolve-pr-comments](skills/github/gh-resolve-pr-comments/SKILL.md)** - Triage and address human and AI bot PR review comments, push back on false positives, and reply before resolving threads. Use when asked to handle PR feedback.
@@ -183,7 +184,7 @@ GitHub and git workflows via the gh CLI.
 - **[gh-triage](skills/github/gh-triage/SKILL.md)** - Triage GitHub issues and external PRs: categorize, verify claims, interview as needed, and post agent-ready briefs. Use when asked to run a maintainer triage session or change issue and PR triage labels or states.
 - **[git-resolve-conflicts](skills/github/git-resolve-conflicts/SKILL.md)** - Resolve existing merge, rebase, or cherry-pick conflicts using file context and both sides' intent. Use when conflicts block authorized work; stage confident fixes and escalate ambiguous behavior.
 - **[git-update-branch](skills/github/git-update-branch/SKILL.md)** - Assess stale or diverged PRs for conceptual conflicts and update a branch against its base via rebase or merge. Use when asked to modernize or update a branch or PR.
-- **[ship-it](skills/github/ship-it/SKILL.md)** - Commit pending changes, push the branch, open a Draft PR through CI before marking Ready, address review-bot findings, and notify the user when the user says "ship it". Trigger only on the phrase "ship it", not general commit or PR requests.
+- **[ship-it](skills/github/ship-it/SKILL.md)** - Meta-skill orchestrating commit, Draft PR creation through CI, Ready promotion, review-bot resolution, and user handoff via github sibling skills. Use only when explicitly invoked.
 
 ### Reflection
 
