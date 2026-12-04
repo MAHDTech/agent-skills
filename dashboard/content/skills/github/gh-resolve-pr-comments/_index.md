@@ -88,6 +88,8 @@ For each comment or thread, verify the reviewer or bot claim against the actual 
 
 Present the plan using the triage plan template in [triage-templates.md](@/skills/github/gh-resolve-pr-comments/resources/manual/triage-templates.md), then ask the user whether to proceed as-is, reclassify items (e.g., move a Fix to Decline or Discuss), or skip specific items. Make no changes until the user confirms.
 
+When an explicitly authorized parent workflow (such as `/ship-it`) runs automated review-bot triage, skip the interactive pause for bot threads only: apply verified bot fixes and evidence-backed bot declines in one batched pass, and leave every human reviewer thread untouched for the user.
+
 ## 6. Execute the plan
 
 Work through the approved plan in this order:

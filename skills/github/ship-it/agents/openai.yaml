@@ -1,7 +1,7 @@
 interface:
   display_name: "Ship It"
-  short_description: "Commit, push, Draft PR -> CI -> Ready -> Copilot, then notify"
-  default_prompt: "Use $ship-it to commit changes, push the branch, open a Draft PR through CI before marking Ready, handle review-bot findings, and notify me for review."
+  short_description: "Orchestrate commit, Draft PR, CI, bot review, and handoff"
+  default_prompt: "Use $ship-it to commit changes, push, gate Draft CI, handle review-bot findings, and notify me for review."
 
 policy:
-  allow_implicit_invocation: true
+  allow_implicit_invocation: false

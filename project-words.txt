@@ -363,6 +363,7 @@ usize
 velero
 venv
 vercel
+versionrc
 verdana
 vertexai
 vetkd

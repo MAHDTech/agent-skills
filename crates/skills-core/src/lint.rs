@@ -94,6 +94,7 @@ impl SkillLinter {
 
         Self::check_duplicate_names(skills, &mut aggregated);
         Self::check_archived_replaced_by(skills, &mut aggregated);
+        Self::check_meta_skill_metadata(skills, &mut aggregated);
         Self::check_cross_references(skills, &mut aggregated);
         aggregated
     }
@@ -652,6 +653,145 @@ impl SkillLinter {
                 }
             }
         }
+    }
+
+    fn check_meta_skill_metadata(skills: &[Skill], report: &mut LintReport) {
+        let live_catalog: HashMap<&str, &Skill> = skills
+            .iter()
+            .filter(|s| s.tree == SkillTree::Live && s.promoted)
+            .map(|s| (s.name(), s))
+            .collect();
+
+        for skill in skills {
+            if skill.tree == SkillTree::Archive || skill.vendor_source().is_some() {
+                continue;
+            }
+            Self::validate_meta_skill_entry(skill, &live_catalog, report);
+        }
+    }
+
+    fn validate_meta_skill_entry(
+        skill: &Skill,
+        live_catalog: &HashMap<&str, &Skill>,
+        report: &mut LintReport,
+    ) {
+        let kind = skill.frontmatter.metadata_str("kind");
+        let requires = skill.frontmatter.metadata_str("requires");
+        if kind.is_none() && requires.is_none() {
+            return;
+        }
+
+        if let Some(kind_val) = kind
+            && kind_val != "meta"
+        {
+            Self::add_meta_skill_error(
+                skill,
+                format!("Unsupported metadata.kind '{kind_val}'; expected 'meta'"),
+                report,
+            );
+            return;
+        }
+
+        if kind != Some("meta") {
+            Self::add_meta_skill_error(
+                skill,
+                "Skill declares 'metadata.requires' without 'metadata.kind: meta'".to_string(),
+                report,
+            );
+            return;
+        }
+
+        if skill.group().is_none() {
+            Self::add_meta_skill_error(
+                skill,
+                "Meta-skill must declare 'metadata.group' matching its required sibling skills"
+                    .to_string(),
+                report,
+            );
+        }
+
+        let deps: Vec<&str> = requires
+            .unwrap_or("")
+            .split(',')
+            .map(str::trim)
+            .filter(|entry| !entry.is_empty())
+            .collect();
+        if deps.is_empty() {
+            Self::add_meta_skill_error(
+                skill,
+                "Meta-skill ('metadata.kind: meta') must list required sibling skills in 'metadata.requires'"
+                    .to_string(),
+                report,
+            );
+            return;
+        }
+
+        let mut seen = std::collections::HashSet::new();
+        for dep in deps {
+            Self::validate_meta_skill_requirement(skill, dep, &mut seen, live_catalog, report);
+        }
+    }
+
+    fn validate_meta_skill_requirement<'a>(
+        skill: &Skill,
+        dep: &'a str,
+        seen: &mut std::collections::HashSet<&'a str>,
+        live_catalog: &HashMap<&str, &Skill>,
+        report: &mut LintReport,
+    ) {
+        if !seen.insert(dep) {
+            Self::add_meta_skill_error(
+                skill,
+                format!("Duplicate entry '{dep}' in 'metadata.requires'"),
+                report,
+            );
+            return;
+        }
+        if dep == skill.name() || dep == skill.dir_name {
+            Self::add_meta_skill_error(
+                skill,
+                format!(
+                    "Meta-skill '{}' cannot list itself in 'metadata.requires'",
+                    skill.name()
+                ),
+                report,
+            );
+            return;
+        }
+        let Some(&target) = live_catalog.get(dep) else {
+            Self::add_meta_skill_error(
+                skill,
+                format!(
+                    "Meta-skill '{}' requires '{dep}', which does not resolve to a live promoted skill",
+                    skill.name()
+                ),
+                report,
+            );
+            return;
+        };
+        if skill.group().is_some() && target.group() != skill.group() {
+            Self::add_meta_skill_error(
+                skill,
+                format!(
+                    "Meta-skill '{}' (group: {}) requires '{dep}' (group: {}): required skills must share the same 'metadata.group'",
+                    skill.name(),
+                    skill.group().unwrap_or("none"),
+                    target.group().unwrap_or("none"),
+                ),
+                report,
+            );
+        }
+    }
+
+    fn add_meta_skill_error(skill: &Skill, message: String, report: &mut LintReport) {
+        report.add(
+            LintIssue::builder()
+                .file(skill.path.clone())
+                .rule("meta-skill-metadata")
+                .message(message)
+                .severity(LintSeverity::Error)
+                .build(),
+        );
     }
 
     fn check_cross_references(skills: &[Skill], report: &mut LintReport) {
@@ -1287,6 +1427,147 @@ let a = 1;
             report.issues.is_empty(),
             "Auto-downloaded resources should not produce lint issues, got: {:?}",
             report.issues
+        );
+    }
+
+    fn build_meta_test_skill(name: &str, metadata: HashMap<String, String>) -> Skill {
+        let group = metadata.get("group").cloned();
+        Skill::builder()
+            .path(PathBuf::from(format!("skills/github/{name}/SKILL.md")))
+            .dir_name(name)
+            .category(SkillCategory::Github)
+            .promoted(true)
+            .tree(SkillTree::Live)
+            .group(group)
+            .frontmatter(
+                SkillFrontmatter::builder()
+                    .name(name)
+                    .description("GitHub workflow helper for testing.")
+                    .metadata(metadata)
+                    .build(),
+            )
+            .content("# Test Skill\n\nBody.\n".to_string())
+            .raw(format!(
+                "---\nname: {name}\ndescription: GitHub workflow helper for testing.\n---\n# Test Skill\n\nBody.\n"
+            ))
+            .build()
+    }
+
+    #[test]
+    fn test_meta_skill_metadata_accepts_valid_same_group_dependencies() {
+        let leaf = build_meta_test_skill(
+            "gh-author-pr",
+            HashMap::from([("group".to_string(), "github".to_string())]),
+        );
+        let meta = build_meta_test_skill(
+            "ship-it",
+            HashMap::from([
+                ("group".to_string(), "github".to_string()),
+                ("kind".to_string(), "meta".to_string()),
+                ("requires".to_string(), "gh-author-pr".to_string()),
+            ]),
+        );
+
+        let report = SkillLinter::new().lint_all(&[leaf, meta]);
+        assert!(
+            report
+                .issues
+                .iter()
+                .all(|i| i.rule != "meta-skill-metadata"),
+            "Valid meta-skill should not fail meta-skill-metadata: {:?}",
+            report.issues
+        );
+    }
+
+    #[test]
+    fn test_meta_skill_metadata_rejects_invalid_declarations() {
+        let same_group = build_meta_test_skill(
+            "gh-author-pr",
+            HashMap::from([("group".to_string(), "github".to_string())]),
+        );
+        let other_group = build_meta_test_skill(
+            "code-review",
+            HashMap::from([("group".to_string(), "review".to_string())]),
+        );
+        let bad_kind = build_meta_test_skill(
+            "bad-kind",
+            HashMap::from([("kind".to_string(), "orchestrator".to_string())]),
+        );
+        let requires_without_kind = build_meta_test_skill(
+            "missing-kind",
+            HashMap::from([
+                ("group".to_string(), "github".to_string()),
+                ("requires".to_string(), "gh-author-pr".to_string()),
+            ]),
+        );
+        let empty_requires = build_meta_test_skill(
+            "empty-requires",
+            HashMap::from([("kind".to_string(), "meta".to_string())]),
+        );
+        let bad_deps = build_meta_test_skill(
+            "bad-deps",
+            HashMap::from([
+                ("group".to_string(), "github".to_string()),
+                ("kind".to_string(), "meta".to_string()),
+                (
+                    "requires".to_string(),
+                    "gh-author-pr, gh-author-pr, bad-deps, nonexistent, code-review".to_string(),
+                ),
+            ]),
+        );
+
+        let report = SkillLinter::new().lint_all(&[
+            same_group,
+            other_group,
+            bad_kind,
+            requires_without_kind,
+            empty_requires,
+            bad_deps,
+        ]);
+        let meta_issues: Vec<_> = report
+            .issues
+            .iter()
+            .filter(|i| i.rule == "meta-skill-metadata")
+            .collect();
+
+        assert!(
+            meta_issues
+                .iter()
+                .any(|i| i.message.contains("Unsupported metadata.kind"))
+        );
+        assert!(
+            meta_issues
+                .iter()
+                .any(|i| i.message.contains("without 'metadata.kind: meta'"))
+        );
+        assert!(
+            meta_issues
+                .iter()
+                .any(|i| i.message.contains("must declare 'metadata.group'"))
+        );
+        assert!(
+            meta_issues
+                .iter()
+                .any(|i| i.message.contains("must list required sibling skills"))
+        );
+        assert!(
+            meta_issues
+                .iter()
+                .any(|i| i.message.contains("Duplicate entry 'gh-author-pr'"))
+        );
+        assert!(
+            meta_issues
+                .iter()
+                .any(|i| i.message.contains("cannot list itself"))
+        );
+        assert!(meta_issues.iter().any(|i| {
+            i.message
+                .contains("does not resolve to a live promoted skill")
+        }));
+        assert!(
+            meta_issues
+                .iter()
+                .any(|i| i.message.contains("must share the same 'metadata.group'"))
         );
     }
 }

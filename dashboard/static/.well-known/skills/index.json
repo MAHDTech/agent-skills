@@ -120,6 +120,13 @@
       ]
     },
     {
+      "name": "gh-author-pr",
+      "description": "Draft GitHub pull request titles and descriptions using repo templates and rules first, falling back to the standard problem-first format. Use whenever drafting, opening, or updating a PR.",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "gh-babysit-pr",
       "description": "Monitor an open pull request through CI checks, review bots, and base-branch updates with pr-wait. Use only when the user explicitly asks to watch, monitor, or babysit a PR.",
       "files": [
@@ -135,7 +142,7 @@
     },
     {
       "name": "gh-create-pr",
-      "description": "Draft a problem-first Conventional Commit PR title and description, then create or update the PR once the user approves the draft. Use when asked to open or update a pull request.",
+      "description": "Draft a pull request title and description with /gh-author-pr, then create or update the PR once the user approves the draft. Use when asked to open or update a pull request.",
       "files": [
         "SKILL.md"
       ]
@@ -443,7 +450,7 @@
     },
     {
       "name": "ship-it",
-      "description": "Commit pending changes, push the branch, open a Draft PR through CI before marking Ready, address review-bot findings, and notify the user when the user says \"ship it\". Trigger only on the phrase \"ship it\", not general commit or PR requests.",
+      "description": "Meta-skill orchestrating commit, Draft PR creation through CI, Ready promotion, review-bot resolution, and user handoff via github sibling skills. Use only when explicitly invoked.",
       "files": [
         "SKILL.md"
       ]

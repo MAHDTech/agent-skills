@@ -60,9 +60,10 @@ description: Single source of truth for agent instructions
 
 ## GitHub
 
+- **gh-author-pr**: Draft GitHub pull request titles and descriptions using repo templates and rules first, falling back to the standard problem-first format. Use whenever drafting, opening, or updating a PR.
 - **gh-babysit-pr**: Monitor an open pull request through CI checks, review bots, and base-branch updates with pr-wait. Use only when the user explicitly asks to watch, monitor, or babysit a PR.
 - **gh-create-issue**: Create a structured GitHub issue from the current conversation with gh CLI. Use when asked to file an issue that preserves the problem, discussion, constraints, and agreed implementation plan.
-- **gh-create-pr**: Draft a problem-first Conventional Commit PR title and description, then create or update the PR once the user approves the draft. Use when asked to open or update a pull request.
+- **gh-create-pr**: Draft a pull request title and description with /gh-author-pr, then create or update the PR once the user approves the draft. Use when asked to open or update a pull request.
 - **gh-pr-comments**: Format and preflight-scan GitHub comments posted on a user's behalf with account-aware attribution. Use when posting PR or issue comments, inline review notes, or thread replies.
 - **gh-release-notes**: Curate release notes from commits and merged PRs since the last tag, then create a GitHub release. Use when asked to cut or publish a versioned release, with draft and prerelease options.
 - **gh-resolve-pr-comments**: Triage and address human and AI bot PR review comments, push back on false positives, and reply before resolving threads. Use when asked to handle PR feedback.
@@ -71,7 +72,7 @@ description: Single source of truth for agent instructions
 - **gh-triage**: Triage GitHub issues and external PRs: categorize, verify claims, interview as needed, and post agent-ready briefs. Use when asked to run a maintainer triage session or change issue and PR triage labels or states.
 - **git-resolve-conflicts**: Resolve existing merge, rebase, or cherry-pick conflicts using file context and both sides' intent. Use when conflicts block authorized work; stage confident fixes and escalate ambiguous behavior.
 - **git-update-branch**: Assess stale or diverged PRs for conceptual conflicts and update a branch against its base via rebase or merge. Use when asked to modernize or update a branch or PR.
-- **ship-it**: Commit pending changes, push the branch, open a Draft PR through CI before marking Ready, address review-bot findings, and notify the user when the user says "ship it". Trigger only on the phrase "ship it", not general commit or PR requests.
+- **ship-it**: Meta-skill orchestrating commit, Draft PR creation through CI, Ready promotion, review-bot resolution, and user handoff via github sibling skills. Use only when explicitly invoked.
 
 ## Reflection
 

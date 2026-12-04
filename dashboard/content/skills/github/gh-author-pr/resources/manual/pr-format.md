@@ -4,12 +4,12 @@ title = "pr-format"
 skill = false
 category = "github"
 mermaid = false
-skill_name = "gh-create-pr"
+skill_name = "gh-author-pr"
 +++
 
 # PR title and description format
 
-Reference for the title and body that `gh-create-pr` drafts. Follow every rule here when writing the draft.
+Fallback title and body reference used by `gh-author-pr` when no repository/organization GitHub PR template or repo-specific body override applies. Follow every rule here when using this fallback format.
 
 ## Title format
 
@@ -115,6 +115,7 @@ Add one GitHub admonition at the very top of the description (before the tl;dr) 
 - "Component" is the thing that changed: API endpoint, DB table or column, config key, env var, dependency version, CLI flag, permission, or error behavior.
 - "Before" is the previous state, or `N/A` if new. "After" is the new state, or `Removed` if deleted.
 - Keep cells to short phrases.
+- Escape literal pipe characters inside table cells as `\|` (including inside inline code spans such as regexes or union types like `` `(^\|/)resources/auto/` ``), because GitHub splits table columns on unescaped `|`.
 - Start every row with one severity emoji in the `S` column, chosen from the table below, and follow the table with the one-line legend blockquote exactly as shown in the template.
 
 | Emoji | Label         | When to use                           |
@@ -129,7 +130,7 @@ Add one GitHub admonition at the very top of the description (before the tl;dr) 
 ### Details
 
 - Include only for larger PRs (5+ files changed or multiple logical groups).
-- Wrap it in a collapsible `<details>` block.
+- Wrap it in a collapsible `<details>` block and leave a blank line immediately after `</summary>` so GitHub renders Markdown headings and lists inside the block.
 - Group by feature or concern, not by file.
 - Put implementation specifics here: file names, function names, migration details.
 - Use 1-3 subsections, each with 3-5 bullets.
@@ -137,6 +138,7 @@ Add one GitHub admonition at the very top of the description (before the tl;dr) 
 ### All sections
 
 - Wrap every code reference in backticks (tl;dr excluded): file names (`file.py`), paths (`src/auth/`), commands (`npm run build`), config keys (`TOKEN_TTL`), env vars (`NODE_ENV`), endpoints (`/api/v1/users`), function names (`getUser()`), and table or column names (`sessions.token`).
+- Always specify a language tag on fenced code blocks and surround code fences with blank lines.
 - Italicize or bold keywords when it helps readability.
 
 ## Example output

@@ -4,7 +4,7 @@ title = "en-get-started-writing-on-github-getting-started-with-writing-and-forma
 skill = false
 category = "github"
 mermaid = false
-skill_name = "gh-create-pr"
+skill_name = "gh-author-pr"
 +++
 
 # Basic writing and formatting syntax
