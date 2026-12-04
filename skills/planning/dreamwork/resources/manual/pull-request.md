@@ -276,7 +276,11 @@ whether Council reviews it, and whether the PR demotes to Draft before pushing.
      landed issues' approved scopes with their ratified Tier A and approved Tier B
      additions (see [role briefs](role-briefs.md)). The Implementer fixes them
      together and runs all local `final` gates on one candidate.
-   - Dispatch a fresh Reviewer on that exact candidate.
+   - Dispatch a fresh Reviewer on that exact candidate. If the Reviewer returns
+     `changes_requested`, reserve the next `pr.ci_repair_round` (bounded by
+     `workflow.max_repair_rounds`) before dispatching the Implementer retry
+     starting from the latest repair candidate; on exhaustion, stop, unwatch, set
+     `pr.status: changes_requested`, and notify the human.
    - **Council gate by stage:**
      - **Draft-stage CI repair (`pr.draft: true`):** Reviewer acceptance is
        sufficient unless the fix changes product behaviour or requires a Tier B
@@ -290,14 +294,13 @@ whether Council reviews it, and whether the PR demotes to Draft before pushing.
        on that exact candidate (see [council](council.md)). Passing requires every
        responding seat (at least `council.min_seats`) to return `accepted`, zero
        open blocking findings, and a score of at least `council.min_score`
-       (default `9/10`). Council-driven re-repairs stay within this same
-       `pr.ci_repair_round` pass (Implementer retry starting from the latest
-       repair candidate -> fresh Reviewer diffing against the original
-       `pr.head_sha` -> next `pr.ci_council_round`) rather than resetting back to
-       `pr.head_sha` or consuming another `pr.ci_repair_round`, stopping when
-       `pr.ci_council_round` reaches `workflow.max_council_rounds`. Retain the
-       original `pr.head_sha` for final branch-ref and push validation once
-       accepted.
+       (default `9/10`). A Council-driven re-repair starts from the latest repair
+       candidate and goes to a fresh Reviewer (diffing against `pr.head_sha`)
+       before the next `pr.ci_council_round`; if that Reviewer rejects the
+       re-repair, the Reviewer retry reserves `pr.ci_repair_round` (bounded by
+       `workflow.max_repair_rounds`) so no Reviewer loop is ever unbounded.
+       Retain the original `pr.head_sha` for final branch-ref and push validation
+       once accepted.
    - Before moving any local branch or pushing, verify the source checkout is still
      the captured repository and clean, and that `pr.head_branch` still points at
      `pr.head_sha`. If not, stop and ask.

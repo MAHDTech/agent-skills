@@ -278,11 +278,13 @@ Per issue, starting at zero and never reset: `repair_round` (every product repai
 including council-driven and non-mechanical reconciliation),
 `extension_granted`, `review_round`, `council_round` and
 `infrastructure_recovery_attempts`. Stage 5 final merged sweep repairs keep run-level `sweep_repair_round` (starting
-at zero, never reset, bounded by `workflow.max_repair_rounds`) and
-`sweep_council_round` (reset to zero at the start of each `sweep_repair_round`,
+at zero, never reset, reserved before each initial `sweep_repair` and every
+Reviewer-driven retry of a sweep repair, bounded by `workflow.max_repair_rounds`)
+and `sweep_council_round` (reset to zero at the start of each `sweep_repair_round`,
 bounded by `workflow.max_council_rounds` for behaviour-changing sweep repairs);
 exhaustion pauses the run before landing. PR delivery keeps its own
-`pr.ci_repair_round` (bounded by `workflow.max_repair_rounds`),
+`pr.ci_repair_round` (reserved before each PR repair pass and every
+Reviewer-driven retry of a PR repair, bounded by `workflow.max_repair_rounds`),
 `pr.ci_council_round` (reset to zero when each new `pr.ci_repair_round` starts,
 bounded by `workflow.max_council_rounds` for Ready-stage or behaviour-changing
 Draft-stage PR council reviews within that pass), and `pr.flake_reruns` (bounded

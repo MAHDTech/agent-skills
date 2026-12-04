@@ -78,12 +78,15 @@ If the working tree is already clean and the branch has commits ahead of `BASE_R
 
    ```bash
    CURRENT_BRANCH="$(git branch --show-current)"
-   ORIGIN_OWNER="$(gh repo view "$(git remote get-url origin)" --json owner -q '.owner.login')"
-   gh pr list --head "${ORIGIN_OWNER}:${CURRENT_BRANCH}" --state open \
-     --json number,url,state,baseRefName,isDraft,autoMergeRequest,headRepositoryOwner
+   ORIGIN_PUSH_URL="$(git remote get-url --push origin)"
+   ORIGIN_REPO="$(gh repo view "$ORIGIN_PUSH_URL" --json nameWithOwner -q '.nameWithOwner')"
+   PR_LIST_JSON="$(gh pr list --head "$CURRENT_BRANCH" --state open --limit 100 \
+     --json number,url,state,baseRefName,isDraft,autoMergeRequest,headRepository,headRepositoryOwner)"
+   printf '%s\n' "$PR_LIST_JSON" | jq --arg repo "$ORIGIN_REPO" \
+     '[.[] | select(((.headRepositoryOwner.login + "/" + .headRepository.name) | ascii_downcase) == ($repo | ascii_downcase))]'
    ```
 
-   (When T3 Code PR tools are available, use `pull_request_list` or `pull_request_read` and match the `origin` repository owner and `CURRENT_BRANCH`.) Require a successful command exit (`0`): an empty list (`[]`) establishes that no open PR exists; if the lookup fails (authentication, network, or rate-limit error), stop and report the error rather than pushing past the state check. If multiple open PRs match (or `headRepositoryOwner.login` does not uniquely match `ORIGIN_OWNER`), stop and ask the user which PR to update rather than editing an ambiguous PR.
+   (`gh pr list --head` takes a bare branch name and does not accept `owner:branch`, so always filter by the returned head repository owner and name against `git remote get-url --push origin`.) When T3 Code PR tools are available, use `pull_request_list` or `pull_request_read` and match against `ORIGIN_REPO` and `CURRENT_BRANCH`. Require a successful command exit (`0`): an empty list (`[]`) establishes that no open PR exists; if the lookup fails (authentication, network, or rate-limit error), stop and report the error rather than pushing past the state check. If multiple open PRs match, stop and ask the user which PR to update rather than editing an ambiguous PR.
    - If the uniquely matched open PR has auto-merge enabled (`autoMergeRequest` is non-null, or `autoMergeEnabled: true` in T3 `pull_request_read`), stop before pushing and ask the user whether to disable auto-merge (`gh pr merge <number> --disable-auto`) before pushing, so GitHub cannot merge the branch before bot review or user handoff.
    - If the uniquely matched open PR has `state == "OPEN"` and its `baseRefName` differs from `BASE_BRANCH`, fetch `origin "$baseRefName"` and set `BASE_BRANCH` and `BASE_REF` to that PR's base branch (stopping to ask the user if neither `origin/$BASE_BRANCH` nor `$BASE_BRANCH` exists locally).
 

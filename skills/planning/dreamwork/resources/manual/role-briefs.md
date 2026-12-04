@@ -86,12 +86,15 @@ rerun the listed gates, and list each conflict resolution in the summary.
 
 In `sweep_repair` mode (fixing a Stage 5 final merged sweep finding or gate
 failure on `dreamwork/<run-id>`): on the initial attempt, reset to the run-branch
-head; on a Reviewer- or Council-driven retry before `dreamwork/<run-id>` advances,
-start from the latest repair candidate so prior fixes are preserved (never
-discarding the preceding repair by resetting back to the old run-branch head). Fix
-the listed findings within the named issue or combined run scope, run every
-`final`-tier gate and every other gate whose `run_by` includes `run_verification`,
-and note in the summary whether the fix changes product behaviour.
+head; on a Reviewer- or Council-driven retry before `dreamwork/<run-id>` advances
+(each Reviewer rejection reserves the next `sweep_repair_round`, and each Council
+round reserves `sweep_council_round`, so retries are strictly bounded across
+`resume`), start from the latest repair candidate so prior fixes are preserved
+(never discarding the preceding repair by resetting back to the old run-branch
+head). Fix the listed findings within the named issue or combined run scope, run
+every `final`-tier gate and every other gate whose `run_by` includes
+`run_verification`, and note in the summary whether the fix changes product
+behaviour.
 
 In `ci_repair` and `base_merge` modes, and in reconcile mode during PR delivery,
 the brief names issue `pr`, lists the affected issue IDs, and gives the PR-level
@@ -103,12 +106,14 @@ number. Record the affected issue IDs under `extensions.affected_issues`.
 In `ci_repair` mode (while the PR is open, for Draft CI failures, verified
 review-bot/Copilot findings, ready-stage CI failures, or confirmed human PR UAT
 findings): on the initial attempt of a pass, reset to the named PR head; on a
-Reviewer- or Council-driven retry within that same pass before `pr.head_branch`
-advances, start from the latest repair candidate so prior fixes are preserved
-while the resulting commit still descends from `pr.head_sha` and fast-forwards
-the PR branch. Fix only those findings within scope, never push, reply to or
-resolve review threads (the Architect does), and rerun all listed local `final`
-gates on the candidate commit.
+Reviewer- or Council-driven retry before `pr.head_branch` advances (every
+Reviewer rejection reserves the next `pr.ci_repair_round`, and every Council round
+reserves `pr.ci_council_round`, so retries are strictly bounded across `resume`),
+start from the latest repair candidate so prior fixes are preserved while the
+resulting commit still descends from `pr.head_sha` and fast-forwards the PR
+branch. Fix only those findings within scope, never push, reply to or resolve
+review threads (the Architect does), and rerun all listed local `final` gates on
+the candidate commit.
 
 In `base_merge` mode (only when an already-pushed PR branch must take the advanced
 `pr_base_branch` without a force-push): reset to the named PR head, merge the named

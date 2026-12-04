@@ -77,15 +77,20 @@ combined tree that will land:
      candidate** (never the stale `dreamwork/<run-id>` head) to run every
      `final`-tier and `run_verification` gate and code-review the repair diff
      (including on single-issue runs: any product edit invalidates prior
-     acceptance).
+     acceptance). If the Reviewer returns `changes_requested`, reserve the next
+     `sweep_repair_round` (bounded by `workflow.max_repair_rounds`) before
+     dispatching the Implementer retry starting from the latest repair candidate;
+     on exhaustion, pause before landing and notify the human.
    - If the sweep fix changes product behaviour or requires a Tier B amendment,
      reserve `sweep_council_round` (bounded by `workflow.max_council_rounds`) and
      dispatch the council in `final` mode (`issue_id: "run"`, per-seat
      `>= council.min_score`; see [council](@/skills/planning/dreamwork/resources/manual/council.md)) on that exact repair
      candidate. On any Reviewer- or Council-driven retry before `dreamwork/<run-id>`
      advances, the Implementer starts from the latest repair candidate (preserving
-     prior fixes) while the Architect retains the original `run_head` for final
-     compare-and-swap validation.
+     prior fixes; any Reviewer rejection of a Council-driven re-repair also
+     reserves `sweep_repair_round` so no Reviewer loop is unbounded) while the
+     Architect retains the original `run_head` for final compare-and-swap
+     validation.
    - Once accepted (Reviewer, plus Council when required), stage the repair
      candidate onto `dreamwork/<run-id>` via compare-and-swap
      (`git update-ref refs/heads/<run-branch> <candidate> <run-head>`) and update
