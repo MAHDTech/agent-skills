@@ -491,6 +491,13 @@
       ]
     },
     {
+      "name": "slingshot",
+      "description": "Operate, diagnose, and develop Slingshot UEFI boot, NixOS rollout, SecretSpec delivery, and dashboard services. Use for /api/v1 telemetry, worker CLI commands, or Slingshot contracts.",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "store-plan",
       "description": "Save an agreed conversation plan, decisions, action items, and open questions to a reviewable Markdown file in docs/plans/. Use when a durable repository plan is needed rather than a temporary handoff.",
       "files": [

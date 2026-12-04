@@ -489,7 +489,14 @@
       "type": "skill-md",
       "description": "Browse the skill catalog and choose a workflow for a task, with a map of delivery stages and specialist skills grouped by topic. Use only when the user explicitly requests routing or browsing the catalog.",
       "url": "/.well-known/agent-skills/skill-router/SKILL.md",
-      "digest": "sha256:6dbc3a78acef6c8207d1d0b90a560095c9f6a9ede92394f69801dd560b36c54f"
+      "digest": "sha256:80b571859ea5938e8393f60529dba16aa3816126f9c796335f6afcfa2ac75c5f"
+    },
+    {
+      "name": "slingshot",
+      "type": "skill-md",
+      "description": "Operate, diagnose, and develop Slingshot UEFI boot, NixOS rollout, SecretSpec delivery, and dashboard services. Use for /api/v1 telemetry, worker CLI commands, or Slingshot contracts.",
+      "url": "/.well-known/agent-skills/slingshot/SKILL.md",
+      "digest": "sha256:0b0f48ab88b795a601193243d75cdeb1790da6c9b3e979022111cdc23eb99396"
     },
     {
       "name": "store-plan",

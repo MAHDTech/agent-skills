@@ -1,0 +1,7 @@
+interface:
+  display_name: "Slingshot"
+  short_description: "Operate Slingshot boot, rollout, telemetry, and secret services"
+  default_prompt: "Use $slingshot to query Slingshot telemetry, run worker CLI commands, or work on Slingshot contracts."
+
+policy:
+  allow_implicit_invocation: true

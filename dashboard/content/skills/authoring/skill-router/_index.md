@@ -128,6 +128,7 @@ Beyond `/code-review` on the main flow:
 - `/nutanix-kubernetes-platform` - reach for this when operating, deploying, upgrading, or troubleshooting Nutanix Kubernetes Platform (NKP).
 - `/nutanix-objects` - reach for this when managing Nutanix Objects S3 storage, bucket policies, replication, or REST APIs.
 - `/rig` - reach for this when building Rust LLM apps, agents, or Bevy harness plugins with Rig (`rig`, `rig-core`, `rig-agent`, `rig-harness`).
+- `/slingshot` - reach for this when operating, diagnosing, or developing Slingshot UEFI boot, NixOS fleet rollout, SecretSpec delivery, or read-only dashboard services.
 - `/xai` - reach for this when building applications with xAI and Grok APIs, SDKs, function calling, vision, or live search.
 
 ## Writing

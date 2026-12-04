@@ -60,6 +60,7 @@ contextmanager
 convco
 crdt
 crdts
+creds
 criticalthink
 crossterm
 cursorrules
@@ -79,6 +80,7 @@ despawns
 devenv
 dfinity
 direnv
+disko
 dnsutils
 dockerfiles
 docstrings
@@ -363,8 +365,8 @@ usize
 velero
 venv
 vercel
-versionrc
 verdana
+versionrc
 vertexai
 vetkd
 vetkey
@@ -381,4 +383,5 @@ worktrees
 Wrust
 WSJF
 xclip
+xtask
 zstd
