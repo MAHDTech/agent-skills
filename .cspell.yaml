@@ -16,6 +16,7 @@ ignorePaths:
   - .git
   - devenv.nix
   - node_modules
+  - "**/resources/auto/**"
   - "*.svg"
 ignoreRegExpList:
   - /-----BEGIN PGP PUBLIC KEY BLOCK-----[\s\S]*?-----END PGP PUBLIC KEY BLOCK-----/
