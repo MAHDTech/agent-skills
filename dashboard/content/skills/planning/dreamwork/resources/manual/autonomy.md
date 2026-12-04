@@ -10,9 +10,10 @@ skill_name = "dreamwork"
 # Autonomy between the gates
 
 Plan approval grants standing authority for the run. The Architect uses it to keep
-work moving while the human is away, records every use, and brings anything outside
-it to the UAT packet. The human can still message mid-run, and an explicit message
-can settle a Tier C item early, but the run never waits for one.
+work moving while the human is away, records every use, and pauses before landing
+or opening a PR if anything falls outside approved authority. The human can still
+message mid-run, and an explicit message can settle a Tier C item early, but the run
+never waits for one.
 
 ## Standing authority
 
@@ -22,22 +23,33 @@ Gate 1 approval grants, for this run only:
 - scoped GitHub Issue and Milestone writes for the approved selection (see
   [issues](@/skills/planning/dreamwork/resources/manual/issues.md)): create the approved Milestone and issues, set their
   Milestone, labels and `blockedBy` links, write the approved `### Files`,
-  `### Owns` and `### Dependencies` body sections, apply and remove `active_label` and
-  `parked_label`, link issues to the thread, and post the landing summary comment;
-- after Gate 2 UAT approval only: tick verified Markdown acceptance-criteria
-  checkboxes (`- [ ]` to `- [x]`) in landed issue bodies while preserving all
-  other body text verbatim (see
+  `### Owns` and `### Dependencies` body sections, apply and remove `active_label`
+  and `parked_label`, and link issues to the thread;
+- after all selected issues pass Reviewer + Council (`>= council.min_score`) and the
+  Stage 5 final merged sweep passes (or after explicit human approval of a partial
+  subset when any issue parked): land onto `captured_branch`, remove `active_label`,
+  tick verified Markdown acceptance-criteria checkboxes (`- [ ]` to `- [x]`) in
+  landed issue bodies while preserving all other body text verbatim (see
   [acceptance-criteria checkboxes](@/skills/planning/dreamwork/resources/manual/issues.md#acceptance-criteria-checkboxes)),
-  close landed issues when `closing_policy: close_on_landing` is configured and
-  no unresolved checkboxes remain, and close a Milestone only when every issue
-  in it is closed (see [UAT and landing](@/skills/planning/dreamwork/resources/manual/uat.md)).
+  post one landing summary comment per landed issue, close landed issues under
+  `closing_policy: close_on_landing` only after Gate 2 human acceptance (or under
+  `--yolo` when zero unresolved checkboxes remain), and close a Milestone only
+  when every issue in it is closed and the human or `--yolo` authorises it (see
+  [sweep and landing](@/skills/planning/dreamwork/resources/manual/uat.md));
+- PR delivery through Gate 2: push `pr.head_branch` (after verifying no unreviewed
+  commits are included), open the Draft PR, run Draft CI repairs, promote to Ready
+  once Draft CI is green, run Ready-stage CI and review-bot (Copilot) repairs
+  (demoting back to Draft before pushing whenever Draft CI exists), and reply to and
+  resolve verified review-bot threads (see [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md)).
 
-It never grants `git push`, PR creation, merging, releases or any other
-publication. Those wait for an explicit human request after UAT, or for `--yolo`.
+Gate 1 never grants merging the PR (unless `--yolo` was explicitly requested),
+touching human reviewer threads without human direction, force-pushing, releases or
+any other publication.
 
-`--yolo` (persisted as `yolo: true` in `run.json`, surviving `resume`) authorises
-only PR delivery and a normal merge or GitHub auto-merge once CI is green, required
-review bots have reviewed the current head and every review-bot thread is resolved
+`--yolo` (persisted as `yolo: true` in `run.json`, surviving `resume`) explicitly
+opts out of Gate 2 (human PR UAT) and authorises a normal merge or GitHub auto-merge
+once the PR is Ready, CI is green, required review bots have reviewed the current
+head, every review-bot thread is resolved and linked issue checkboxes are resolved
 (see [merge policy](@/skills/planning/dreamwork/resources/manual/pull-request.md#merge-policy)). It never authorises `--admin`,
 bypassing branch protection, dismissing reviews or force-pushing. When protection
 still needs a human approval, the run notifies the human and stops there.
@@ -49,9 +61,11 @@ Gate 1, settle:
 
 - secrets, sign-ins and external access the gates need (request them through the
   host secret tool while the human is present);
-- device, browser and GPU availability for every planned check, including the
-  human's own environment for UAT;
-- which human-only checks can use an approved automated substitute;
+- branch precondition: confirm `captured_branch` is not `pr_base_branch` (or agree
+  on the feature branch to open the PR from) so PR delivery does not stop mid-run;
+- device, browser and GPU availability for every planned check;
+- which human-only checks can use an approved automated substitute, and which go
+  into the PR UAT checklist;
 - open product decisions. Write the recommended default into the plan so approval
   covers it.
 
@@ -61,7 +75,7 @@ Gate 1, settle:
 | --- | --- | --- | --- |
 | A | Adding paths inside an issue's declared boundaries; choices the plan left open that stay inside its acceptance criteria and non-goals | Architect | Decision log; final council ratifies |
 | B | Paths outside declared boundaries but serving the approved goal; new dependencies; schema or migration changes; touching a security, auth or tenancy boundary; changing a gate's command without weakening it | Architect proposes, council approves before dispatch | Amendment record with council receipts |
-| C | Changing goal, acceptance criteria or non-goals; adding or dropping issues; weakening or removing a gate; raising a budget; a config change beyond listed fallbacks; destructive or irreversible operations (including deleting GitHub issues or milestones); credential authority; remote or publication authority beyond the scoped GitHub Issue and Milestone writes above | Human only | Parked; question in UAT packet |
+| C | Changing goal, acceptance criteria or non-goals; adding or dropping issues; weakening or removing a gate; raising a budget; a config change beyond listed fallbacks; destructive or irreversible operations (including deleting GitHub issues or milestones); credential authority; merging without `--yolo`, force-pushing, releases, or remote publication beyond the approved PR | Human only | Parked; pauses before landing/PR with evidence and options |
 
 Classify conservatively: when unsure between tiers, use the higher one.
 
@@ -87,12 +101,12 @@ Tier C.
   as not converged.
 - **Disputes.** A Reviewer finding disputed in two consecutive rounds goes to the
   council, whose dispute rule decides it. A dispute still open after
-  `max_council_rounds` goes to the UAT packet with each side's evidence and the
-  Architect's recommendation.
+  `max_council_rounds` parks the issue and goes to the pause handoff with each
+  side's evidence and the Architect's recommendation.
 
 ## Parking
 
-Parking stops work on one issue without stopping the run:
+Parking stops work on one issue without stopping independent issues:
 
 1. Let the current writer finish its turn or cancel it with `task_cancel`; stop its
    owned services.
@@ -103,9 +117,14 @@ Parking stops work on one issue without stopping the run:
    Architect's recommendation. Update its GitHub issue labels as the
    [issues](@/skills/planning/dreamwork/resources/manual/issues.md) manual prescribes for parked issues, without commenting.
 4. Mark issues that depend on it `blocked_by_parked`. Their GitHub labels stay
-   unchanged while they wait; at the end of the run they follow the rule for issues
-   that do not land in the [issues](@/skills/planning/dreamwork/resources/manual/issues.md#issues-that-do-not-land) manual.
-5. Continue independent issues. When nothing runnable remains, build the UAT packet.
+   unchanged while they wait; if the run ends without landing them, they follow the
+   rule for issues that do not land in the
+   [issues](@/skills/planning/dreamwork/resources/manual/issues.md#issues-that-do-not-land) manual.
+5. Continue independent issues. When nothing runnable remains, pause on the run
+   branch before landing or opening a PR and notify the human with all parked
+   items, evidence, options and recommendations (see [sweep and landing](@/skills/planning/dreamwork/resources/manual/uat.md)).
+   Do not land or open a PR until the human either unblocks the parked issues or
+   explicitly approves shipping the completed subset.
 
 Resuming a parked issue after the human answers starts a fresh review cycle on the
 preserved candidate. Counters are never reset.
@@ -115,13 +134,14 @@ preserved candidate. Counters are never reset.
 Append every Tier A and B decision, fallback, extension, park and dispute
 escalation to the run's local decision log (see [records](@/skills/planning/dreamwork/resources/manual/records.md)) with the
 evidence and reason. Tier B amendments and their council receipts stay in the
-local amendments directory. Neither is committed to Git: the UAT packet summarises
-them for the human, and the Dreamwork PR summary carries the key Tier A and B
-decisions to GitHub.
+local amendments directory. Neither is committed to Git: the Dreamwork PR summary
+carries the key Tier A and B decisions to GitHub, and any parked items reach the
+human in the pause handoff.
 
 Keep a short local `status.md` current at each milestone (dispatch, handoff, review
-verdict, staging, park) so `status` and a returning human see progress without
-asking. When the UAT packet is ready, or every remaining issue is parked, notify the
-human through the host's notification mechanism if one exists; otherwise the turn's
-final message is the notification.
+verdict, staging, park, sweep, landing, PR stage) so `status` and a returning human
+see progress without asking. When the Ready PR is awaiting human UAT/merge, or when
+the run pauses because an issue parked, notify the human through the host's
+notification mechanism if one exists; otherwise the turn's final message is the
+notification.
 

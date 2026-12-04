@@ -14,7 +14,7 @@ the human one question at a time with a recommendation, and offer the exact
 
 | Fact | What to resolve | Default if `AGENTS.md` is silent |
 | --- | --- | --- |
-| Local state | Ignored directory for every run record (plan, scopes, gates, config snapshot, receipts, decisions, amendments, UAT packets) and raw logs | `.agents/dreamwork` (must be git-ignored; never force-add or commit) |
+| Local state | Ignored directory for every run record (plan, scopes, gates, config snapshot, receipts, decisions, amendments, pause reports) and raw logs | `.agents/dreamwork` (must be git-ignored; never force-add or commit) |
 | Run branch | Branch name pattern for staged work | `dreamwork/<run-id>` |
 | Command environment | How to run build, lint and test commands (shells, wrappers, required variables), and whether Git hooks such as `pre-push` need it | none: ask |
 | Gates | `per_issue` gates per change type (fast, scoped checks such as targeted tests, type checks, or documentation and schema checks), `final` gates (full test suites, full builds and repository-wide hooks, run once on the combined tree and before a PR push), and the pre-commit hook command; see [verification](verification.md#gate-tiers) | none: ask |
@@ -30,7 +30,7 @@ the human one question at a time with a recommendation, and offer the exact
 | `pr_draft_first` | Whether the delivery pull request opens as a Draft and clears CI before it is marked ready for review (`true`), or opens ready for review (`false`); see [pull request](pull-request.md#draft-stage) | `true` (falls back to ready for review if the repository's GitHub plan rejects Draft pull requests) |
 | Commits | Message convention, hook environment, attribution | the repository's existing history style |
 | Evidence | Path portability, secret handling, what stays local | repository-relative paths for repository files, `.agents/dreamwork/<run-id>/...` paths for local state, no secrets, run records and raw logs never committed |
-| UAT launch | Command and checkout to start the app for a human, how to reach it (URL, window), and teardown | none: ask during planning if any issue has UAT items |
+| UAT launch | Optional command or URL notes included in the PR UAT checklist so the human can test the PR locally at Gate 2 | none |
 | Visual capture | How agents capture screenshots or recordings of UI states for review | none: plan per issue or note the gap |
 | Human-only checks | Checks that cannot be automated (physical keys, real devices, taste) and approved automated substitutes | none |
 | Specs and decisions | Where component specs and settled decisions live, and which to read per area | whatever `AGENTS.md` routes to |

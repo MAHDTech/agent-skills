@@ -148,7 +148,7 @@ Game engines and game-development workflows.
 
 Turn ideas into specs, tickets, and multi-session plans.
 
-- **[dreamwork](skills/planning/dreamwork/SKILL.md)** - Plan GitHub Issues or a Milestone with the human, implement and review them autonomously in T3 Code worktrees, then deliver through UAT and a pull request. Use only when the user explicitly requests Dreamwork in T3 Code.
+- **[dreamwork](skills/planning/dreamwork/SKILL.md)** - Plan GitHub Issues or a Milestone with the human, implement and council-review them autonomously in T3 Code worktrees, and deliver a CI-green, bot-reviewed pull request for human UAT and merge. Use only when the user explicitly requests Dreamwork in T3 Code.
 - **[estimate-work](skills/planning/estimate-work/SKILL.md)** - Estimate a plan or ticket set using relative sizes or time ranges, reference history, named assumptions, and risk. Use when sizing work, forecasting delivery, or deciding whether uncertainty needs a spike.
 - **[grilling](skills/planning/grilling/SKILL.md)** - Interview the user one decision at a time before coding, optionally recording a glossary and ADRs. Use when explicitly asked to stress-test a design, or when a wayfinder run needs its planning interview.
 - **[handoff](skills/planning/handoff/SKILL.md)** - Summarize the current conversation into a temporary handoff for another agent or session. Use when transferring unfinished work; reference durable artifacts, suggest relevant skills, and redact secrets.
@@ -183,7 +183,7 @@ GitHub and git workflows via the gh CLI.
 - **[gh-triage](skills/github/gh-triage/SKILL.md)** - Triage GitHub issues and external PRs: categorize, verify claims, interview as needed, and post agent-ready briefs. Use when asked to run a maintainer triage session or change issue and PR triage labels or states.
 - **[git-resolve-conflicts](skills/github/git-resolve-conflicts/SKILL.md)** - Resolve existing merge, rebase, or cherry-pick conflicts using file context and both sides' intent. Use when conflicts block authorized work; stage confident fixes and escalate ambiguous behavior.
 - **[git-update-branch](skills/github/git-update-branch/SKILL.md)** - Assess stale or diverged PRs for conceptual conflicts and update a branch against its base via rebase or merge. Use when asked to modernize or update a branch or PR.
-- **[ship-it](skills/github/ship-it/SKILL.md)** - Commit pending changes, push the branch, and open or update a pull request when the user says "ship it". Trigger only on the phrase "ship it", not general commit or PR requests.
+- **[ship-it](skills/github/ship-it/SKILL.md)** - Commit pending changes, push the branch, open a Draft PR through CI before marking Ready, address review-bot findings, and notify the user when the user says "ship it". Trigger only on the phrase "ship it", not general commit or PR requests.
 
 ### Reflection
 

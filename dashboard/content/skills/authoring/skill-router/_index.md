@@ -50,7 +50,7 @@ A starting situation that generates work, then merges onto the main flow:
 - `/diagnosing-bugs` - reach for this when something's broken, flaky, or slow; it builds a red-capable feedback loop before hypothesising, then fixes with a regression test.
 - `/gh-triage` - reach for this when the GitHub backlog piles up and issues or external PRs need turning into agent-ready briefs.
 - `/wayfinder` - reach for this when the work is too big for one session and the way to the destination isn't visible yet.
-- `/dreamwork` - reach for this only in T3 Code, when a set of GitHub Issues or a Milestone should be planned with you, then implemented, reviewed, and council-checked autonomously in isolated worktrees, returning to you for UAT before landing and delivering through a pull request.
+- `/dreamwork` - reach for this only in T3 Code, when a set of GitHub Issues or a Milestone should be planned with you, then implemented, reviewed, and council-checked autonomously in isolated worktrees, merged and swept, and delivered as a CI-green, bot-reviewed pull request for your UAT and merge.
 - `/research` - reach for this when you want a question answered from primary sources and saved as a cited note in the repo.
 - `/post-quantum-audit` - reach for this when you want to find quantum-vulnerable crypto (RSA, ECC, DH, SHA-1, MD5, AES-128) across a codebase and get a prioritized post-quantum replacement table.
 - `/understand-codebase` - reach for this when you want an evidence-backed teardown of a source repository: what it does, how it's architected, strengths, weaknesses, and transferable learnings.
@@ -99,7 +99,7 @@ Beyond `/code-review` on the main flow:
 
 - `/gh-create-issue` - reach for this when conversation context should become a structured GitHub issue.
 - `/gh-create-pr` - reach for this to ship: generate a PR title and description, then commit and open the PR on approval.
-- `/ship-it` - shortcut triggered automatically when you say "ship it": commit pending changes on a feature branch, push, and open or update the PR without a separate draft-approval step.
+- `/ship-it` - shortcut triggered automatically when you say "ship it": commit pending changes on a feature branch, push, open a Draft PR through CI before marking Ready, handle verified review-bot findings, and notify you for review.
 - `/gh-pr-comments` - reach for this when posting PR or issue comments, inline review notes, or thread replies on a user's behalf; it owns the attribution format and secret preflight scan.
 - `/gh-babysit-pr` - reach for this when you want to monitor an open PR through CI checks, review bots, and base-branch updates with `pr-wait`.
 - `/gh-takeover` - reach for this when adopting an unfinished PR, branch, or agent handoff to completion while preserving contributor credit.
