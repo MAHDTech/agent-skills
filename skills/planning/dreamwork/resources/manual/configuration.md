@@ -52,9 +52,10 @@ governs the run.
   limit (see [records](records.md#counters-and-findings)).
 - `workflow.repair_extension_rounds`: integer of at least 0. Extra rounds granted
   once per issue when the extension rule in [autonomy](autonomy.md) holds.
-- `workflow.max_council_rounds`: integer of at least 1 per issue, and per
-  Ready-stage PR repair pass (`pr.ci_council_round`, reset at the start of each
-  new `pr.ci_repair_round`).
+- `workflow.max_council_rounds`: integer of at least 1 per issue, per
+  behaviour-changing Stage 5 sweep repair (`sweep_council_round`, reset at the
+  start of each `sweep_repair_round`), and per PR repair pass
+  (`pr.ci_council_round`, reset at the start of each new `pr.ci_repair_round`).
 - `workflow.max_infrastructure_recovery_attempts`: integer of at least 0, per issue
   (per run for audits and planning tasks), separate from repairs.
 

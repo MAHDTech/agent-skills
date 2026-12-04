@@ -306,13 +306,17 @@ When every issue is staged or parked:
 - **If all issues are staged (or the human approved shipping a partial subset):**
   first reconcile any advance on the captured branch onto `dreamwork/<run-id>`, then
   dispatch the Reviewer target in a fresh worktree at the run-branch head to run
-  both the plan's `final` gates and a cross-issue code review sweep of the combined
-  diff (`base_commit..run_head`), checking for cross-issue integration bugs,
-  conflicting assumptions, duplication and end-to-end journey gaps. On a single-issue
-  run with no rebase or reconciliation, run the `final` gates only without duplicating
-  code review. Any failing gate or blocking sweep finding goes through Implementer
-  repair and a fresh Reviewer sweep (plus council if the fix changes product
-  behaviour or expands scope via Tier B). Stop owned services before moving on.
+  every `final`-tier gate (and any gate whose `run_by` includes `run_verification`)
+  plus a cross-issue code review sweep of the combined diff from the reconciled
+  captured-branch head to `run_head` (which equals `base_commit..run_head` when
+  the captured branch has not advanced), checking for cross-issue integration bugs,
+  conflicting assumptions, duplication and end-to-end journey gaps. On a
+  single-issue run with no rebase or reconciliation, run the `final` and
+  `run_verification` gates only without duplicating code review. Any failing gate
+  or blocking sweep finding goes through Implementer `sweep_repair` and a fresh
+  Reviewer code review + gate run on that exact repair candidate (plus council in
+  `final` mode if the fix changes product behaviour or expands scope via Tier B),
+  then stages onto `dreamwork/<run-id>`. Stop owned services before moving on.
 
 For an audit, run verification checks the accepted report at `base_commit` with no
 run branch, then hands the report straight to the human as Gate 2 (sweep and landing

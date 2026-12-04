@@ -80,10 +80,11 @@ tree, changed paths and honest gate results.
 In reconcile mode: rebase onto the named commit, resolve conflicts within scope,
 rerun the listed gates, and list each conflict resolution in the summary.
 
-In `sweep_repair` mode (fixing a Stage 5 final merged sweep finding or final gate
+In `sweep_repair` mode (fixing a Stage 5 final merged sweep finding or gate
 failure on `dreamwork/<run-id>`): reset to the run-branch head, fix the listed
-findings within the named issue or combined run scope, run the listed `final` gates,
-and note in the summary whether the fix changes product behaviour.
+findings within the named issue or combined run scope, run every `final`-tier
+gate and every other gate whose `run_by` includes `run_verification`, and note in
+the summary whether the fix changes product behaviour.
 
 In `ci_repair` and `base_merge` modes, and in reconcile mode during PR delivery,
 the brief names issue `pr`, lists the affected issue IDs, and gives the PR-level

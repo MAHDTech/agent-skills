@@ -41,29 +41,39 @@ combined tree that will land:
    - **Multi-issue run, or any run with a rebase or reconciliation:** dispatch with
      T3 `role: "review"` in final merged sweep mode (see
      [role briefs](role-briefs.md#reviewer)). The Reviewer runs preflight, runs all
-     `final`-tier gates (and any gate whose `run_by` includes `run_verification`),
-     and performs a cross-issue code review sweep of the combined diff
-     (`base_commit..run_head`), checking for cross-issue integration bugs,
-     conflicting assumptions, duplication, dead code and end-to-end journey gaps.
+     `final`-tier gates and any other gate whose `run_by` includes
+     `run_verification`, and performs a cross-issue code review sweep of the
+     combined diff from the reconciled captured-branch head to `run_head` (which
+     equals `base_commit..run_head` when `captured_branch` did not advance, so
+     unrelated upstream commits absorbed by a rebase are excluded), checking for
+     cross-issue integration bugs, conflicting assumptions, duplication, dead code
+     and end-to-end journey gaps.
    - **Single-issue run with no rebase or reconciliation:** that exact commit just
      cleared per-issue Reviewer and Council (`>= council.min_score`). Dispatch with
      T3 `role: "test"` and `"role": "verifier"` in the receipt (see
-     [role briefs](role-briefs.md#run-verification)) to run `final`-tier gates only
-     without duplicating code review.
-3. If a final gate fails or the cross-issue sweep raises blocking findings:
-   - Reserve `sweep_repair_round` in `run.json` before dispatch (bounded by
-     `workflow.max_repair_rounds`; see [records](records.md#counters-and-findings)).
-     If `sweep_repair_round` is exhausted, stop before landing, set status
-     `paused`, and notify the human with full evidence.
+     [role briefs](role-briefs.md#run-verification)) to run all `final`-tier and
+     `run_verification` gates only without duplicating code review.
+3. If a final or `run_verification` gate fails, or the cross-issue sweep raises
+   blocking findings:
+   - Reserve `sweep_repair_round` and reset `sweep_council_round` to `0` in
+     `run.json` before dispatch (bounded by `workflow.max_repair_rounds`; see
+     [records](records.md#counters-and-findings)). If `sweep_repair_round` is
+     exhausted, stop before landing, set status `paused`, and notify the human
+     with full evidence.
    - Identify the responsible issue(s) from the evidence (or use the union of staged
      issue scopes for cross-issue fixes) and dispatch the Implementer in
-     `sweep_repair` mode (`issue_id: "run"`).
+     `sweep_repair` mode (`issue_id: "run"`), listing every `final`-tier gate and
+     every other gate whose `run_by` includes `run_verification`.
    - Dispatch a fresh Reviewer in a worktree reset to that **exact repair
-     candidate** (never the stale `dreamwork/<run-id>` head) to run all `final`
-     gates and code-review the repair diff (including on single-issue runs: any
-     product edit invalidates prior acceptance).
-   - Dispatch the council (`>= council.min_score`) on that exact repair candidate
-     if the sweep fix changes product behaviour or requires a Tier B amendment.
+     candidate** (never the stale `dreamwork/<run-id>` head) to run every
+     `final`-tier and `run_verification` gate and code-review the repair diff
+     (including on single-issue runs: any product edit invalidates prior
+     acceptance).
+   - If the sweep fix changes product behaviour or requires a Tier B amendment,
+     reserve `sweep_council_round` (bounded by `workflow.max_council_rounds`) and
+     dispatch the council in `final` mode (`issue_id: "run"`, per-seat
+     `>= council.min_score`; see [council](council.md)) on that exact repair
+     candidate.
    - Once accepted (Reviewer, plus Council when required), stage the repair
      candidate onto `dreamwork/<run-id>` via compare-and-swap
      (`git update-ref refs/heads/<run-branch> <candidate> <run-head>`) and update

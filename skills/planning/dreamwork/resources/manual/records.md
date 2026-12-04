@@ -110,6 +110,7 @@ and a planning Researcher dispatched before any proposal exists is marked
   "run_branch": "dreamwork/<run-id>",
   "run_head": "<40-hex-commit>",
   "sweep_repair_round": 0,
+  "sweep_council_round": 0,
   "milestone": { "number": 7, "title": "<title>", "url": "<url>" },
   "issues": {
     "issue-42": {
@@ -139,6 +140,9 @@ and a planning Researcher dispatched before any proposal exists is marked
   [pull request](pull-request.md#foreign-commits)) sets it back to `false`.
 - `sweep_repair_round` is a run-level counter starting at `0`, reserved before
   each Stage 5 `sweep_repair` dispatch and bounded by `workflow.max_repair_rounds`.
+  `sweep_council_round` resets to `0` when each `sweep_repair_round` starts and
+  tracks council rounds for behaviour-changing sweep repairs (bounded by
+  `workflow.max_council_rounds`).
 - `milestone` is `null` when the run has none.
 - Each entry under `issues` is keyed by its issue key and also holds the stage,
   counters, candidate, reviewed, council-accepted and staged identities, T3 task
@@ -264,14 +268,16 @@ recovery.
 Per issue, starting at zero and never reset: `repair_round` (every product repair,
 including council-driven and non-mechanical reconciliation),
 `extension_granted`, `review_round`, `council_round` and
-`infrastructure_recovery_attempts`. Stage 5 final merged sweep repairs keep a
-run-level `sweep_repair_round` counter (starting at zero, never reset, bounded by
-`workflow.max_repair_rounds`; exhaustion pauses the run before landing). PR
-delivery keeps its own `pr.ci_repair_round` (bounded by
-`workflow.max_repair_rounds`), `pr.ci_council_round` (reset to zero when each new
-`pr.ci_repair_round` starts, bounded by `workflow.max_council_rounds` for
-Ready-stage council reviews within that pass), and `pr.flake_reruns` (bounded by
-`workflow.max_infrastructure_recovery_attempts`). Reserve every counter in
+`infrastructure_recovery_attempts`. Stage 5 final merged sweep repairs keep run-level `sweep_repair_round` (starting
+at zero, never reset, bounded by `workflow.max_repair_rounds`) and
+`sweep_council_round` (reset to zero at the start of each `sweep_repair_round`,
+bounded by `workflow.max_council_rounds` for behaviour-changing sweep repairs);
+exhaustion pauses the run before landing. PR delivery keeps its own
+`pr.ci_repair_round` (bounded by `workflow.max_repair_rounds`),
+`pr.ci_council_round` (reset to zero when each new `pr.ci_repair_round` starts,
+bounded by `workflow.max_council_rounds` for Ready-stage or behaviour-changing
+Draft-stage PR council reviews within that pass), and `pr.flake_reruns` (bounded
+by `workflow.max_infrastructure_recovery_attempts`). Reserve every counter in
 `run.json` before the dispatch that consumes it.
 
 Finding IDs are prefixed by source and stable across rounds: `R01` from Reviewers,
@@ -385,9 +391,9 @@ UAT, and `yolo: true` still required human UAT before landing.
   in-flight run under its approved version 3 human-confirmation boundaries (ask
   before landing, pushing, PR creation and closing), or explicitly authorise
   upgrading `run.json` to `version: 4` (recording the human approval in the
-  decision log, adding `sweep_repair_round: 0`, `pr.draft_ci_observed` and
-  `pr.ci_council_round: 0` where applicable, and explicitly reconfirming whether
-  `yolo` should opt out of Gate 2).
+  decision log, adding `sweep_repair_round: 0`, `sweep_council_round: 0`,
+  `pr.draft_ci_observed` and `pr.ci_council_round: 0` where applicable, and
+  explicitly reconfirming whether `yolo` should opt out of Gate 2).
 
 ## Migrating from version 2 records
 

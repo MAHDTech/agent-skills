@@ -2,9 +2,11 @@
 
 The council is two or three read-only reviewers from different model families. It
 runs at four points: plan review before Gate 1, final review of each issue's
-candidate, Ready-stage PR repairs (Copilot, ready-stage CI and human PR findings),
-and Tier B amendment review. Per-issue repair rounds in between and Draft-stage CI
-repairs use the single Reviewer, which keeps cost down.
+candidate (and any behaviour-changing Stage 5 `sweep_repair`), PR repairs
+(always for Ready-stage Copilot/CI/human PR repairs, and for Draft-stage CI
+repairs when a fix changes product behaviour or needs a Tier B amendment), and
+Tier B amendment review. Per-issue repair rounds in between and non-behavioural
+Draft-stage CI or sweep repairs use the single Reviewer, which keeps cost down.
 
 ## Dispatch
 
@@ -35,20 +37,25 @@ repairs use the single Reviewer, which keeps cost down.
   enough to review? Are acceptance criteria testable? Do gates prove them? Which
   human-only checks could be automated? What is missing, risky or scope creep?
 - **Final (`final`):** the exact candidate commit and tree; the base; the issue and
-  acceptance criteria; scope and boundaries; Tier A decisions to ratify; the latest
-  Reviewer receipt on this exact candidate, with its gate results as supplied
-  evidence; Implementer receipts; captured screenshots or recordings; the finding
-  history, including disputes. Seats judge correctness, acceptance, design and UX
-  acceptance where the issue has UI, test sufficiency, and whether supplied evidence
-  really shows what it claims. They do not rerun the full gate suite.
-- **PR repair (`pr_repair`):** the exact repair candidate commit and tree; the prior
-  PR head (`pr.head_sha`); affected issue IDs and acceptance criteria; the PR-level
-  repair scope; the verified review-bot threads (such as Copilot), ready-stage CI
-  failures or human PR change requests that triggered the pass; the latest Reviewer
-  receipt and final-gate results on this exact candidate; Implementer receipt; and
-  any disputes. Seats judge whether every targeted finding is genuinely fixed
-  without regressions, whether tests and evidence are sufficient, and whether the
-  combined diff stays within scope. They do not rerun the full gate suite.
+  acceptance criteria (or, for a behaviour-changing Stage 5 `sweep_repair` with
+  `issue_id: "run"`, all staged issues, the reconciled captured-branch diff base,
+  the combined scope and the sweep findings addressed); scope and boundaries;
+  Tier A decisions to ratify; the latest Reviewer receipt on this exact candidate,
+  with its gate results as supplied evidence; Implementer receipts; captured
+  screenshots or recordings; the finding history, including disputes. Seats judge
+  correctness, acceptance, design and UX acceptance where the issue has UI, test
+  sufficiency, and whether supplied evidence really shows what it claims. They do
+  not rerun the full gate suite.
+- **PR repair (`pr_repair`):** covers every Ready-stage PR repair and any
+  behaviour-changing Draft-stage CI repair (`issue_id: "pr"`). Inputs: the exact
+  repair candidate commit and tree; the prior PR head (`pr.head_sha`); affected
+  issue IDs and acceptance criteria; the PR-level repair scope; the verified
+  review-bot threads (such as Copilot), Draft or ready-stage CI failures or human
+  PR change requests that triggered the pass; the latest Reviewer receipt and
+  final-gate results on this exact candidate; Implementer receipt; and any
+  disputes. Seats judge whether every targeted finding is genuinely fixed without
+  regressions, whether tests and evidence are sufficient, and whether the combined
+  diff stays within scope. They do not rerun the full gate suite.
 - **Amendment (`amendment`):** the amendment proposal under `amendments/`, its
   reason and evidence, the approved plan (verified against `approval_hash`), and
   the current candidate.
@@ -103,7 +110,14 @@ candidate.
 
 - For per-issue final review, stop at `workflow.max_council_rounds`; open blocking
   findings or sub-`min_score` scores then park the issue as not converged.
-- For a Ready-stage PR repair, each `pr.ci_repair_round` pass resets
+- For a behaviour-changing Stage 5 `sweep_repair` (`final`, `issue_id: "run"`),
+  each `sweep_repair_round` resets `sweep_council_round` to `0` in `run.json`.
+  Each council dispatch reserves `sweep_council_round` (bounded by
+  `workflow.max_council_rounds`); council-driven re-repairs stay within that same
+  `sweep_repair_round`. On exhaustion, pause before landing and notify the human
+  with full evidence.
+- For a PR repair (`pr_repair`, `issue_id: "pr"`, whether Ready-stage or
+  behaviour-changing Draft-stage), each `pr.ci_repair_round` pass resets
   `pr.ci_council_round` to `0` in `run.json` (see
   [records](records.md#counters-and-findings)). Each council dispatch reserves
   `pr.ci_council_round` (bounded by `workflow.max_council_rounds`). Council-driven

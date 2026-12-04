@@ -72,9 +72,10 @@ If the working tree is already clean and the branch has commits ahead of `BASE_R
 1. Check for an existing open PR on the current branch before pushing, including its draft and auto-merge state, so you catch auto-merge early and summarize against the PR's actual base branch (for example a release or stacked branch):
 
    ```bash
-   gh pr view --json number,url,state,baseRefName,isDraft,autoMergeRequest 2>/dev/null
+   gh pr list --head "$(git branch --show-current)" --state open --json number,url,state,baseRefName,isDraft,autoMergeRequest
    ```
 
+   (When T3 Code PR tools are available, use `pull_request_list` or `pull_request_read`.) Require a successful command exit (`0`) with an empty list (`[]`) to establish that no open PR exists; if the lookup fails (authentication, network, or rate-limit error), stop and report the error rather than pushing past the state check.
    - If an existing open PR has auto-merge enabled (`autoMergeRequest` is non-null, or `autoMergeEnabled: true` in T3 `pull_request_read`), stop before pushing and ask the user whether to disable auto-merge (`gh pr merge <number> --disable-auto`) before pushing, so GitHub cannot merge the branch before bot review or user handoff.
    - If an existing PR is returned with `state == "OPEN"` and its `baseRefName` differs from `BASE_BRANCH`, fetch `origin "$baseRefName"` and set `BASE_BRANCH` and `BASE_REF` to that PR's base branch (stopping to ask the user if neither `origin/$BASE_BRANCH` nor `$BASE_BRANCH` exists locally).
 
@@ -134,7 +135,7 @@ Run this step whenever the PR is currently a Draft (newly created Draft PR, or a
    - **Infrastructure flake** (runner loss, outage, rate limit, transient network error): rerun failed jobs once (`ci_rerun`, or `gh run rerun <run-id> --failed`) without pushing, then wait again.
    - **Clear CI defect** (lint, format, type check, build, or deterministic test failure): fix locally, run the relevant local checks, commit cleanly with repository hooks enabled (never `--no-verify`), repeat step 4 item 2's outgoing-commit secret scan after hooks, verify auto-merge is not enabled, push while **staying in Draft**, and return to item 1 above to refresh `HEAD_SHA` and expected Draft checks.
    - **Stop in Draft** if the fix is ambiguous or out-of-scope, or if the 2-attempt repair cap (or 1 flake rerun) is exhausted: leave the PR as Draft so review bots do not burn tokens on a red build, unwatch if watching, and report the failure summary and PR URL to the user.
-4. **Promote to Ready.** Once every expected Draft CI check on `HEAD_SHA` passes, mark the PR ready for review:
+4. **Promote to Ready.** Once every expected Draft CI check on `HEAD_SHA` passes, re-read the PR's live `headRefOid` immediately before promotion and confirm it still equals `HEAD_SHA`. If another commit was pushed while Draft CI ran, stop without promoting, unwatch if watching, and notify the user. Otherwise mark the PR ready for review:
 
    ```bash
    gh pr ready <number>
@@ -148,24 +149,27 @@ Run this step on every Ready PR entry (after Draft promotion, after updating an 
 
 1. **Refresh `HEAD_SHA`, track expected Ready checks, and wait for bots to settle:**
    - Capture `HEAD_SHA=$(git rev-parse HEAD)` and verify it matches the PR's current `headRefOid` before matching reviews or reading check runs.
-   - Determine every expected Ready-stage check for the event that produced `HEAD_SHA` (`ready_for_review` after promotion, `synchronize` after a push): workflows triggering on that event, required checks and external check suites, and any job that was skipped while Draft. Do not count a required or expected job skipped as a Draft as passing; if no supported trigger can run it on `HEAD_SHA`, stop and report it to the user.
+   - Determine every expected Ready-stage check for the event that produced `HEAD_SHA` (`ready_for_review` after promotion, `synchronize` after a push): workflows triggering on that event, required checks and external check suites, any job skipped while Draft, and any expected check carried forward from a prior Ready head (including non-required `ready_for_review`-only workflows that failed on the previous head). Do not count a required or expected job skipped as a Draft as passing; if no supported trigger can run an expected or carried-forward check on `HEAD_SHA`, stop and report it to the user.
    - Establish whether any active or configured review bot (such as Copilot) triggers automatically on new pushes (Copilot's review-on-new-pushes setting is optional). On existing-PR updates and Ready-stage repair pushes, if a bot reviewed an earlier head or is configured but will not auto-trigger on `synchronize`, request or re-request its review (`gh api -X POST "repos/{owner}/{repo}/pulls/<number>/requested_reviewers" -f 'reviewers[]=<bot-login>'`) rather than waiting for a missing review.
-   - In T3 Code, use `watch_pull_request` until every expected check has appeared and completed on `HEAD_SHA` and every active or requested review bot has submitted a review on `HEAD_SHA`.
-   - Outside T3 Code, wait for checks (`gh pr checks <number> --watch` while checks are running) and check reviews (`gh api --paginate "repos/{owner}/{repo}/pulls/<number>/reviews"` matching `commit_id == HEAD_SHA`) and check runs (`gh api "repos/{owner}/{repo}/commits/$HEAD_SHA/check-runs"`). Do not wait indefinitely if no review bot is configured or active on the repository; if an expected bot check stays stuck or never triggers after checks finish, report that clearly to the user.
+   - In T3 Code, use `watch_pull_request` until every expected check has appeared and completed on `HEAD_SHA` and every active or requested review bot has submitted a review on `HEAD_SHA`. On each wake (and on resume), apply missing-review and stalled-review exits so a broken bot never blocks CI repair or handoff indefinitely:
+     - **Missing review:** once every other expected check on `HEAD_SHA` has completed and no check run or pending review request for the bot is active, re-read the PR reviews; if the bot still has no review on `HEAD_SHA`, unwatch and notify the user.
+     - **Stalled review:** once every other check on `HEAD_SHA` has completed (passed or failed) and the bot's check has stayed `in_progress` with no update for more than 15 minutes, unwatch and notify the user. If a wake leaves only the bot running inside that 15-minute window, tell the user when it will count as stalled because a hung check may never wake the thread again.
+   - Outside T3 Code, wait for checks (`gh pr checks <number> --watch` while checks are running) and check reviews (`gh api --paginate "repos/{owner}/{repo}/pulls/<number>/reviews"` matching `commit_id == HEAD_SHA`) and check runs (`gh api "repos/{owner}/{repo}/commits/$HEAD_SHA/check-runs"`). Do not wait indefinitely if no review bot is configured or active on the repository; apply the same missing/stalled reporting if an expected bot check stays stuck or never triggers after checks finish.
 2. **Triage Ready-stage CI failures independently (shared bounded cap: max 2 Ready-stage repair passes + 1 flake rerun):**
    - Inspect any failing Ready-stage check (`ci_logs` or `gh run view <run-id> --log-failed`) even when there are zero review-bot threads.
    - Rerun clear infrastructure flakes once without pushing (unless a verified repair push will trigger the same check on the new head anyway).
-   - Add every real Ready-stage CI defect to the batched Ready-stage repair pass below (or stop and report if ambiguous, out-of-scope, or retries are exhausted).
+   - Add every real Ready-stage CI defect to the batched Ready-stage repair pass below, carrying each failing check forward as expected on the next head (or stop and report if ambiguous, out-of-scope, or retries are exhausted).
 3. **Inspect unresolved review threads** (`pull_request_read` with `include: ["threads"]`, or `gh api graphql` querying `reviewThreads`):
    - **Human reviewer threads:** never reply to, resolve, or dismiss human threads without explicit user direction. Summarize them for the user in step 7.
    - **Review-bot threads (Copilot and other bots):** verify each claim against the source at `HEAD_SHA`:
-     - **Decline false positives or out-of-scope suggestions:** reply with concise evidence (file, line, and why existing code handles it or why it is out of scope) and resolve the thread. Never push for a decline, and never resolve a thread without replying.
+     - **Decline false positives or out-of-scope suggestions:** format the reply with `/gh-pr-comments` (account-aware attribution callout and outgoing-payload secret/private-path scan), post concise evidence (file, line, and why existing code handles it or why it is out of scope), and resolve the thread. Never push for a decline, and never resolve a thread without replying.
      - **Collect verified bot fixes** for the single batched repair pass below.
 4. **Run one batched Ready-stage repair pass (when any verified CI failure or bot finding needs a fix, max 2 passes):**
    - If any finding is ambiguous, requires product judgment, or exceeds the 2-pass cap, stop without pushing further and report the remaining failures or threads to the user.
+   - Before pushing a Ready-stage repair, verify that every carried-forward expected check (including any failing `ready_for_review`-only workflow) has a supported trigger that will run on the new head (`synchronize`); if not, stop before pushing and notify the user.
    - Otherwise fix all verified CI failures and bot findings together in one pass (no multi-agent council needed). Run local checks and commit cleanly with repository hooks enabled (never `--no-verify`).
    - Repeat step 4 item 2's outgoing-commit secret scan after hooks, and verify auto-merge is not enabled on the PR (`autoMergeRequest` / `autoMergeEnabled`; if auto-merge is enabled, stop and ask the user or disable it only with explicit authorization before pushing).
-   - Push once **while staying Ready** (do not demote back to Draft), reply to each fixed bot thread with the fixing commit SHA and what changed, resolve those threads, and return to item 1 above to refresh `HEAD_SHA` and verify Ready checks and bots settle on the new head.
+   - Push once **while staying Ready** (do not demote back to Draft). For each fixed bot thread, format the reply with `/gh-pr-comments` (account-aware attribution and outgoing-payload secret scan), reply with the fixing commit SHA and what changed, resolve those threads, and return to item 1 above to refresh `HEAD_SHA` and verify Ready checks and bots settle on the new head.
 
 ## 7. Notify the user for review
 

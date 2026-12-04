@@ -289,7 +289,9 @@ whether Council reviews it, and whether the PR demotes to Draft before pushing.
    - **Council gate by stage:**
      - **Draft-stage CI repair (`pr.draft: true`):** Reviewer acceptance is
        sufficient unless the fix changes product behaviour or requires a Tier B
-       amendment (in which case run council too).
+       amendment, in which case reserve `pr.ci_council_round` (bounded by
+       `workflow.max_council_rounds`) and run council in `pr_repair` mode
+       (`>= council.min_score`) as below.
      - **Ready-stage PR repair (`pr.draft: false`, covering Copilot/review-bot
        findings, ready-stage CI failures, or human PR change requests):** once the
        Reviewer accepts, reserve `pr.ci_council_round` (bounded by

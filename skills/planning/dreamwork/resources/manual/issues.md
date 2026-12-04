@@ -242,7 +242,9 @@ run, limited to what the plan lists:
 - apply `active_label` to the selected issues, if the contract names one;
 - link each selected issue to the Architect thread with `link_issue`.
 
-It grants no `git push`, pull request creation or release publication.
+Gate 1 approval also grants autonomous landing, pushing and Draft-to-Ready PR
+delivery (see [autonomy](autonomy.md)), and never grants merging (without `--yolo`),
+force-pushing, or release publication.
 
 Every created issue body and milestone description ends with a stable marker,
 `<!-- dreamwork:run=<run-id>:draft=<draft-id> -->`. Create items one at a time,
@@ -310,9 +312,11 @@ any issue parked). For each landed issue:
 4. Apply the closing policy from the project contract:
    - `pr_merge` (default): leave the issue open. The pull request body carries
      `Closes #<number>`, so GitHub closes it on merge.
-   - `close_on_landing`: close it with `set_issue_state` after the comment and once
-     no unresolved task-list checkboxes block closure. Use this only for projects
-     that push directly without pull requests.
+   - `close_on_landing`: for direct-delivery projects without pull requests, leave
+     the issue open at landing and pause at `landed` for Gate 2 human acceptance
+     when `yolo: false`. Close it with `set_issue_state` only after Gate 2 human
+     acceptance is recorded (or under explicit `--yolo`) and once no unresolved
+     task-list checkboxes block closure.
 
 Close a milestone (`gh api -X PATCH repos/{owner}/{repo}/milestones/<number> -f state=closed`)
 only when every issue in it is closed, or when the human asks.
