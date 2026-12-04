@@ -3718,8 +3718,8 @@
       "line": 2243
     },
     {
-      "coverage": 91.17647058823529,
-      "crap": 13.11609505393853,
+      "coverage": 85.29411764705883,
+      "crap": 13.53747710156727,
       "crate": "skills-core",
       "cyclomatic": 13.0,
       "file": "crates/skills-core/src/installer.rs",
@@ -3731,7 +3731,11 @@
           "start": 1010
         },
         {
-          "end": 1040,
+          "end": 1031,
+          "start": 1031
+        },
+        {
+          "end": 1043,
           "start": 1040
         }
       ]
@@ -3753,12 +3757,21 @@
     },
     {
       "coverage": 100.0,
+      "crap": 1.0,
+      "crate": "skills-core",
+      "cyclomatic": 1.0,
+      "file": "crates/skills-core/src/lint.rs",
+      "function": "SkillLinter::add_meta_skill_error",
+      "line": 786
+    },
+    {
+      "coverage": 100.0,
       "crap": 6.0,
       "crate": "skills-core",
       "cyclomatic": 6.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_archived_metadata",
-      "line": 247
+      "line": 248
     },
     {
       "coverage": 100.0,
@@ -3767,7 +3780,7 @@
       "cyclomatic": 8.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_archived_replaced_by",
-      "line": 604
+      "line": 605
     },
     {
       "coverage": 100.0,
@@ -3776,7 +3789,7 @@
       "cyclomatic": 4.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_auto_resource_link",
-      "line": 407
+      "line": 408
     },
     {
       "coverage": 100.0,
@@ -3785,7 +3798,7 @@
       "cyclomatic": 2.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_category",
-      "line": 234
+      "line": 235
     },
     {
       "coverage": 100.0,
@@ -3794,7 +3807,7 @@
       "cyclomatic": 4.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_code_blocks",
-      "line": 432
+      "line": 433
     },
     {
       "coverage": 77.55102040816327,
@@ -3803,11 +3816,11 @@
       "cyclomatic": 13.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_content_slop",
-      "line": 950,
+      "line": 1090,
       "uncovered": [
         {
-          "end": 1017,
-          "start": 1007
+          "end": 1157,
+          "start": 1147
         }
       ]
     },
@@ -3818,7 +3831,7 @@
       "cyclomatic": 9.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_cross_references",
-      "line": 657
+      "line": 797
     },
     {
       "coverage": 100.0,
@@ -3827,7 +3840,7 @@
       "cyclomatic": 7.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_duplicate_names",
-      "line": 546
+      "line": 547
     },
     {
       "coverage": 100.0,
@@ -3836,7 +3849,7 @@
       "cyclomatic": 5.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_em_dashes",
-      "line": 290
+      "line": 291
     },
     {
       "coverage": 100.0,
@@ -3845,7 +3858,7 @@
       "cyclomatic": 5.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_frontmatter",
-      "line": 128
+      "line": 129
     },
     {
       "coverage": 100.0,
@@ -3854,7 +3867,7 @@
       "cyclomatic": 6.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_frontmatter_slop",
-      "line": 895
+      "line": 1035
     },
     {
       "coverage": 100.0,
@@ -3863,7 +3876,7 @@
       "cyclomatic": 9.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_headings",
-      "line": 860
+      "line": 1000
     },
     {
       "coverage": 100.0,
@@ -3872,7 +3885,16 @@
       "cyclomatic": 7.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_links",
-      "line": 313
+      "line": 314
+    },
+    {
+      "coverage": 100.0,
+      "crap": 4.0,
+      "crate": "skills-core",
+      "cyclomatic": 4.0,
+      "file": "crates/skills-core/src/lint.rs",
+      "function": "SkillLinter::check_meta_skill_metadata",
+      "line": 658
     },
     {
       "coverage": 100.0,
@@ -3881,7 +3903,7 @@
       "cyclomatic": 12.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_naming",
-      "line": 178
+      "line": 179
     },
     {
       "coverage": 92.42424242424242,
@@ -3890,27 +3912,27 @@
       "cyclomatic": 16.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_resources_layout",
-      "line": 458,
+      "line": 459,
       "uncovered": [
         {
-          "end": 462,
-          "start": 462
+          "end": 463,
+          "start": 463
         },
         {
-          "end": 472,
-          "start": 472
+          "end": 473,
+          "start": 473
         },
         {
-          "end": 477,
-          "start": 477
+          "end": 478,
+          "start": 478
         },
         {
-          "end": 483,
-          "start": 483
+          "end": 484,
+          "start": 484
         },
         {
-          "end": 541,
-          "start": 541
+          "end": 542,
+          "start": 542
         }
       ]
     },
@@ -3921,11 +3943,11 @@
       "cyclomatic": 2.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::check_yaml_errors",
-      "line": 115,
+      "line": 116,
       "uncovered": [
         {
-          "end": 124,
-          "start": 117
+          "end": 125,
+          "start": 118
         }
       ]
     },
@@ -3936,11 +3958,11 @@
       "cyclomatic": 4.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::contains_word",
-      "line": 1029,
+      "line": 1169,
       "uncovered": [
         {
-          "end": 1052,
-          "start": 1050
+          "end": 1192,
+          "start": 1190
         }
       ]
     },
@@ -3969,7 +3991,7 @@
       "cyclomatic": 1.2,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::lint_repository",
-      "line": 102
+      "line": 103
     },
     {
       "coverage": 100.0,
@@ -3996,11 +4018,11 @@
       "cyclomatic": 13.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::scan_cross_reference_links",
-      "line": 756,
+      "line": 896,
       "uncovered": [
         {
-          "end": 804,
-          "start": 804
+          "end": 944,
+          "start": 944
         }
       ]
     },
@@ -4011,15 +4033,15 @@
       "cyclomatic": 14.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::scan_relative_links",
-      "line": 347,
+      "line": 348,
       "uncovered": [
         {
-          "end": 396,
-          "start": 396
+          "end": 397,
+          "start": 397
         },
         {
-          "end": 402,
-          "start": 402
+          "end": 403,
+          "start": 403
         }
       ]
     },
@@ -4030,19 +4052,19 @@
       "cyclomatic": 21.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::scan_slash_commands",
-      "line": 690,
+      "line": 830,
       "uncovered": [
         {
-          "end": 715,
-          "start": 715
+          "end": 855,
+          "start": 855
         },
         {
-          "end": 736,
-          "start": 736
+          "end": 876,
+          "start": 876
         },
         {
-          "end": 748,
-          "start": 748
+          "end": 888,
+          "start": 888
         }
       ]
     },
@@ -4053,7 +4075,7 @@
       "cyclomatic": 1.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::starts_with_case_insensitive",
-      "line": 1023
+      "line": 1163
     },
     {
       "coverage": 100.0,
@@ -4062,7 +4084,7 @@
       "cyclomatic": 6.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::strip_code_blocks",
-      "line": 1058
+      "line": 1198
     },
     {
       "coverage": 100.0,
@@ -4071,7 +4093,25 @@
       "cyclomatic": 7.0,
       "file": "crates/skills-core/src/lint.rs",
       "function": "SkillLinter::validate_cross_reference",
-      "line": 809
+      "line": 949
+    },
+    {
+      "coverage": 100.0,
+      "crap": 9.0,
+      "crate": "skills-core",
+      "cyclomatic": 9.0,
+      "file": "crates/skills-core/src/lint.rs",
+      "function": "SkillLinter::validate_meta_skill_entry",
+      "line": 673
+    },
+    {
+      "coverage": 100.0,
+      "crap": 6.0,
+      "crate": "skills-core",
+      "cyclomatic": 6.0,
+      "file": "crates/skills-core/src/lint.rs",
+      "function": "SkillLinter::validate_meta_skill_requirement",
+      "line": 735
     },
     {
       "coverage": 100.0,
