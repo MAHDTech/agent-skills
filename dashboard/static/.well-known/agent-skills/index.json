@@ -447,7 +447,7 @@
       "type": "skill-md",
       "description": "Commit pending changes, push the branch, open a Draft PR through CI before marking Ready, address review-bot findings, and notify the user when the user says \"ship it\". Trigger only on the phrase \"ship it\", not general commit or PR requests.",
       "url": "/.well-known/agent-skills/ship-it/SKILL.md",
-      "digest": "sha256:aaaff65eab6ce0be95157184638715f79a0c1ccf1a0c1cee70eec443f41dc1be"
+      "digest": "sha256:487453e51247e3688e560371f23fa823f5ac4b98e063f83a1c8d3a4a1d619748"
     },
     {
       "name": "simplify-docs",

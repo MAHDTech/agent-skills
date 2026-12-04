@@ -291,9 +291,13 @@ whether Council reviews it, and whether the PR demotes to Draft before pushing.
        responding seat (at least `council.min_seats`) to return `accepted`, zero
        open blocking findings, and a score of at least `council.min_score`
        (default `9/10`). Council-driven re-repairs stay within this same
-       `pr.ci_repair_round` pass (Implementer fix -> fresh Reviewer -> next
-       `pr.ci_council_round`) rather than consuming another `pr.ci_repair_round`,
-       stopping when `pr.ci_council_round` reaches `workflow.max_council_rounds`.
+       `pr.ci_repair_round` pass (Implementer retry starting from the latest
+       repair candidate -> fresh Reviewer diffing against the original
+       `pr.head_sha` -> next `pr.ci_council_round`) rather than resetting back to
+       `pr.head_sha` or consuming another `pr.ci_repair_round`, stopping when
+       `pr.ci_council_round` reaches `workflow.max_council_rounds`. Retain the
+       original `pr.head_sha` for final branch-ref and push validation once
+       accepted.
    - Before moving any local branch or pushing, verify the source checkout is still
      the captured repository and clean, and that `pr.head_branch` still points at
      `pr.head_sha`. If not, stop and ask.

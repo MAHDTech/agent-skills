@@ -82,7 +82,10 @@ combined tree that will land:
      reserve `sweep_council_round` (bounded by `workflow.max_council_rounds`) and
      dispatch the council in `final` mode (`issue_id: "run"`, per-seat
      `>= council.min_score`; see [council](@/skills/planning/dreamwork/resources/manual/council.md)) on that exact repair
-     candidate.
+     candidate. On any Reviewer- or Council-driven retry before `dreamwork/<run-id>`
+     advances, the Implementer starts from the latest repair candidate (preserving
+     prior fixes) while the Architect retains the original `run_head` for final
+     compare-and-swap validation.
    - Once accepted (Reviewer, plus Council when required), stage the repair
      candidate onto `dreamwork/<run-id>` via compare-and-swap
      (`git update-ref refs/heads/<run-branch> <candidate> <run-head>`) and update

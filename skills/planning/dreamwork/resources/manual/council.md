@@ -104,9 +104,11 @@ Let `min_score` be `council.min_score` from the approved config snapshot (defaul
 ## After a failed round
 
 Blocking findings (including findings backing a sub-`min_score` verdict) go to the
-Implementer as a repair round. A fresh single Reviewer verifies the fixes and reruns
-invalidated gates on the new candidate, then the next council round reviews that
-candidate.
+Implementer as a repair round (starting from the latest candidate commit, never
+resetting back to an unadvanced run or PR head and discarding prior fixes). A
+fresh single Reviewer verifies the fixes and reruns invalidated gates on the new
+candidate (diffing against the original task base), then the next council round
+reviews that candidate.
 
 - For per-issue final review, stop at `workflow.max_council_rounds`; open blocking
   findings or sub-`min_score` scores then park the issue as not converged.
