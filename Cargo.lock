@@ -272,19 +272,16 @@ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
 name = "cargo-crap"
-version = "0.9.0"
+version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e8c5c6bfdeec3674c585eb7dc46813188a768d961b6f59354836f68cb4f9b38c"
+checksum = "49d53b9524964f38e1314ccd8c7e2a2c67ff81b16c238f51437c632a5b3d4d47"
 dependencies = [
  "anyhow",
+ "cargo-crap-core",
  "clap",
- "comfy-table 7.2.2",
  "globset",
  "ignore",
  "indicatif",
- "lcov",
- "owo-colors",
- "percent-encoding",
  "proc-macro2",
  "quote",
  "rayon",
@@ -292,6 +289,22 @@ dependencies = [
  "serde_json",
  "syn 2.0.119",
  "toml",
+]
+
+[[package]]
+name = "cargo-crap-core"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "178ed659032213e1e43c7c1ca2212b090a4bb00217f57909888192507ee373ad"
+dependencies = [
+ "anyhow",
+ "comfy-table 7.2.2",
+ "globset",
+ "lcov",
+ "owo-colors",
+ "percent-encoding",
+ "serde",
+ "serde_json",
  "unicode-width",
 ]
 
