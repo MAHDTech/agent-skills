@@ -64,9 +64,12 @@ jobs:
           title: "chore(skills): Update vendor skills and documentation"
           commit-message: "chore(skills): refresh vendor snapshots and documentation"
           body-path: ${{ runner.temp }}/vendor-update.md
+          # A glob must match whole file paths: `skills/*/resources/auto/`
+          # (no trailing `*`) matches nothing, and one unmatched pattern makes
+          # `git add` stage none of these paths.
           add-paths: |
             skills/vendor/
-            skills/*/resources/auto/
+            skills/*/resources/auto/*
             README.md
             agents/AGENTS.md
             skills.sh.json
