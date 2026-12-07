@@ -53,7 +53,7 @@ sha2 = "0.11.1"
 
 # Test and Development Dependencies
 assert_cmd = "2.2.2"
-cargo-crap = "0.9.0"
+cargo-crap = "0.10.0"
 predicates = "3.1.4"
 tempfile = "3.27.0"
 wiremock = "0.6.5"
