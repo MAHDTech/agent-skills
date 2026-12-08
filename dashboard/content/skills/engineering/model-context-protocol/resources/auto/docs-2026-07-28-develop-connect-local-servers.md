@@ -39,7 +39,7 @@ The Filesystem Server and many other MCP servers require Node.js to run. Verify 
 node --version
 ```
 
-If Node.js is not installed, download it from [nodejs.org](https://nodejs.org/). We recommend the LTS (Long Term Support) version for stability.
+If Node.js is not installed, download it from [nodejs.org](https://nodejs.org/). We recommend the LTS (Long Term Support) version for stability. The Filesystem Server requires Node.js 24 or later.
 
 ## Understanding MCP Servers
 
@@ -78,6 +78,7 @@ This action creates a new configuration file if one doesn't exist, or opens your
 
 * **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
 * **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+* **Linux**: `~/.config/Claude/claude_desktop_config.json`
 
 **3. Configure the Filesystem Server**
 
@@ -90,7 +91,7 @@ Replace the contents of the configuration file with the following JSON structure
       "command": "npx",
       "args": [
         "-y",
-        "@modelcontextprotocol/server-filesystem",
+        "@modelcontextprotocol/server-filesystem@2.4.1",
         "/Users/username/Desktop",
         "/Users/username/Downloads"
       ]
@@ -106,7 +107,7 @@ Replace the contents of the configuration file with the following JSON structure
       "command": "npx",
       "args": [
         "-y",
-        "@modelcontextprotocol/server-filesystem",
+        "@modelcontextprotocol/server-filesystem@2.4.1",
         "C:\\Users\\username\\Desktop",
         "C:\\Users\\username\\Downloads"
       ]
@@ -124,8 +125,14 @@ Replace `username` with your actual computer username. The paths listed in the `
 > * `"filesystem"`: A friendly name for the server that appears in Claude Desktop
 > * `"command": "npx"`: Uses Node.js's npx tool to run the server
 > * `"-y"`: Automatically confirms the installation of the server package
-> * `"@modelcontextprotocol/server-filesystem"`: The package name of the Filesystem Server
+> * `"@modelcontextprotocol/server-filesystem@2.4.1"`: The package name and exact version of the Filesystem Server
 > * The remaining arguments: Directories the server is allowed to access
+
+> [!NOTE]
+>
+> **Pin the Version**
+>
+> Always specify an exact version, as shown above. Check the package's [npm page](https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem) for the current version, and update the pin when a security fix is released. The pin doesn't cover the package's dependencies. See [Local Server Security](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security.md#check-provenance-before-you-install).
 
 > [!WARNING]
 >
@@ -169,23 +176,23 @@ Review each request carefully before approving. You can always deny a request if
 
 If you encounter issues setting up or using the Filesystem Server, these solutions address common problems:
 
-> **Server not showing up in Claude / hammer icon missing**
+> [accordion] Server not showing up in Claude
 >
 > 1. Restart Claude Desktop completely
 > 2. Check your `claude_desktop_config.json` file syntax
 > 3. Make sure the file paths included in `claude_desktop_config.json` are valid and that they are absolute and not relative
-> 4. Look at [logs](#getting-logs-from-claude-for-desktop) to see why the server is not connecting
+> 4. Look at [logs](#getting-logs-from-claude-desktop) to see why the server is not connecting
 > 5. In your command line, try manually running the server (replacing `username` as you did in `claude_desktop_config.json`) to see if you get any errors:
 >
 > ```bash macOS/Linux theme={null}
-> npx -y @modelcontextprotocol/server-filesystem /Users/username/Desktop /Users/username/Downloads
+> npx -y @modelcontextprotocol/server-filesystem@2.4.1 /Users/username/Desktop /Users/username/Downloads
 > ```
 >
 > ```powershell Windows theme={null}
-> npx -y @modelcontextprotocol/server-filesystem C:\Users\username\Desktop C:\Users\username\Downloads
+> npx -y @modelcontextprotocol/server-filesystem@2.4.1 C:\Users\username\Desktop C:\Users\username\Downloads
 > ```
 
-> **Getting logs from Claude Desktop**
+> [accordion] Getting logs from Claude Desktop
 >
 > Claude.app logging related to MCP is written to log files in:
 >
@@ -193,21 +200,27 @@ If you encounter issues setting up or using the Filesystem Server, these solutio
 >
 > * Windows: `%APPDATA%\Claude\logs`
 >
+> * Linux: `~/.config/Claude/logs`
+>
 > * `mcp.log` will contain general logging about MCP connections and connection failures.
 >
 > * Files named `mcp-server-SERVERNAME.log` will contain the stderr output from the named server. Stdio servers may use stderr for all their logging, so these files are not limited to errors.
 >
 > You can run the following command to list recent logs and follow along with any new ones (on Windows, it will only show recent logs):
 >
-> ```bash macOS/Linux theme={null}
+> ```bash macOS theme={null}
 > tail -n 20 -f ~/Library/Logs/Claude/mcp*.log
 > ```
 >
+> ```bash Linux theme={null}
+> tail -n 20 -f ~/.config/Claude/logs/mcp*.log
+> ```
+>
 > ```powershell Windows theme={null}
-> type "%APPDATA%\Claude\logs\mcp*.log"
+> type "$env:AppData\Claude\logs\mcp*.log"
 > ```
 
-> **Tool calls failing silently**
+> [accordion] Tool calls failing silently
 >
 > If Claude attempts to use the tools but they fail:
 >
@@ -215,22 +228,28 @@ If you encounter issues setting up or using the Filesystem Server, these solutio
 > 2. Verify your server builds and runs without errors
 > 3. Try restarting Claude Desktop
 
-> **None of this is working. What do I do?**
+> [accordion] None of this is working. What do I do?
 >
 > Please refer to our [debugging guide](https://modelcontextprotocol.io/docs/2026-07-28/tools/debugging.md) for better debugging tools and more detailed guidance.
 
-> **ENOENT error and `$\{APPDATA\}` in paths on Windows**
+> [accordion] ENOENT error and `$\{APPDATA\}` in paths on Windows
 >
 > If your configured server fails to load, and you see within its logs an error referring to `${APPDATA}` within a path, you may need to add the expanded value of `%APPDATA%` to your `env` key in `claude_desktop_config.json`:
 >
 > ```json theme={null}
 > {
->   "brave-search": {
->     "command": "npx",
->     "args": ["-y", "@modelcontextprotocol/server-brave-search"],
->     "env": {
->       "APPDATA": "C:\\Users\\user\\AppData\\Roaming\\",
->       "BRAVE_API_KEY": "..."
+>   "mcpServers": {
+>     "filesystem": {
+>       "command": "npx",
+>       "args": [
+>         "-y",
+>         "@modelcontextprotocol/server-filesystem@2.4.1",
+>         "C:\\Users\\username\\Desktop",
+>         "C:\\Users\\username\\Downloads"
+>       ],
+>       "env": {
+>         "APPDATA": "C:\\Users\\username\\AppData\\Roaming"
+>       }
 >     }
 >   }
 > }
@@ -252,23 +271,23 @@ If you encounter issues setting up or using the Filesystem Server, these solutio
 
 Now that you've successfully connected Claude Desktop to a local MCP server, explore these options to expand your setup:
 
-> **[Explore other servers](https://github.com/modelcontextprotocol/servers)**
+> [card] [Explore other servers](https://registry.modelcontextprotocol.io/)
 >
-> Browse our collection of official and community-created MCP servers for
-> additional capabilities
+> Browse the servers published to the MCP Registry
 
-> **[Build your own server](https://modelcontextprotocol.io/docs/2026-07-28/develop/build-server.md)**
+> [card] [Build your own server](https://modelcontextprotocol.io/docs/2026-07-28/develop/build-server.md)
 >
 > Create custom MCP servers tailored to your specific workflows and
 > integrations
 
-> **[Connect to remote servers](https://modelcontextprotocol.io/docs/2026-07-28/develop/connect-remote-servers.md)**
+> [card] [Connect to remote servers](https://modelcontextprotocol.io/docs/2026-07-28/develop/connect-remote-servers.md)
 >
 > Learn how to connect Claude to remote MCP servers for cloud-based tools and
 > services
 
-> **[Understand the protocol](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture.md)**
+> [card] [Understand the protocol](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture.md)
 >
 > Dive deeper into how MCP works and its architecture
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

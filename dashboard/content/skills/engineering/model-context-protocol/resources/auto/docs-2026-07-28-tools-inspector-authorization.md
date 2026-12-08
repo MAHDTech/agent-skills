@@ -15,7 +15,7 @@ skill_name = "model-context-protocol"
 
 > How the MCP Inspector performs OAuth, re-authorizes mid-session, and shares tokens between its clients
 
-Remote MCP servers usually require authorization. The Inspector implements the full [authorization](https://modelcontextprotocol.io/specification/latest/basic/authorization.md) flow in all three clients, sharing the resulting tokens on disk so a login done once is usable everywhere.
+Remote MCP servers usually require authorization. The Inspector implements the full [authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization.md) flow in all three clients, sharing the resulting tokens on disk so a login done once is usable everywhere.
 
 ## The flow, end to end
 
@@ -30,17 +30,17 @@ scopes the request requires.
 
 The Inspector fetches the server's [protected-resource and
 authorization-server
-metadata](https://modelcontextprotocol.io/specification/latest/basic/authorization/authorization-server-discovery.md)
+metadata](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/authorization-server-discovery.md)
 to learn the endpoints and the supported grants.
 
 **3. Register or identify the client**
 
 The Inspector identifies itself to the authorization server through
 whichever mechanism is configured: [dynamic client
-registration](https://modelcontextprotocol.io/specification/latest/basic/authorization/client-registration.md#dynamic-client-registration),
+registration](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration.md#dynamic-client-registration),
 a pre-registered static client (`--client-id` / `--client-secret`), a
 [Client ID Metadata
-Document](https://modelcontextprotocol.io/specification/latest/basic/authorization/client-registration.md#client-id-metadata-documents)
+Document](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration.md#client-id-metadata-documents)
 (`--client-metadata-url`), or an [enterprise-managed
 IdP](https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization.md).
 
@@ -174,3 +174,4 @@ The `deepLink` in the handoff block navigates a browser straight to a *connected
 * **CLI**: `--list-stored-auth` shows what's on disk, and `--relogin` revokes and discards it and starts over.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

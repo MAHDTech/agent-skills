@@ -120,3 +120,4 @@ Upon acceptance, this SEP will be implemented by adding the Succession and Amend
 A draft pull request implementing these changes will be linked here once available.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

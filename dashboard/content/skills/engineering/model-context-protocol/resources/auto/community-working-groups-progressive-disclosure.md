@@ -142,3 +142,4 @@ The following items form the WG's current work agenda. This list is not exhausti
 | 2026-06-18 | Initial charter |
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -8,7 +8,7 @@
 
 The filesystem methods allow Agents to read and write text files within the Client's environment. These methods enable Agents to access unsaved editor state and allow Clients to track file modifications made during agent execution.
 
-## Checking Support
+## Checking support
 
 Before attempting to use filesystem methods, Agents **MUST** verify that the Client supports these capabilities by checking the [Client Capabilities](https://agentclientprotocol.com/protocol/v1/initialization.md#client-capabilities) field in the Client's `initialize` request:
 
@@ -31,7 +31,7 @@ Before attempting to use filesystem methods, Agents **MUST** verify that the Cli
 
 If `readTextFile` or `writeTextFile` is `false` or not present, the Agent **MUST NOT** attempt to call the corresponding filesystem method.
 
-## Reading Files
+## Reading files
 
 The `fs/read_text_file` method allows Agents to read text file contents from the Client's filesystem, including unsaved changes in the editor.
 
@@ -51,7 +51,8 @@ The `fs/read_text_file` method allows Agents to read text file contents from the
 
 **sessionId** `SessionId` *required*
 
-The [Session ID](https://agentclientprotocol.com/protocol/v1/session-setup.md#session-id) for this request
+The [Session ID](https://agentclientprotocol.com/protocol/v1/session-setup.md#session-id) for this request. The
+session determines which filesystem roots are in scope for the path.
 
 **path** `string` *required*
 
@@ -77,7 +78,7 @@ The Client responds with the file contents:
 }
 ```
 
-## Writing Files
+## Writing files
 
 The `fs/write_text_file` method allows Agents to write or update text files in the Client's filesystem.
 
@@ -96,7 +97,8 @@ The `fs/write_text_file` method allows Agents to write or update text files in t
 
 **sessionId** `SessionId` *required*
 
-The [Session ID](https://agentclientprotocol.com/protocol/v1/session-setup.md#session-id) for this request
+The [Session ID](https://agentclientprotocol.com/protocol/v1/session-setup.md#session-id) for this request. The
+session determines which filesystem roots are in scope for the path.
 
 **path** `string` *required*
 
@@ -117,6 +119,13 @@ The Client responds with an empty result on success:
   "result": {}
 }
 ```
+
+## Security
+
+The Client performs these operations itself, so it is responsible for checking them. A permission request from the Agent does not replace the Client's own checks.
+
+* Clients **SHOULD** check requested paths against the session's [root set](https://agentclientprotocol.com/protocol/v1/session-setup.md#workspace-root-security) at the time of use, and deny the request or ask the user outside them.
+* Clients **SHOULD** ask the user before `fs/write_text_file` changes files that control execution or approval, such as version-control hooks, editor or Agent settings, and MCP configuration.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

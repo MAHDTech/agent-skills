@@ -1391,3 +1391,5 @@ TBD
 Thanks to Luca Chang (@LucaButBoring) for his valuable input on how to
 integrate input requests into Tasks.
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

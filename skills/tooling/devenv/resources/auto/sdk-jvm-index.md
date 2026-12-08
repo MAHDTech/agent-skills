@@ -177,7 +177,11 @@ The schema models successful resolution: required, defaulted, and generated secr
 
 ## Files (`as_path`)
 
-File-shaped secrets are materialized as mode-0400 temporary files. The returned path must remain valid after `load()`, so the caller owns its lifetime. `Resolved` implements `AutoCloseable`; use a `try-with-resources` declaration or call `close()` to remove these files deterministically:
+**Changed in version 0.22**
+
+`as_path` uses private temporary files. SDK cleanup releases visible files and hidden composition dependencies (0.22+). Files must be explicitly cleaned up; they are not removed automatically on process exit. See [file delivery and lifetimes](/reference/configuration/#as_path-option).
+
+Files use mode 0400 on Unix. The returned path must remain valid after `load()`, so the caller owns its lifetime. `Resolved` implements `AutoCloseable`; use a `try-with-resources` declaration or call `close()` to remove these files deterministically:
 
 ```
 package org.cachix.examples;

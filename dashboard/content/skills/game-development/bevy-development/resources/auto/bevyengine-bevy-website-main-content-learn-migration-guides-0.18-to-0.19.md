@@ -91,11 +91,11 @@ This is likely to show up in code that uses reflection, like BRP (Bevy Remote Pr
 Now that resources are components, they can be queried using 'broad' queries. These are queries that query all entities. Examples include:
 
 - `Query<()>`
-- `Query<Entity>`
-- `Query<EntityMut>`
-- `Query<EntityRef>`
-- `Query<EntityMutExcept>`
-- `Query<EntityRefExcept>`
+- `Query\<Entity\>`
+- `Query\<EntityMut\>`
+- `Query\<EntityRef\>`
+- `Query\<EntityMutExcept\>`
+- `Query\<EntityRefExcept\>`
 - `Query<Option<&T>>`
 
 These should rarely come up in real games, but if they do, they might conflict with resource access, i.e.
@@ -104,7 +104,7 @@ These should rarely come up in real games, but if they do, they might conflict w
 fn system(entity_query: Query<EntityMut>, some_resource: Res<MyResource>) {} // err! entity_query conflicts with some_resource
 ```
 
-To fix this, you can narrow down the query by using either the `Without<MyResource>` or `Without<IsResource>` filter.
+To fix this, you can narrow down the query by using either the `Without\<MyResource\>` or `Without<IsResource>` filter.
 The `IsResource` marker is attached to all resource entities, so it always filters them out.
 
 The same is true for non-send data:
@@ -113,7 +113,7 @@ The same is true for non-send data:
 fn system(entity_query: Query<EntityMut>, some_non_send: NonSend<MyNonSend>) {} // err! entity_query conflicts with some_resource
 ```
 
-This can be fixed by adding a `Without<MyNonSend>` filter to the query.
+This can be fixed by adding a `Without\<MyNonSend\>` filter to the query.
 
 #### Renaming Non-Send Resources to Non-Send Data
 
@@ -126,8 +126,8 @@ The following APIs are affected:
 - `App::insert_non_send_resource` is deprecated in favor of `App::insert_non_send`.
 - `DeferredWorld::non_send_resource_mut` is deprecated in favor of `DeferredWorld::non_send_mut`.
 - `DeferredWorld::get_non_send_resource_mut` is deprecated in favor of `DeferredWorld::get_non_send_mut`.
-- `ResourceData<SEND: true>` is removed, while `ResourceData<SEND: false>` is renamed to `NonSendData`.
-- `Resources<SEND: true>` is removed and `Resources<Send: false>` is renamed to `NonSends`.
+- `ResourceData\<SEND: true\>` is removed, while `ResourceData\<SEND: false\>` is renamed to `NonSendData`.
+- `Resources\<SEND: true\>` is removed and `Resources\<Send: false\>` is renamed to `NonSends`.
 - `UnsafeWorldCell::get_non_send_resource` is deprecated in favor of `UnsafeWorldCell::get_non_send`.
 - `UnsafeWorldCell::get_non_send_resource_by_id` is deprecated in favor of `UnsafeWorldCell::get_non_send_by_id`.
 - `UnsafeWorldCell::get_non_send_resource_mut` is deprecated in favor of `UnsafeWorldCell::get_non_send_mut`.
@@ -599,7 +599,7 @@ Previously, `bevy_gltf` depended on `bevy_pbr`. This meant scene definition was 
 
 `bevy_gltf` is now also an optional dependency.
 
-In 0.18, loading a material sub-asset would return a `Handle<StandardMaterial>`.
+In 0.18, loading a material sub-asset would return a `Handle\<StandardMaterial\>`.
 
 ```rs
 let handle: Handle<StandardMaterial> = asset_server.load("models/animated/Fox.glb#Material0");
@@ -658,7 +658,7 @@ If you have a custom `System` implementation that overrides `type_id`, rename it
 {{/* heading_metadata(prs=[23549]) */}}
 
 `Ref` now implements `Clone` and `Copy`, which means calling `ref.clone()` now
-returns another `Ref<T>` rather than a cloned inner `T`. To continue cloning the
+returns another `Ref\<T\>` rather than a cloned inner `T`. To continue cloning the
 inner `T`, use `ref.as_ref().clone()`, `ref.deref().clone()`, or `ref.into_inner().clone()`.
 
 ### Post Processing Split
@@ -749,7 +749,7 @@ let dynamic_world = DynamicWorld::from_world_asset(&world_asset, &type_registry.
 
 {{/* heading_metadata(prs=[21795]) */}}
 
-Dropping a `Task<T>` in a web build now cancels it, call `Task<T>::detach()` to keep the old behavior.
+Dropping a `Task\<T\>` in a web build now cancels it, call `Task\<T\>::detach()` to keep the old behavior.
 
 ### Return type of `Access::archetypal` changed
 
@@ -909,7 +909,7 @@ If you were accessing it on `MeshAllocator`, please do so on `MeshAllocatorSetti
 
 {{/* heading_metadata(prs=[22460]) */}}
 
-`Assets::get_mut` will now return `AssetMut<A: Asset>` instead of `&mut Asset`.
+`Assets::get_mut` will now return `AssetMut\<A: Asset\>` instead of `&mut Asset`.
 Similar to `Mut`/`ResMut`, the new implementation will trigger an `AssetEvent::Modified`
 event only when the asset is actually mutated.
 
@@ -943,7 +943,7 @@ fn update(
 
 {{/* heading_metadata(prs=[22472]) */}}
 
-`Interned<T>` now requires all instances with `T` to implement `Internable`, where
+`Interned\<T\>` now requires all instances with `T` to implement `Internable`, where
 previously only the `PartialEq`, `Eq`, and `Hash` implementations required it.
 Implement `Internable` for `T` to fix this.
 
@@ -977,7 +977,7 @@ Constructor functions for the `TextLayout` type were simplified:
 
 {{/* heading_metadata(prs=[22156, 22614]) */}}
 
-`TextFont`'s `font` field has been changed from a `Handle<Font>` to a `FontSource`, and its `font_size` field was changed from an `f32` to a `FontSize`.
+`TextFont`'s `font` field has been changed from a `Handle\<Font\>` to a `FontSource`, and its `font_size` field was changed from an `f32` to a `FontSize`.
 
 `FontSource` has two variants: `Handle`, which identifies a font by asset handle, and `Family`, which selects a font by its family name.
 
@@ -1123,7 +1123,7 @@ builder.subdivisions(4)
 
 {{/* heading_metadata(prs=[23096]) */}}
 
-`EasyScreenRecordPlugin` has a new public field `output_dir: Option<PathBuf>`.
+`EasyScreenRecordPlugin` has a new public field `output_dir: Option\<PathBuf\>`.
 If you are constructing this struct manually, you must now include the `output_dir` field.
 If you are using `..default()`, no changes are needed.
 
@@ -1280,11 +1280,11 @@ component on any entity, not just its parent.
 As a result of these changes, `MorphPlugin` was no longer needed and has been
 removed.
 
-### `ViewportNode`'s `camera` is now an `Option<Entity>`
+### `ViewportNode`'s `camera` is now an `Option\<Entity\>`
 
 {{/* heading_metadata(prs=[23298]) */}}
 
-The `ViewportNode`'s `camera` field is now an `Option<Entity>`. `ViewportNode`s can now exist without a valid camera.
+The `ViewportNode`'s `camera` field is now an `Option\<Entity\>`. `ViewportNode`s can now exist without a valid camera.
 
 ### `WindowPlugin` exit systems moved to `Last`
 
@@ -1409,7 +1409,7 @@ Furthermore, it is no longer extracted to the render world. If you were relying 
 
 {{/* heading_metadata(prs=[23105]) */}}
 
-Previously, `AssetPath::get_full_extension` returned `Option<String>`. Now it returns
+Previously, `AssetPath::get_full_extension` returned `Option\<String\>`. Now it returns
 `Option<&str>`. To keep the original behavior, change the following:
 
 ```rust
@@ -1507,7 +1507,7 @@ world.trigger_with(
 - `allow_self_referential` that stores the value of `Relationship::ALLOW_SELF_REFERENTIAL`
 - `relationship_target` for `RelationshipAccessor::Relationship` and `relationship` for `RelationshipAccessor::RelationshipTarget` which store the `ComponentId` of the counterpart component.
 
-`ComponentDescriptor::new_with_layout` now takes `Option<RelationshipAccessorInitializer>` instead of `Option<RelationshipAccessor>`, which requires providing a way to get `ComponentId` of the counterpart component.
+`ComponentDescriptor::new_with_layout` now takes `Option\<RelationshipAccessorInitializer\>` instead of `Option\<RelationshipAccessor\>`, which requires providing a way to get `ComponentId` of the counterpart component.
 
 ### Change lists
 
@@ -1851,7 +1851,7 @@ In an effort to improve performance by reducing redundant data fetches and simpl
 system parameter validation is now done as part of fetching the data for those system parameters.
 To be more precise:
 
-- `SystemParam::get_param` now returns a `Result<Self::Item<'world, 'state>, SystemParamValidationError>`, instead of simply a `Self::Item<'world, 'state>`.
+- `SystemParam::get_param` now returns a `Result<Self::Item<'world, 'state>, SystemParamValidationError>`, instead of simply a `Self::Item\<'world, 'state\>`.
   - If validation fails, an appropriate `SystemParamValidationError` should be returned.
   - If validation passes, the item should be returned wrapped in `Ok`.
 - `SystemParam::validate_param` has been removed.
@@ -1930,7 +1930,7 @@ unsafe impl SystemParam for MyParam<'_> {
 
 #### Custom `ExclusiveSystemParam` implementations
 
-Similarly, `ExclusiveSystemParam::get_param` now returns a `Result<Self::Item<'s>, SystemParamValidationError>` instead of `Self::Item<'s>`.
+Similarly, `ExclusiveSystemParam::get_param` now returns a `Result<Self::Item<'s>, SystemParamValidationError>` instead of `Self::Item\<'s\>`.
 Existing implementations should wrap their return value in `Ok(...)` and return an appropriate `SystemParamValidationError` if validation fails.
 
 ```rust
@@ -2349,4 +2349,5 @@ Migration steps:
 
 - System font discovery now requires you to enable the `bevy/system_font_discovery` feature. Users on Linux will need the `fontconfig` library for this. On Ubuntu, this can be done using `sudo apt install libfontconfig1-dev`.
 - The various methods for setting the fallback font (such as `set_serif_family`, `set_sans_serif_family` or `set_monospace_family`) now return a `Result`. These will fail if the provided font is not found. By-and-large, you should not need to call these methods: font fallback is handled automatically via `fontique` through `parley`, using the system-provided fallback fonts (but see the above note about system font discovery).
+
 

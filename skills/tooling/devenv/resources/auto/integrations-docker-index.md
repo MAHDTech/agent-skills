@@ -121,7 +121,7 @@ $ DOCKER_CONFIG="$HOME/.config/docker-work" \
 
 The same registry can use different SecretSpec credentials in different Docker configuration directories. Embedded credentials are isolated by both registry and the physical Docker configuration path. Equivalent paths through symlinked directories resolve to the same credential identity. Use the same `DOCKER_CONFIG` value when logging in, logging out, or unconfiguring entries from that file.
 
-> **Use DOCKER\_CONFIG instead of docker —config**
+> **Use DOCKER_CONFIG instead of docker —config**
 >
 > Docker’s `--config \<PATH\>` flag selects a configuration for the Docker process, but Docker does not pass that path to credential helpers. Export `DOCKER_CONFIG=\<PATH\>` instead so `docker-credential-secretspec` can identify the matching managed credential. Using only `docker --config \<PATH\>` can find the helper registration while leaving the helper unable to select its credential.
 

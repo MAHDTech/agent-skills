@@ -107,3 +107,5 @@ A discovery result includes:
 > NOT** use it to change their behavior, and **SHOULD NOT** rely on it for
 > security decisions.
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -8,7 +8,7 @@
 
 The terminal methods allow Agents to execute shell commands within the Client's environment. These methods enable Agents to run build processes, execute scripts, and interact with command-line tools while providing real-time output streaming and process control.
 
-## Checking Support
+## Checking support
 
 Before attempting to use terminal methods, Agents **MUST** verify that the Client supports this capability by checking the [Client Capabilities](https://agentclientprotocol.com/protocol/v1/initialization.md#client-capabilities) field in the Client's `initialize` request:
 
@@ -28,7 +28,7 @@ Before attempting to use terminal methods, Agents **MUST** verify that the Clien
 
 If `terminal` is `false` or not present, the Agent **MUST NOT** attempt to call any terminal methods.
 
-## Executing Commands
+## Executing commands
 
 The `terminal/create` method starts a command in a new terminal:
 
@@ -102,7 +102,7 @@ The Client returns a Terminal ID immediately without waiting for completion:
 }
 ```
 
-This allows the command to run in the background while the Agent performs other operations.
+The command keeps running in the background while the Agent does other work.
 
 After creating the terminal, the Agent can use the `terminal/wait_for_exit` method to wait for the command to complete.
 
@@ -111,7 +111,7 @@ After creating the terminal, the Agent can use the `terminal/wait_for_exit` meth
 > The Agent **MUST** release the terminal using `terminal/release` when it's no
 > longer needed.
 
-## Embedding in Tool Calls
+## Embedding in tool calls
 
 Terminals can be embedded directly in [tool calls](https://agentclientprotocol.com/protocol/v1/tool-calls.md) to provide real-time output to users:
 
@@ -140,7 +140,7 @@ Terminals can be embedded directly in [tool calls](https://agentclientprotocol.c
 
 When a terminal is embedded in a tool call, the Client displays live output as it's generated and continues to display it even after the terminal is released.
 
-## Getting Output
+## Getting output
 
 The `terminal/output` method retrieves the current terminal output without waiting for the command to complete:
 
@@ -188,7 +188,7 @@ Present only if the command has exited. Contains:
 * `exitCode`: The process exit code (may be null)
 * `signal`: The signal that terminated the process (may be null)
 
-## Waiting for Exit
+## Waiting for exit
 
 The `terminal/wait_for_exit` method returns once the command completes:
 
@@ -225,7 +225,7 @@ The process exit code (may be null if terminated by signal)
 
 The signal that terminated the process (may be null if exited normally)
 
-## Killing Commands
+## Killing commands
 
 The `terminal/kill` method terminates a command without releasing the terminal:
 
@@ -248,7 +248,7 @@ After killing a command, the terminal remains valid and can be used with:
 
 The Agent **MUST** still call `terminal/release` when it's done using it.
 
-### Building a Timeout
+### Building a timeout
 
 Agents can implement command timeouts by combining terminal methods:
 
@@ -261,7 +261,7 @@ Agents can implement command timeouts by combining terminal methods:
    * Include the output in the response to the model
 5. Call `terminal/release` when done
 
-## Releasing Terminals
+## Releasing terminals
 
 The `terminal/release` kills the command if still running and releases all resources:
 
@@ -280,6 +280,13 @@ The `terminal/release` kills the command if still running and releases all resou
 After release the terminal ID becomes invalid for all other `terminal/*` methods.
 
 If the terminal was added to a tool call, the client **SHOULD** continue to display its output after release.
+
+## Security
+
+The Client runs these commands itself, so it is responsible for checking them. A permission request from the Agent does not replace the Client's own checks.
+
+* Clients **SHOULD** require `cwd` to be inside the session's [root set](https://agentclientprotocol.com/protocol/v1/session-setup.md#workspace-root-security) and apply their own permission policy to the full `command`, `args`, and `env`. Clients that approve commands automatically **SHOULD** include `env` in what the policy matches.
+* Clients **SHOULD** display `terminal/output` with terminal control sequences neutralized, so that it cannot write the clipboard, send input or query responses, or open links without user action.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

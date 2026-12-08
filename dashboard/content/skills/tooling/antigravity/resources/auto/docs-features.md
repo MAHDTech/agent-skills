@@ -9,11 +9,11 @@ skill_name = "antigravity"
 
 # Antigravity features
 
-Available on: Antigravity App, Antigravity CLI
+Available on: Antigravity App, Antigravity CLI, Web
 
 The Antigravity App and the Antigravity CLI run the same agent, so most features work on both. This page starts with the features they share, and then covers the features that are specific to the [Antigravity App](#antigravity-app-features) and the [Antigravity CLI](#antigravity-cli-features).
 
-## Features in the App and CLI
+## Features in the app and CLI
 
 Where a feature works differently in the App and the CLI, select your surface in the tabs. Your choice applies to every tab on this page and is remembered across the docs.
 
@@ -32,7 +32,7 @@ Agents work in **projects**, which define the folders an agent can access and th
 
 *   **Default project**: Conversations run in the `default-cli-project` unless you start the CLI with `--project=\<project_id\>` or `--new-project`.
 *   **Resumed conversations**: When you resume a conversation with `/resume` or `--conversation`, the CLI uses that conversation’s project.
-*   **Fork a conversation**: Run `/fork \<project_id\>` to continue a copy of the current conversation in another project.
+*   **Fork a conversation**: Run [`/fork \<project_id\>`](/docs/fork?tab=cli) to continue a copy of the current conversation in another project.
 
 [Learn more about projects](/docs/projects).
 
@@ -47,15 +47,15 @@ By default, agents ask before sensitive actions and limit their file access to y
 
 ### Antigravity CLI
 
-*   **Interactive approvals**: The default `request-review` permission asks before the agent writes files, runs shell commands, or uses web tools, unless one of your allow rules matches. In [`auto` mode](/docs/cli/modes), the CLI approves workspace file edits, runs shell commands inside the [terminal sandbox](/docs/sandbox), and evaluates commands outside the sandbox so only risky or irreversible actions ask for your approval.
+*   **Interactive approvals**: The default `request-review` permission asks before the agent writes files, runs shell commands, or uses web tools, unless one of your allow rules matches. In [`auto` mode](/docs/cli/modes), the CLI approves workspace file edits, allows reading files outside your workspace (`v1.5.14+`), runs shell commands inside the [terminal sandbox](/docs/sandbox), and evaluates commands outside the sandbox so only risky or irreversible actions ask for your approval.
 *   **Terminal sandbox**: The [terminal sandbox](/docs/sandbox) is off by default. Turn it on with `enableTerminalSandbox` in `settings.json` or the `--sandbox` flag. `auto` mode turns it on automatically.
-*   **Files outside your workspace**: The agent asks before it reads or edits files outside your workspace folders. To treat those files like workspace files, turn on `allowNonWorkspaceAccess`.
+*   **Files outside your workspace**: In `auto` mode (`v1.5.14+`), the agent can read files outside your workspace folders without prompting (subject to your `ask` and `deny` rules, protected configuration files, and organization policies), and asks before creating or editing files outside your workspace. In other modes, the agent asks before reading or editing files outside your workspace unless you turn on `allowNonWorkspaceAccess`.
 
 [Learn more about permissions](/docs/permissions) and [the terminal sandbox](/docs/sandbox).
 
 ### Orchestrator
 
-Select **Orchestrator (Carbon)** or **Orchestrator (Argon)** in the model selector (or with `/model` in the CLI) to get the quality of a larger planner model with faster turnaround and fewer tokens used. The planner (Gemini 4 Carbon or Gemini 4 Argon) explores the codebase, plans the work, and reviews progress, while Gemini 4 Hydrogen carries out the edits, builds, and test runs, handing control back to the planner whenever the plan needs repair. Google AI Ultra includes both options, and Google AI Pro (paid plans, or trials with eligible premium devices) includes **Orchestrator (Argon)**.
+Select **Orchestrator** in the model selector (or with `/model` in the CLI) to get the quality of a larger planner model with faster turnaround and fewer tokens used. The planner explores the codebase, plans the work, and reviews progress, while a faster executor model (such as Gemini 4 Hydrogen) carries out the searches, edits, builds, and test runs, handing control back to the planner whenever the plan needs repair. On Google AI Ultra and Google AI Pro, you can customize your default **Orchestrator Model** and **Executor Model** in the Antigravity App under **Settings** > **Models** > **Orchestrator Settings** or pick a planner for a single conversation from the **Orchestrator** submenu, and step the **Planner** bar on the **Orchestrator** row in `/model` in the CLI; in Gemini Enterprise, Orchestrator only runs Gemini 4 Carbon paired with Gemini 4 Hydrogen (custom role selection isn’t available). Orchestrator is available on Google AI Ultra, Google AI Pro (paid plans, or trials with eligible premium devices), and [Gemini Enterprise](/docs/enterprise#supported-models-in-gemini-enterprise).
 
 [Learn more about Orchestrator](/docs/models#orchestrator).
 
@@ -77,7 +77,7 @@ In the side panel’s **Overview**, open **Subagents** and select a subagent to 
 
 ### Dynamic Workflows
 
-Run `/run-workflow \<task\>` to have the agent write a short Python script that orchestrates many agents, such as one reviewer per changed file or a test-then-fix pipeline. You approve the script, follow its phases and agents live, and can save the script to run it again later. Available on Google AI Pro and Google AI Ultra plans.
+Run `/run-workflow \<task\>` to have the agent write a short Python script that orchestrates many agents, such as one reviewer per changed file or a test-then-fix pipeline. You approve the script, follow its phases and agents live, and can save the script to run it again later.
 
 [Learn more about Dynamic Workflows](/docs/dynamic-workflows).
 
@@ -94,13 +94,13 @@ Let the `browser` subagent open pages, click through flows, inspect console and 
 ### Antigravity CLI
 
 *   **On-demand via `/browser`**: Run [`/browser`](/docs/commands/browser) to drive local Google Chrome (`v144+`) through Chrome DevTools MCP in an isolated subagent context.
-*   **DevTools profiling and recordings**: Capture screenshots, console and network logs, performance traces, Lighthouse audits, and optional WebM session recordings.
+*   **DevTools profiling and recordings**: Capture screenshots, console and network logs, performance traces, Lighthouse audits, and optional MP4 session recordings.
 
 [Learn more about browser use](/docs/browser).
 
 ### Slash commands
 
-Type `/` in the App’s message box or the CLI’s prompt box to run commands such as [`/plan`](/docs/plan), [`/grill-me`](/docs/commands/grill-me), [`/goal`](/docs/commands/goal), [`/boost`](/docs/boost), [`/schedule`](/docs/commands/schedule), [`/swarm`](/docs/swarm), and [`/teamwork`](/docs/teamwork). Some commands are available on only one surface, and `/boost`, `/swarm`, and `/teamwork` require a paid plan.
+Type `/` in the App’s message box or the CLI’s prompt box to run commands such as [`/plan`](/docs/plan), [`/grill-me`](/docs/commands/grill-me), [`/goal`](/docs/commands/goal), [`/boost`](/docs/boost), [`/schedule`](/docs/commands/schedule), [`/swarm`](/docs/swarm), and [`/teamwork`](/docs/teamwork). Some commands are available on only one surface, and `/boost` and `/teamwork` require a paid plan.
 
 [Browse all slash commands](/docs/slash-commands).
 
@@ -165,19 +165,21 @@ In **Settings**, open **Application** and turn on **Enable Remote Control**. You
 
 Remote Agents run your agent sessions and tools in an isolated, Google-managed remote environment so tasks continue executing even when your local machine is asleep or offline:
 
-*   **Remote workspaces and resources**: Create remote projects connected to GitHub repositories, Google Drive files, and uploaded files.
+*   **Workspaces and resources**: Connect projects to GitHub repositories, Google Drive files, and uploaded files, and connect [Marketplace plugins](/docs/marketplace) such as GitHub, Google Workspace apps, and partner integrations.
+*   **Repeatable environments, credentials, and skills**: Configure setup scripts via `/env-setup` (`.agents/environment.json` or **Project Settings** > **Environment**), store global or per-project **Network secrets** and **Environment variables**, and use repository rules (`AGENTS.md` / `GEMINI.md`), `.agents/skills`, and uploaded personal skills.
+*   **Source control, terminal, previews, browser, and automations**: Stage, commit, and push Git changes, open an interactive terminal, inspect live app and interactive HTML previews, run browser automation, schedule recurring automations, and coordinate parallel `/swarm` teams.
 *   **Access from anywhere**: Start and monitor remote conversations from the Antigravity App, the Antigravity CLI, or any desktop or mobile browser at [antigravity.google.com](https://antigravity.google.com).
-*   **Availability**: Available to **Google AI Pro** and **Google AI Ultra** subscribers signed in with a personal Google Account.
+*   **Availability**: Available to **Google AI Pro** and **Google AI Ultra** subscribers signed in with a personal Google Account (rolling out gradually).
 
 To start a remote conversation:
 
 ### Antigravity App
 
-In the left sidebar, click **+** next to **Projects** and select **New Remote Project**, or open [antigravity.google.com](https://antigravity.google.com) in any browser.
+In the left sidebar, click the new-project button next to **Projects** to create a remote project, or open [antigravity.google.com](https://antigravity.google.com) in any browser.
 
 ### Antigravity CLI
 
-Start the CLI with the `--remote-agent` flag. Add `--project` to open a specific remote project, and run `/projects` to create remote projects and attach resources.
+Start the CLI with `agy --remote-agent`. Add `--project` to open a specific project, and run `/projects` to create projects and attach resources.
 
 [Learn more about Remote Agents](/docs/remote-agents).
 
@@ -188,6 +190,7 @@ Extend what the agent knows and can do. These customizations work in both the Ap
 *   **[Skills](/docs/skills)**: Give the agent folders of instructions, each with a `SKILL.md` file, that it follows when working on specific tasks.
 *   **[Rules](/docs/rules)**: Set persistent instructions, coding standards, and architectural constraints that apply to every conversation.
 *   **[MCP servers](/docs/mcp)**: Connect the agent to local developer tools, databases, and remote APIs through the Model Context Protocol.
+*   **[MCP Apps](/docs/mcp-apps)**: Extend MCP tools with interactive HTML views in the Antigravity App while running the same tools as plain-text MCP tools in the Antigravity CLI.
 
 ### JSON hooks
 
@@ -224,6 +227,16 @@ With a personal Google Account, switch between the **Knowledge Work** layout (fo
 
 Start quick, one-off conversations outside of any project. These sessions run in a local scratch folder. They have their own settings and permissions in addition to inheriting from global permissions.
 
+### Connect over SSH
+
+Open a remote 64-bit Linux machine in a dedicated **`(SSH: \<host\>)`** window over OpenSSH (`v2.33.0+`):
+
+*   **Automatic setup**: Click **Create New Project** (**+**) next to **Projects** and select **SSH Host…**, or run **Connect to SSH Host…** from the command palette. Antigravity installs its remote server automatically using your `~/.ssh/config`, keys, and `ProxyJump` hosts.
+*   **Remote execution**: Projects, Git worktrees, agents, terminals, the [terminal sandbox](/docs/sandbox), and `~/.gemini/` customizations run on the host.
+*   **Persistent agents**: Closing the window disconnects SSH while keeping running agents active until you reconnect or run **Stop SSH Server…**.
+
+[Learn more about connecting over SSH](/docs/ssh).
+
 ### Search and command palette
 
 Press Cmd + K (macOS) or Ctrl + K (Windows and Linux) to search past conversations by title, project, and full text, including your prompts and the agent’s responses. The same command palette also finds files in your project, runs app commands, and starts a conversation in another project.
@@ -235,6 +248,12 @@ Press Cmd + K (macOS) or Ctrl + K (Windows and Linux) to search past conversatio
 Open artifacts, files, diffs, terminals, subagent conversations, and web pages as tabs in the side panel, next to your conversation. The **Overview** panel at the top right of each conversation lists the changes, artifacts, subagents, and links that the conversation produced, so you can open any of them in one click. To work in two conversations at once, split the window.
 
 [Learn more about the side panel and the Overview panel](/docs/side-panel).
+
+### MCP Apps
+
+Plugins and MCP servers can attach interactive HTML views to MCP tools using the open MCP Apps extension (SEP-1865). Views render inline in chat, in the side panel beside your conversation, full-page from the left sidebar, or as custom file viewers and editors for specific file extensions, while running inside an isolated iframe with a strict Content Security Policy.
+
+[Learn more about MCP Apps](/docs/mcp-apps).
 
 ### Voice mode
 

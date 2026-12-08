@@ -35,15 +35,11 @@ true
 
 ### services.varnish.package
 
-Which Varnish package to use.
+Which Varnish or Vinyl Cache package to use.
 
 *Type:* package
 
-*Default:*
-
-```nix
-pkgs.varnish
-```
+*Default:* `pkgs.varnish` when available, otherwise `pkgs.vinyl-cache`
 
 *Declared by:*
 

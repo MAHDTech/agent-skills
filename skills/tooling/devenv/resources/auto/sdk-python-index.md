@@ -74,6 +74,14 @@ typed = Secrets.from_dict(resolved.fields())
 print(typed.database_url)  # typed str
 ```
 
+## Files (`as_path`)
+
+**Changed in version 0.22**
+
+`as_path` uses private temporary files. SDK cleanup releases visible files and hidden composition dependencies (0.22+). Files must be explicitly cleaned up; they are not removed automatically on process exit. See [file delivery and lifetimes](/reference/configuration/#as_path-option).
+
+Keep the result alive while consuming its paths, and call the SDK’s cleanup method afterward. Temporary files remain until explicit cleanup.
+
 ## Native library
 
 The resolver is statically linked into a pyo3 extension (`secretspec._native`, built from the `secretspec-py-native` crate) using pyo3’s `abi3-py39` feature, so the published `cp39-abi3` wheel is self-contained — there is no separate `cdylib` to locate and no runtime dlopen.

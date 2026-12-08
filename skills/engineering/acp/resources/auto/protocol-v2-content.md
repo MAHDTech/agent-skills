@@ -6,7 +6,7 @@
 
 > Understanding content blocks in the Agent Client Protocol
 
-Content blocks represent displayable information that flows through the Agent Client Protocol. They provide a structured way to handle various types of user-facing content—whether it's text from language models, images for analysis, or embedded resources for context.
+A content block is one piece of user-facing content: text, an image, audio, a link to a resource, or an embedded resource.
 
 Content blocks appear in:
 
@@ -14,17 +14,37 @@ Content blocks appear in:
 * Language model output reported through [`session/update`](https://agentclientprotocol.com/protocol/v2/prompt-lifecycle#3-agent-reports-output) notifications as message updates or streamed chunks
 * Progress updates and results from [tool calls](https://agentclientprotocol.com/protocol/v2/tool-calls.md), including streamed tool-call content chunks
 
-## Content Types
+## Plain text and Markdown
 
-The Agent Client Protocol uses the same `ContentBlock` structure as the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/specification/2026-07-28/schema#contentblock).
+Display strings are plain text unless the field specifies Markdown. Clients **SHOULD NOT** render plain-text fields as Markdown. These include tool call and session titles, command and config option names, labels, input hints, and error messages. For example, the underscores in a tool call title of `Read /work/_draft_.md` are part of the filename, not emphasis.
 
-This design choice enables Agents to seamlessly forward content from MCP tool outputs without transformation.
+When displaying the following fields, Clients **SHOULD** render them as [CommonMark](https://spec.commonmark.org/) and **MAY** support [GitHub Flavored Markdown](https://github.github.com/gfm/) extensions such as tables:
 
-Content block `type` values can be custom or future variants when the receiver can preserve or display them generically. Custom content block types **MUST** begin with `_`. Unknown non-underscore content block types are reserved for future ACP variants.
+* `text` in a [text content block](#text-content), wherever the block appears.
+* `content` in a [plan entry](https://agentclientprotocol.com/protocol/v2/agent-plan.md#plan-entries) or a [Markdown plan](https://agentclientprotocol.com/protocol/v2/agent-plan.md#markdown-plans).
+* `description` on an [authentication method](https://agentclientprotocol.com/protocol/v2/authentication.md#authentication-method-types), a [command](https://agentclientprotocol.com/protocol/v2/slash-commands.md), a [config option or one of its select values](https://agentclientprotocol.com/protocol/v2/session-config-options.md), a [permission request](https://agentclientprotocol.com/protocol/v2/tool-calls.md#requesting-permission), or a [subagent](https://agentclientprotocol.com/protocol/v2/subagents.md).
 
-### Text Content
+The `description` of a [notice](https://agentclientprotocol.com/protocol/v2/prompt-lifecycle.md#session-notices), a [resource link](#resource-link), an [elicitation form, property, or option](https://agentclientprotocol.com/protocol/v2/elicitation.md#form-mode), or an [account](https://agentclientprotocol.com/protocol/v2/authentication.md#accounts) reported by `auth/status` is plain text. See [Rendering Agent content](https://agentclientprotocol.com/protocol/v2/security.md#rendering-agent-content) for handling raw HTML and links when displaying Markdown.
 
-Plain text messages form the foundation of most interactions.
+Payloads have their own formats. An embedded resource's `text` is the resource itself, a diff's `patch.text` is in the format named by `patch.format`, and terminal output carries bytes. None of these is a text content block.
+
+## Content types
+
+Content from the Agent is untrusted. See [Rendering Agent Content](https://agentclientprotocol.com/protocol/v2/security.md#rendering-agent-content) and [URIs and Remote Resources](https://agentclientprotocol.com/protocol/v2/security.md#uris-and-remote-resources).
+
+ACP's `ContentBlock` is compatible with, and a superset of, the [Model Context Protocol (MCP) 2026-07-28 `ContentBlock`](https://modelcontextprotocol.io/specification/2026-07-28/schema#contentblock), so Agents can forward content from MCP tool outputs unchanged. ACP adds an optional `uri` on image content, `_meta` on icons and annotations, extensible `Role` and `IconTheme` values, and the open `type` fallback described below.
+
+A content type from a later MCP revision that ACP doesn't define isn't forwarded as is. Agents convert it to a supported type, such as an embedded resource, or omit it.
+
+Content block `type` values can be custom or future variants when the receiver can preserve or display them generically. Custom content block types **MUST** begin with `_`. Unknown non-underscore content block types are reserved for future ACP variants. In prompts, Clients send only baseline content types (`text` and `resource_link`) and content types the Agent advertised, including custom types advertised through a [custom capability](https://agentclientprotocol.com/protocol/v2/extensibility.md#advertising-custom-capabilities), and Agents **MUST** reject others with `-32602`.
+
+When displaying Agent output, Clients **SHOULD** show text content. For image, audio, resource, and resource link content they can't render, Clients **SHOULD** show a placeholder with whatever identifies it, such as its name, title, URI, or MIME type, and **SHOULD NOT** drop it silently. Agents that need content to reach the user in a particular form **SHOULD** also include it as text.
+
+`annotations` are hints with [MCP semantics](https://modelcontextprotocol.io/specification/2026-07-28/schema#annotations). In `audience`, `user` means the person using the Client and `assistant` means the Agent's model. `priority` ranges from 0 (least important) to 1 (most important). `lastModified` is the time the underlying resource was last modified, as an ISO 8601 string such as `2025-01-12T15:00:58Z`. Clients **MAY** collapse or hide content whose `audience` doesn't include `user`, which is an exception to the display rule above.
+
+### Text content
+
+Adjacent text blocks form one continuous text. Clients **SHOULD** join them without a separator before rendering. This applies wherever text blocks appear, including in user and Agent messages, thoughts, tool-call content, and compaction summaries.
 
 ```json theme={null}
 {
@@ -37,14 +57,15 @@ All Agents **MUST** support text content blocks when included in prompts.
 
 **text** `string` *required*
 
-The text content to display
+The text to display. It can be plain text or
+[Markdown](#plain-text-and-markdown).
 
 **annotations** `Annotations`
 
 Optional metadata about how the content should be used or displayed. [Learn
 more](https://modelcontextprotocol.io/specification/2026-07-28/schema#annotations).
 
-### Image Content 
+### Image content 
 
 Images can be included for visual context or analysis.
 
@@ -52,13 +73,13 @@ Images can be included for visual context or analysis.
 {
   "type": "image",
   "mimeType": "image/png",
-  "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB..."
+  "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
 }
 ```
 
  Requires the `image` [prompt
-capability](https://agentclientprotocol.com/protocol/v2/initialization.md#prompt-capabilities) when included in
-prompts.
+capability](https://agentclientprotocol.com/protocol/v2/initialization.md#session-prompt-capabilities) when
+included in prompts.
 
 **data** `string` *required*
 
@@ -77,7 +98,7 @@ Optional URI reference for the image source
 Optional metadata about how the content should be used or displayed. [Learn
 more](https://modelcontextprotocol.io/specification/2026-07-28/schema#annotations).
 
-### Audio Content 
+### Audio content 
 
 Audio data for transcription or analysis.
 
@@ -85,13 +106,13 @@ Audio data for transcription or analysis.
 {
   "type": "audio",
   "mimeType": "audio/wav",
-  "data": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAAB..."
+  "data": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
 }
 ```
 
  Requires the `audio` [prompt
-capability](https://agentclientprotocol.com/protocol/v2/initialization.md#prompt-capabilities) when included in
-prompts.
+capability](https://agentclientprotocol.com/protocol/v2/initialization.md#session-prompt-capabilities) when
+included in prompts.
 
 **data** `string` *required*
 
@@ -106,7 +127,7 @@ The MIME type of the audio (e.g., "audio/wav", "audio/mp3")
 Optional metadata about how the content should be used or displayed. [Learn
 more](https://modelcontextprotocol.io/specification/2026-07-28/schema#annotations).
 
-### Embedded Resource 
+### Embedded resource 
 
 Complete resource contents embedded directly in the message.
 
@@ -123,17 +144,17 @@ Complete resource contents embedded directly in the message.
 
 This is the preferred way to include context in prompts, such as when using @-mentions to reference files or other resources.
 
-By embedding the content directly in the request, Clients can include context from sources that the Agent may not have direct access to.
+By embedding the content directly in the request, Clients can include context from sources that the Agent might not have direct access to.
 
  Requires the `embeddedContext` [prompt
-capability](https://agentclientprotocol.com/protocol/v2/initialization.md#prompt-capabilities) when included in
-prompts.
+capability](https://agentclientprotocol.com/protocol/v2/initialization.md#session-prompt-capabilities) when
+included in prompts.
 
 **resource** `EmbeddedResourceResource` *required*
 
 The embedded resource contents, which can be either:
 
-**Text Resource**
+**Text resource**
 
 **uri** `string` *required*
 
@@ -141,13 +162,14 @@ The URI identifying the resource
 
 **text** `string` *required*
 
-The text content of the resource
+The contents of the resource. Its `mimeType`, when provided, describes the
+format, for example `text/plain` or `text/markdown`.
 
 **mimeType** `string`
 
 Optional MIME type of the text content
 
-**Blob Resource**
+**Blob resource**
 
 **uri** `string` *required*
 
@@ -166,9 +188,11 @@ Optional MIME type of the blob
 Optional metadata about how the content should be used or displayed. [Learn
 more](https://modelcontextprotocol.io/specification/2026-07-28/schema#annotations).
 
-### Resource Link
+### Resource link
 
-References to resources that the Agent can access.
+References to resources that the receiver may be able to read.
+
+All Agents **MUST** support resource links when included in prompts.
 
 ```json theme={null}
 {
@@ -193,7 +217,7 @@ The URI of the resource
 
 **name** `string` *required*
 
-A human-readable name for the resource
+A human-readable name for the linked resource, in plain text
 
 **mimeType** `string`
 
@@ -201,16 +225,18 @@ The MIME type of the resource
 
 **title** `string`
 
-Optional display title for the resource
+Optional plain-text title for displaying the resource to users
 
 **description** `string`
 
-Optional description of the resource contents
+Optional human-readable description shown with the link. It describes the
+resource contents in plain text.
 
 **icons** `Icon[]`
 
 Optional icons Clients can display for this resource. Each icon requires a
-`src` URI and may include `mimeType`, `sizes`, and `theme`.
+`src` URI and may include `mimeType`, `sizes`, and `theme`. `theme` names the
+background the icon is designed for: `light` or `dark`.
 
 **size** `integer`
 

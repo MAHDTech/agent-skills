@@ -6,9 +6,9 @@
 
 > Discovering existing sessions
 
-The `session/list` method allows Clients to discover sessions known to an Agent. Clients can use this to display session history and switch between sessions.
+The `session/list` method returns the sessions an Agent knows about. Clients use it to show session history and let users switch between sessions.
 
-Agents can also push session metadata updates to Clients in real-time via the `session_info_update` notification, keeping session titles and metadata in sync without polling.
+Agents can also send a `session_info_update` notification when a session's title or metadata changes, so Clients don't have to poll.
 
 Before listing sessions, Clients **MUST** first complete the [initialization](https://agentclientprotocol.com/protocol/v1/initialization.md) phase to verify the Agent supports this capability.
 
@@ -31,7 +31,7 @@ sequenceDiagram
     Note over Client,Agent: Ready for prompts
 ```
 
-## Checking Support
+## Checking support
 
 Before attempting to list sessions, Clients **MUST** verify that the Agent supports this capability by checking the `sessionCapabilities.list` field in the `initialize` response:
 
@@ -62,7 +62,7 @@ additional workspace roots for listed sessions.
 > can remove sessions from future `session/list` results with
 > [`session/delete`](https://agentclientprotocol.com/protocol/v1/session-delete).
 
-## Listing Sessions
+## Listing sessions
 
 Clients discover existing sessions by calling the `session/list` method with optional filtering and pagination parameters:
 
@@ -110,7 +110,7 @@ The Agent **MUST** respond with a list of sessions and optional pagination metad
       },
       {
         "sessionId": "sess_xyz789ghi012",
-        "cwd": "/home/user/another-project",
+        "cwd": "/home/user/project",
         "title": "Debug authentication flow",
         "updatedAt": "2025-10-28T16:45:30Z"
       },
@@ -142,10 +142,10 @@ Working directory for the session. Always an absolute path.
 **additionalDirectories** `string[]`
 
 If the Agent advertises `sessionCapabilities.additionalDirectories`, it
-MAY include this field to report the complete ordered additional-root list
+**MAY** include this field to report the complete ordered additional-root list
 associated with the listed session. Omitted and empty values are
 equivalent: this `SessionInfo` response reports no additional roots.
-Clients MUST NOT merge this field with prior values or infer additional
+Clients **MUST NOT** merge this field with prior values or infer additional
 roots from agent-specific state.
 
 **title** `string`
@@ -172,11 +172,11 @@ When no sessions match the criteria, the Agent **MUST** return an empty `session
 `session/list` uses cursor-based pagination. The request includes an optional `cursor`, and the response includes `nextCursor` when more results are available.
 
 * Clients **MUST** treat a missing `nextCursor` as the end of results
-* Clients **MUST** treat cursors as opaque tokens — do not parse, modify, or persist them
-* Agents **SHOULD** return an error if the cursor is invalid
+* Clients **MUST** treat cursors as opaque tokens, which means not parsing, modifying, or persisting them
+* Agents **SHOULD** return `-32602` if the cursor is invalid
 * Agents **SHOULD** enforce reasonable page sizes internally
 
-## Updating Session Metadata
+## Updating session metadata
 
 Agents can update session metadata in real-time by sending a `session_info_update` notification via `session/update`. This follows the same pattern as other session notifications like [`available_commands_update`](https://agentclientprotocol.com/protocol/v1/slash-commands) and [`current_mode_update`](https://agentclientprotocol.com/protocol/v1/session-modes).
 
@@ -198,7 +198,7 @@ Agents can update session metadata in real-time by sending a `session_info_updat
 }
 ```
 
-All fields are optional. Only include fields that have changed — omitted fields are left unchanged.
+All fields are optional. Only include fields that have changed. Omitted fields are left unchanged.
 
 **title** `string | null`
 
@@ -218,9 +218,9 @@ immutable after session setup, and ACP does not currently define mid-session
 mutation for `additionalDirectories`. Agents typically send this notification
 after the first meaningful exchange to auto-generate a title.
 
-## Interaction with Other Session Methods
+## Interaction with other session methods
 
-`session/list` is a discovery mechanism only — it does **not** restore or modify sessions:
+`session/list` only discovers sessions. It does **not** restore or modify them:
 
 1. Client calls `session/list` to discover available sessions
 2. User selects a session from the list

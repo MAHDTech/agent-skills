@@ -328,3 +328,5 @@ This proposal builds upon and complements existing MCP security measures:
 * Follows Security Best Practices regarding token handling
 * Maintains separation of concerns between client-server and server-third-party authorization
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

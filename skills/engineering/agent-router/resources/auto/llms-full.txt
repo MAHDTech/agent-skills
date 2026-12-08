@@ -137,6 +137,15 @@ and can also front self-hosted models (Ollama, vLLM) and MCP servers. See
 [aigw run](../cli/run.md) for provider auto-configuration, MCP gateway mode, and
 custom configuration files.
 
+## Call models from Python
+
+Building an agent in Python? The [Python SDK](../python-sdk.md) runs Agent
+Router for you: `pip install theagentrouter`, then call OpenAI, Anthropic,
+Gemini, Bedrock and other providers' models with LiteLLM's API. On macOS (Apple
+silicon) and recent Linux, the first call starts a local router; elsewhere, and
+later in production, the same code points at a shared Agent Router with two
+environment variables.
+
 ## Deploy on Kubernetes
 
 For production, Agent Router runs as a control plane on Envoy Gateway in your
@@ -303,16 +312,16 @@ Ensure you're using a clean Envoy Gateway deployment. If you have an existing En
 
 **Version Requirements:**
 
-Agent Router requires Envoy Gateway version 1.9.2 or higher. For the best experience while trying out AI Gateway, we recommend using the latest version as shown in the commands below.
+Agent Router requires Envoy Gateway version 1.10.0 or higher. For the best experience while trying out AI Gateway, we recommend using the latest version as shown in the commands below.
 
 Agent Router is built on top of Envoy Gateway. Install it using Helm and wait for the deployment to be ready.
 
 ```shell
 helm upgrade -i eg oci://docker.io/envoyproxy/gateway-helm \
-    --version v1.9.2 \
+    --version v1.10.0 \
     --namespace envoy-gateway-system \
     --create-namespace \
-    -f https://raw.githubusercontent.com/theagentrouter/agent-router/main/manifests/envoy-gateway-values.yaml
+    -f https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/manifests/envoy-gateway-values.yaml
 
 kubectl wait --timeout=2m -n envoy-gateway-system deployment/envoy-gateway --for=condition=Available
 ```
@@ -327,20 +336,20 @@ Depending on the additional features you want (like rate limiting or InferencePo
 Currently, supported addons are:
 
 - [**Rate Limiting**](../capabilities/traffic/usage-based-ratelimiting.md):
-  https://github.com/theagentrouter/agent-router/blob/main/examples/token_ratelimit/envoy-gateway-values-addon.yaml
+  https://github.com/theagentrouter/agent-router/blob/v1.3.0/examples/token_ratelimit/envoy-gateway-values-addon.yaml
 - [**InferencePool**](../capabilities/inference/index.md):
-  https://github.com/theagentrouter/agent-router/blob/main/examples/inference-pool/envoy-gateway-values-addon.yaml
+  https://github.com/theagentrouter/agent-router/blob/v1.3.0/examples/inference-pool/envoy-gateway-values-addon.yaml
 
 For example, to install with all addons enabled, run:
 
 ```shell
 helm upgrade -i eg oci://docker.io/envoyproxy/gateway-helm \
-    --version v1.9.2 \
+    --version v1.10.0 \
     --namespace envoy-gateway-system \
     --create-namespace \
-    -f https://raw.githubusercontent.com/theagentrouter/agent-router/main/manifests/envoy-gateway-values.yaml \
-    -f https://raw.githubusercontent.com/theagentrouter/agent-router/main/examples/token_ratelimit/envoy-gateway-values-addon.yaml \
-    -f https://raw.githubusercontent.com/theagentrouter/agent-router/main/examples/inference-pool/envoy-gateway-values-addon.yaml
+    -f https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/manifests/envoy-gateway-values.yaml \
+    -f https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/token_ratelimit/envoy-gateway-values-addon.yaml \
+    -f https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/inference-pool/envoy-gateway-values-addon.yaml
 ```
 
 ---
@@ -363,7 +372,7 @@ First, install the CRD Helm chart (`ai-gateway-crds-helm`) which manages all Cus
 
 ```shell
 helm upgrade -i aieg-crd oci://docker.io/envoyproxy/ai-gateway-crds-helm \
-    --version v1.2.1 \
+    --version v1.3.0 \
     --namespace envoy-ai-gateway-system \
     --create-namespace
 ```
@@ -374,7 +383,7 @@ After the CRDs are installed, install the AI Gateway Helm chart:
 
 ```shell
 helm upgrade -i aieg oci://docker.io/envoyproxy/ai-gateway-helm \
-    --version v1.2.1 \
+    --version v1.3.0 \
     --namespace envoy-ai-gateway-system \
     --create-namespace
 
@@ -386,7 +395,7 @@ Note that you are browsing the documentation for the main branch version of Agen
 We highly recommend you replace `v0.0.0-latest` with `v0.0.0-${commit hash of https://github.com/theagentrouter/agent-router}` to pin to a specific version.
 Otherwise, the controller will be installed with the latest version at the time of installation, which can be unstable over time due to ongoing development (the latest container tags are overwritten).
 
-> If you are experiencing network issues with `docker.io`, you can install the helm charts from the code repo [ai-gateway-crds-helm](https://github.com/theagentrouter/agent-router/tree/main/manifests/charts/ai-gateway-crds-helm) and [ai-gateway-helm](https://github.com/theagentrouter/agent-router/tree/main/manifests/charts/ai-gateway-helm) instead.
+> If you are experiencing network issues with `docker.io`, you can install the helm charts from the code repo [ai-gateway-crds-helm](https://github.com/theagentrouter/agent-router/tree/v1.3.0/manifests/charts/ai-gateway-crds-helm) and [ai-gateway-helm](https://github.com/theagentrouter/agent-router/tree/v1.3.0/manifests/charts/ai-gateway-helm) instead.
 
 **Verify Installation:**
 
@@ -403,8 +412,8 @@ kubectl get pods -n envoy-ai-gateway-system
 If you installed AI Gateway with only `ai-gateway-helm` previously, first install the CRD chart with `--take-ownership` to transfer CRD ownership, then upgrade the main chart:
 
 ```shell
-helm upgrade -i aieg-crd oci://docker.io/envoyproxy/ai-gateway-crds-helm --version v1.2.1 --namespace envoy-ai-gateway-system --take-ownership
-helm upgrade -i aieg oci://docker.io/envoyproxy/ai-gateway-helm --version v1.2.1 --namespace envoy-ai-gateway-system
+helm upgrade -i aieg-crd oci://docker.io/envoyproxy/ai-gateway-crds-helm --version v1.3.0 --namespace envoy-ai-gateway-system --take-ownership
+helm upgrade -i aieg oci://docker.io/envoyproxy/ai-gateway-helm --version v1.3.0 --namespace envoy-ai-gateway-system
 ```
 
 ## Next Steps
@@ -431,7 +440,7 @@ For Windows users, note that you are able to use Windows Subsystem for Linux (WS
 Let's start by deploying a basic AI Gateway setup that includes a test backend:
 
 ```shell
-kubectl apply -f https://raw.githubusercontent.com/theagentrouter/agent-router/main/examples/basic/basic.yaml
+kubectl apply -f https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/basic/basic.yaml
 ```
 
 Wait for the Gateway pod to be ready:
@@ -715,6 +724,7 @@ In this getting started guide you'll find quickstart setups to connect to the fo
 
 - [Tetrate Agent Router Service (TARS)](./tars.md) - Connect to Tetrate Agent Router Service's models
 - [Bitdeer AI](./bitdeer.md) - Connect to Bitdeer AI's OpenAI-compatible inference models
+- [Grokified](./grokified.md) - Connect to Grok models through Grokified's OpenAI-compatible API
 - [OpenAI](./openai.md) - Connect to OpenAI's GPT models
 - [Anthropic](./anthropic.md) - Connect to Anthropic's Claude models
 - [AWS Bedrock](./aws-bedrock.md) - Access AWS Bedrock's suite of foundation models
@@ -744,6 +754,7 @@ Choose your provider to get started:
 
 - [Connect Tetrate Agent Router Service (TARS)](./tars.md)
 - [Connect Bitdeer AI](./bitdeer.md)
+- [Connect Grokified](./grokified.md)
 - [Connect OpenAI](./openai.md)
 - [Connect Anthropic](./anthropic.md)
 - [Connect AWS Bedrock](./aws-bedrock.md)
@@ -774,7 +785,7 @@ Ensure you have followed the steps in [Connect Providers](../connect-providers/)
 ### 1. Download configuration template
 
 ```shell
-curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/main/examples/basic/openai.yaml
+curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/basic/openai.yaml
 ```
 
 ### 2. Configure OpenAI Credentials
@@ -974,7 +985,7 @@ The Pod Identity association should reference:
 **Step 2: Apply AI Gateway configuration**
 
 ```shell
-kubectl apply -f https://raw.githubusercontent.com/theagentrouter/agent-router/main/examples/basic/aws-pod-identity.yaml
+kubectl apply -f https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/basic/aws-pod-identity.yaml
 
 kubectl wait pods --timeout=2m \
 -l gateway.envoyproxy.io/owning-gateway-name=envoy-ai-gateway-basic \
@@ -1012,7 +1023,7 @@ The trust policy should allow the ServiceAccount `system:serviceaccount:envoy-ga
 **Step 2: Download and configure**
 
 ```shell
-curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/main/examples/basic/aws-irsa.yaml
+curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/basic/aws-irsa.yaml
 ```
 
 Edit `aws-irsa.yaml` and replace `ACCOUNT_ID` with your AWS account ID in the ServiceAccount annotation:
@@ -1050,7 +1061,7 @@ Static credentials are not recommended for production. Use EKS Pod Identity or I
 **Step 1: Download and configure**
 
 ```shell
-curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/main/examples/basic/aws.yaml
+curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/basic/aws.yaml
 ```
 
 Edit `aws.yaml` and replace the credential placeholders:
@@ -1325,7 +1336,7 @@ Before you begin, you'll need:
 ### 1. Download configuration template
 
 ```shell
-curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/main/examples/basic/azure_openai.yaml
+curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/basic/azure_openai.yaml
 ```
 
 ### 2. Configure Azure Credentials
@@ -1485,7 +1496,7 @@ Service account key files should be avoided in production when possible. Use ADC
 ### 1. Download configuration template
 
 ```shell
-curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/main/examples/basic/gcp_vertex.yaml
+curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/basic/gcp_vertex.yaml
 ```
 
 ### 2. Configure GCP Credentials
@@ -1661,7 +1672,7 @@ Ensure you have followed the steps in [Connect Providers](../connect-providers/)
 ### 1. Download configuration template
 
 ```shell
-curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/main/examples/basic/tars.yaml
+curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/basic/tars.yaml
 ```
 
 ### 2. Configure Tetrate Agent Router Service (TARS) Credentials
@@ -1779,7 +1790,7 @@ Ensure you have followed the steps in [Connect Providers](../connect-providers/)
 ### 1. Download configuration template
 
 ```shell
-curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/main/examples/basic/anthropic.yaml
+curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/basic/anthropic.yaml
 ```
 
 ### 2. Configure Anthropic Credentials
@@ -1922,7 +1933,7 @@ Ready to proceed? Ensure you have followed the steps in [Connect Providers](./in
 ### 1. Download configuration template
 
 ```shell
-curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/main/examples/basic/bitdeer.yaml
+curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/basic/bitdeer.yaml
 ```
 
 ### 2. Configure Bitdeer AI Credentials
@@ -2059,6 +2070,166 @@ After configuring Bitdeer AI, return to [Connect Providers](./index.md) to add a
 
 ---
 
+# Connect Grokified
+
+Source: https://theagentrouter.ai/docs/getting-started/connect-providers/grokified
+
+This guide will help you configure Agent Router to work with Grok models through Grokified's OpenAI-compatible API.
+
+## Prerequisites
+
+Before you begin, you'll need:
+
+- A Grokified API key. Sign up at [grokified.com/login](https://grokified.com/login) and create a key in the dashboard. Keys start with `gk_live_` and are shown once.
+- Basic setup completed from the [Basic Usage](../basic-usage.md) guide
+- Basic configuration removed as described in the [Advanced Configuration](./index.md) overview
+
+## Configuration Steps
+
+**Info:**
+Ready to proceed? Ensure you have followed the steps in [Connect Providers](./index.md).
+
+### 1. Download configuration template
+
+```shell
+curl -O https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/basic/grokified.yaml
+```
+
+### 2. Configure Grokified Credentials
+
+Edit the `grokified.yaml` file to replace the Grokified placeholder value:
+
+- Find the section containing `GROKIFIED_API_KEY`
+- Replace it with your actual Grokified API key
+
+**Security Note:**
+Make sure to keep your API key secure and never commit it to version control. The key will be stored in a Kubernetes secret.
+
+### 3. Apply Configuration
+
+Apply the updated configuration and wait for the Gateway pod to be ready. If you already have a Gateway running, the secret credential update will be picked up automatically in a few seconds.
+
+```shell
+kubectl apply -f grokified.yaml
+kubectl wait pods --timeout=2m \
+  -l gateway.envoyproxy.io/owning-gateway-name=envoy-ai-gateway-basic \
+  -n envoy-gateway-system \
+  --for=condition=Ready
+```
+
+The template sends requests to Grokified's OpenAI-compatible endpoint at `https://api.grokified.com/v1`.
+
+### 4. Test the Configuration
+
+You should have set `$GATEWAY_URL` as part of the basic setup before connecting to providers. See the [Basic Usage](../basic-usage.md) page for instructions.
+
+#### Test Chat Completions
+
+```shell
+curl -H "Content-Type: application/json" \
+  -d '{
+    "model": "grok-build-0.1",
+    "messages": [
+      { "role": "user", "content": "Explain what an AI gateway does in one sentence." }
+    ]
+  }' \
+  $GATEWAY_URL/v1/chat/completions
+```
+
+#### Test Streaming
+
+```shell
+curl -N -H "Content-Type: application/json" \
+  -d '{
+    "model": "grok-build-0.1",
+    "messages": [
+      { "role": "user", "content": "Write a short poem about gateways." }
+    ],
+    "stream": true
+  }' \
+  $GATEWAY_URL/v1/chat/completions
+```
+
+## Supported Models
+
+The template configures `grok-build-0.1` (a coding model with a 256K context window) and `grok-4.6` (a general model with a 500K context window). `grok-4.7` is also served, but it needs a Basic or higher Grokified plan: on a prepaid account the API returns a `403` with the code `plan_capability_required`.
+
+See the [Grokified model list](https://grokified.com/docs/models) for the current models, context windows and prices. Grokified charges 50% of the list price on every request, and each non-streaming response carries a `usage.grokified` block with the list price, the amount charged and the remaining balance.
+
+## Troubleshooting
+
+If you encounter issues:
+
+- Verify your API key is correct and active
+- Confirm the requested model ID appears in the [Grokified model list](https://grokified.com/docs/models)
+- Check pod status:
+
+  ```shell
+  kubectl get pods -n envoy-gateway-system
+  ```
+
+- View controller logs:
+
+  ```shell
+  kubectl logs -n envoy-ai-gateway-system deployment/ai-gateway-controller
+  ```
+
+- View External Processor logs:
+
+  ```shell
+  kubectl logs -n envoy-gateway-system \
+    -l gateway.envoyproxy.io/owning-gateway-name=envoy-ai-gateway-basic \
+    -c ai-gateway-extproc
+  ```
+
+Common errors:
+
+- `401`: Invalid API key
+- `402`: Out of credits; top up the Grokified balance
+- `403`: The model needs a higher plan (`plan_capability_required`)
+- `429`: Upstream capacity is busy; retry after the interval in the `Retry-After` header
+
+## Configuring More Models
+
+To use more models, add more matching rules to the `AIGatewayRoute` in `grokified.yaml`. Set each rule's `x-ai-eg-model` header value to a model ID from the [Grokified model list](https://grokified.com/docs/models).
+
+For example, add `grok-4.7` alongside the default models (needs a Basic or higher plan):
+
+```yaml
+apiVersion: aigateway.envoyproxy.io/v1beta1
+kind: AIGatewayRoute
+metadata:
+  name: envoy-ai-gateway-basic-grokified
+  namespace: default
+spec:
+  parentRefs:
+    - name: envoy-ai-gateway-basic
+      kind: Gateway
+      group: gateway.networking.k8s.io
+  rules:
+    - matches:
+        - headers:
+            - type: Exact
+              name: x-ai-eg-model
+              value: grok-build-0.1
+        - headers:
+            - type: Exact
+              name: x-ai-eg-model
+              value: grok-4.6
+        - headers:
+            - type: Exact
+              name: x-ai-eg-model
+              value: grok-4.7
+      backendRefs:
+        - name: envoy-ai-gateway-basic-grokified
+```
+
+## Next Steps
+
+After configuring Grokified, return to [Connect Providers](./index.md) to add another provider.
+
+---
+
 # Agent Router CLI
 
 Source: https://theagentrouter.ai/docs/cli/
@@ -2130,7 +2301,7 @@ This will display the help message for the `aigw` CLI like this:
 ```
 Usage: aigw <command> [flags]
 
-Envoy AI Gateway CLI
+Agent Router CLI
 
 Flags:
   -h, --help    Show context-sensitive help.
@@ -2483,6 +2654,22 @@ focused on retrieval and semantic analysis.
 
 See [docker-compose-otel.yaml][docker-compose-otel.yaml] for a complete example configuration.
 
+### Encryption seeds
+
+`aigw run` encrypts Files/Batch API ids and MCP session ids with keys derived from seeds. By default
+it uses a well-known public seed, which lets anyone decrypt and forge these ids. Set your own secret,
+randomly generated seeds with these environment variables:
+
+| Environment Variable               | Purpose                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------ |
+| `AIGW_FILE_ID_ENCRYPTION_SEED`     | Seed for [Files API](../capabilities/llm-integrations/files-api.md) ids. |
+| `AIGW_MCP_SESSION_ENCRYPTION_SEED` | Seed for MCP session ids. Used only when MCP is configured.              |
+
+The seeds are passed to the external processor through its configuration file, not its command line.
+The key derivation iterations are set with `--file-id-encryption-iterations` and
+`--mcp-session-encryption-iterations` (default `100000`). File ids issued under one seed stop working
+when the seed changes.
+
 ## Configuration
 
 ### File Locations
@@ -2550,6 +2737,232 @@ Custom run IDs:
 [docker-compose-otel.yaml]: https://github.com/theagentrouter/agent-router/blob/main/cmd/aigw/docker-compose-otel.yaml
 [session-tracking]: ../capabilities/observability/tracing.md#session-tracking
 [tracing]: ../capabilities/observability/tracing.md#semantic-conventions
+
+---
+
+# Python SDK
+
+Source: https://theagentrouter.ai/docs/python-sdk
+
+The [Agent Router Python SDK](https://github.com/theagentrouter/agent-router-python)
+(`theagentrouter` on [PyPI](https://pypi.org/project/theagentrouter/)) lets
+Python agents call AI models with LiteLLM's API while every call goes through
+Agent Router. The SDK never calls a provider itself: the gateway handles
+fallbacks, retries, request limits and provider keys. The one exception is
+LiteLLM's `api_base` argument: a call that sets it goes straight to that address,
+in the provider's own format, and skips Agent Router unless the address is an
+Agent Router gateway.
+
+```mermaid
+graph LR
+    A[Your agent] --> B[theagentrouter SDK]
+    B --> C[Agent Router<br/>local or remote]
+    C --> D[OpenAI]
+    C --> E[Anthropic]
+    C --> F[Other providers]
+```
+
+- **Already using LiteLLM?** Change one import. Functions, arguments, responses
+  and errors stay the same.
+- **No gateway to set up on your laptop.** On macOS (Apple silicon) and recent
+  Linux, the first call starts a local Agent Router (`aigw`) for you. Elsewhere,
+  calls go to a [remote gateway](#use-a-remote-gateway).
+- **The same code runs against a shared gateway.** Set two environment variables
+  and calls go to the Agent Router your team runs, with provider keys kept there.
+
+## Quick start
+
+You need Python 3.10 or newer, a key for at least one provider, and a computer
+that [runs the local gateway](#installation). The very first call also downloads
+Envoy (about 100 MB, into `~/.local/share/aigw`), so it needs internet access and
+can take a minute; later starts take a few seconds.
+
+```shell
+pip install theagentrouter
+export ANTHROPIC_API_KEY=...
+```
+
+```python
+import theagentrouter
+
+resp = theagentrouter.completion(
+    model="anthropic/claude-sonnet-5-5",
+    messages=[{"role": "user", "content": "Summarise yesterday's refunds"}],
+)
+print(resp.choices[0].message.content)
+```
+
+The first call starts a local gateway on your computer, which calls the
+provider with the key from your environment. Model names are `provider/model`,
+as in LiteLLM, and the local gateway reads each provider's key from its usual
+environment variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`,
+AWS credentials for Bedrock, and so on).
+
+OpenAI's Responses API, Anthropic's Messages API and embeddings work the same
+way, as in LiteLLM:
+
+```python
+resp = theagentrouter.responses(model="openai/gpt-5.4-mini", input="Summarise yesterday's refunds")
+
+resp = theagentrouter.anthropic.messages.create(
+    model="anthropic/claude-sonnet-5-5",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": "Summarise yesterday's refunds"}],
+)
+
+vectors = theagentrouter.embedding(model="openai/text-embedding-3-small", input=["refunds", "returns"])
+```
+
+Streaming, async calls (`acompletion`, `aresponses`, …), tools and structured
+output work as in LiteLLM, except that `responses` and `aresponses` do not stream
+yet. The local gateway serves OpenAI, Anthropic, Gemini API, Groq, Mistral,
+DeepSeek, Together, Bedrock and Azure OpenAI models; Vertex AI is not served yet.
+See the SDK's
+[usage guide](https://github.com/theagentrouter/agent-router-python/blob/main/docs/usage.md).
+
+## Installation
+
+**Note:**
+
+The SDK is in alpha (`0.1.0` prereleases on PyPI): its API and behavior may
+still change, so test it before you rely on it in production. Its known limits
+are listed in
+[How the local gateway works](https://github.com/theagentrouter/agent-router-python/blob/main/docs/local-gateway.md).
+
+There are two packages, both imported as `import theagentrouter`:
+
+| Package               | What it installs                            | Use it on                                                                  |
+| --------------------- | ------------------------------------------- | -------------------------------------------------------------------------- |
+| `theagentrouter`      | The SDK and the local gateway (about 80 MB) | A developer computer                                                       |
+| `theagentrouter-core` | The SDK alone                               | Servers, containers, serverless functions and CI that use a remote gateway |
+
+The local gateway runs on macOS 13 or newer on Apple silicon, and on Linux with
+glibc 2.36 or newer (x86-64 and Arm). Everywhere else, including Windows,
+`pip install theagentrouter` installs the SDK alone, and calls need a
+[remote gateway](#use-a-remote-gateway).
+
+## Fallbacks and retries
+
+A route is a model name of your own with the models behind it, in order. The
+local gateway calls the first model, retries it on failure, then moves on to the
+next one. The gateway needs a key for every provider in a route, so this example
+needs `OPENAI_API_KEY` as well as `ANTHROPIC_API_KEY`:
+
+```python
+import theagentrouter as ar
+
+ar.route(
+    "chat",
+    primary="openai/gpt-5.4",
+    fallbacks=["anthropic/claude-sonnet-5-5"],
+    retry=ar.Retry(attempts=2),
+    limit=ar.Limit(60, per="minute"),
+)
+ar.completion(model="chat", messages=[{"role": "user", "content": "hi"}])
+```
+
+A call to `chat` goes to `openai/gpt-5.4`. If it cannot be reached or answers
+with 429, 500, 502, 503 or 504, the gateway retries it up to two more times, then
+tries `anthropic/claude-sonnet-5-5` the same way. The limit lets 60 requests a
+minute through and answers the rest with a `RateLimitError`.
+
+The SDK sends a single request named after the route: the retries, fallbacks and
+limits run in Agent Router, not in your process. Routes are saved in
+`~/.agentrouter/routes.json`, so every program on the computer shares them.
+LiteLLM's `Router`, with its `fallbacks` and `num_retries`, is turned into
+routes too.
+
+## Use a remote gateway
+
+The local gateway is for development. To send calls to an Agent Router your team
+runs, for example one deployed [on Kubernetes](./getting-started/index.md#deploy-on-kubernetes)
+or with [`aigw run`](./cli/run.md), set its address and client key:
+
+```shell
+export AGENTROUTER_BASE_URL=https://gateway.example.com/v1
+export AGENTROUTER_API_KEY=... # the gateway's key, not a provider's
+```
+
+With these set, the local gateway never starts and no provider keys are needed
+on the computer: they stay on the gateway. Calls use the gateway's standard
+endpoints, so any Agent Router configuration that serves them works:
+
+| SDK call                        | Gateway endpoint         |
+| ------------------------------- | ------------------------ |
+| `completion` to Claude models   | `/anthropic/v1/messages` |
+| `completion` to any other model | `/v1/chat/completions`   |
+| `responses`                     | `/v1/responses`          |
+| `anthropic.messages.create`     | `/anthropic/v1/messages` |
+| `embedding`                     | `/v1/embeddings`         |
+
+A call to a route sends the route's name, so the gateway's own route of that name
+applies. To run on a server the same routes and models you tested locally,
+`local_gateway.export_config()` returns an `aigw` configuration built from them.
+Save it to a file:
+
+```python
+from pathlib import Path
+from theagentrouter import local_gateway
+
+Path("config.yaml").write_text(local_gateway.export_config())
+```
+
+The SDK's `aigw` is not on your `PATH` and does not reach the server, so
+[install `aigw`](./cli/installation.md) there, copy `config.yaml` over, and run
+it. The exported gateway checks one shared client key: set `AGENTROUTER_API_KEY`
+on the server to the same value your clients use, along with the provider keys:
+
+```shell
+curl -sSL https://theagentrouter.ai/install.sh | sh
+export AGENTROUTER_API_KEY=... # the key your clients use
+export ANTHROPIC_API_KEY=...   # and every provider key the routes need
+aigw run config.yaml
+```
+
+## Coming from LiteLLM
+
+```python
+from theagentrouter.compat import litellm   # was: import litellm
+```
+
+Change this one import and the rest of your code stays the same. The SDK has only
+the LiteLLM functions that agent frameworks use, so image generation, speech,
+files and batches are not available. The full list is in
+[Coming from LiteLLM](https://github.com/theagentrouter/agent-router-python/blob/main/docs/coming-from-litellm.md).
+
+## Agent frameworks
+
+Frameworks that reach models through LiteLLM can use the SDK without LiteLLM
+installed. Call `install_as_litellm()` before importing the framework, and
+`import litellm` loads the SDK instead:
+
+```python
+from theagentrouter.compat import install_as_litellm
+install_as_litellm()
+
+from google.adk.agents import Agent
+from google.adk.models.lite_llm import LiteLlm
+
+agent = Agent(
+    name="refunds",
+    model=LiteLlm(model="anthropic/claude-sonnet-5-5"),
+    instruction="Answer questions about refunds.",
+)
+```
+
+Google ADK and the OpenAI Agents SDK are tested. See
+[Agent frameworks](https://github.com/theagentrouter/agent-router-python/blob/main/docs/frameworks.md)
+for the details and the status of other frameworks.
+
+## Learn more
+
+- [Install](https://github.com/theagentrouter/agent-router-python/blob/main/docs/install.md):
+  packages, checking the install, upgrading and removing
+- [Usage](https://github.com/theagentrouter/agent-router-python/blob/main/docs/usage.md):
+  models and keys, streaming, tools, errors, cost, gateways and settings
+- [How the local gateway works](https://github.com/theagentrouter/agent-router-python/blob/main/docs/local-gateway.md):
+  its files, how to stop it, and its known limits
+- [Examples](https://github.com/theagentrouter/agent-router-python/tree/main/examples)
 
 ---
 
@@ -3018,6 +3431,7 @@ Support for various Large Language Model providers:
 - **[Supported Endpoints](./llm-integrations/supported-endpoints.md)**: Available API endpoints and operations
 - **[Vendor-Specific Fields](./llm-integrations/vendor-specific-fields.md)**: Use backend-specific parameters and access provider-unique capabilities in your OpenAI-compatible requests
 - **[Prompt Caching](./llm-integrations/prompt-caching.md)**: Provider-agnostic prompt caching using unified cache_control API
+- **[Files API](./llm-integrations/files-api.md)**: Upload, list, retrieve, download, and delete files with backend-sticky routing
 
 ## Inference Optimization
 
@@ -3789,6 +4203,8 @@ spec:
       audiences:
         - "https://api.example.com/mcp"
       protectedResourceMetadata:
+        # This authorization server binds aud to the RFC 8707 resource parameter, so the
+        # identifier is pinned to match audiences; see "Audience validation" below.
         resource: "https://api.example.com/mcp"
         scopesSupported:
           - "profile"
@@ -3813,6 +4229,69 @@ securityPolicy:
 resource metadata the gateway publishes. When `jwks` is not set, the JWKS URI is also discovered from
 the document fetched here. If that document cannot be fetched, the MCPRoute is not accepted and the
 reason appears in its status conditions.
+
+#### The resource identifier
+
+RFC 9728 requires the gateway to advertise a `resource` identifier — the canonical URL of the
+protected MCP endpoint — both in the Protected Resource Metadata document and in the
+`WWW-Authenticate` challenges it returns. Clients compare that value against the URL they used,
+so it has to match exactly, down to the scheme and port.
+
+By default the gateway derives it per request, from the scheme (the forwarded protocol), the
+authority (host and port) and the path the client actually used. One MCPRoute therefore serves
+the correct identifier on every hostname and port it is reachable on, with nothing to configure.
+The one exception is an authorization server that sets the token's `aud` from the RFC 8707
+`resource` parameter: a static `audiences` list then has to agree with the derived identifier
+(see [Audience validation](#audience-validation)).
+
+Set `protectedResourceMetadata.resource` explicitly only when the externally visible URL cannot
+be recovered from the request — for example behind a CDN or reverse proxy that rewrites the
+authority without setting the forwarded headers. An explicit value always wins:
+
+```yaml
+protectedResourceMetadata:
+  resource: "https://api.example.com/mcp"
+```
+
+Either way, the metadata document is served by the MCP proxy in the external processor container,
+so it is only available while that container is running and has loaded the MCPRoute. Until then the
+endpoint returns `503 Service Unavailable` so that clients retry; it returns `404` only for an
+MCPRoute that does not configure OAuth.
+
+Because the identifier is resolved per request, the gateway trusts the `Host` and
+`X-Forwarded-Proto` headers it receives. Envoy overwrites `X-Forwarded-Proto` from the actual
+downstream connection, but it does **not** sanitize `Host` — it forwards the authority the
+client sent. A listener with no `hostname` accepts any authority, so on such a listener the
+advertised identifier reflects whatever the client asked for. Set a `hostname` on the listener,
+or `hostnames` on the MCPRoute, if you need the gateway to only answer for names you have
+declared.
+
+That constrains the host name, not the whole authority. Envoy ignores the port when matching a
+request against a listener but still forwards the `Host` header intact, so a request for
+`api.example.com:31337` reaches a listener declared for `api.example.com` and the port it
+carries ends up in the advertised identifier. A wildcard `hostname` such as `*.example.com`
+likewise admits any subdomain. Pin `protectedResourceMetadata.resource` if the identifier has
+to be exact.
+
+#### Audience validation
+
+`audiences` is matched against the `aud` claim of the incoming token, and it is configured
+statically. What `aud` contains is up to the authorization server: often a fixed API identifier
+or client ID that has nothing to do with the resource URL, in which case the derived identifier
+does not affect audience validation at all.
+
+The two become coupled only when the authorization server honours RFC 8707. A client that
+follows RFC 8707 sends the advertised `resource` as the `resource` parameter when requesting a
+token, and such a server binds `aud` to that value — so a derived identifier and a static
+`audiences` list have to agree.
+
+Concretely: if the gateway is reached at `http://127.0.0.1:1975` the derived identifier is
+`http://127.0.0.1:1975/mcp`, a token minted for it carries that `aud`, and validation against
+`audiences: ["https://api.example.com/mcp"]` fails.
+
+So when `audiences` is set and `resource` is derived, list every address the route is reachable
+on, or pin `resource` instead. This only applies when both conditions hold: an authorization
+server that honours the `resource` parameter, and a non-empty `audiences`.
 
 The OAuth flow follows the MCP specification's authorization code flow with PKCE:
 
@@ -4401,12 +4880,13 @@ Agent Router supports two ways to use InferencePool:
 
 ### 1. HTTPRoute + InferencePool
 
-Direct integration with standard Gateway API HTTPRoute for simple inference routing scenarios.
+Direct integration with standard Gateway API HTTPRoute for simple inference routing scenarios. A single HTTPRoute rule can reference multiple InferencePools with different weights to split traffic between them — see [Weighted Routing Across Multiple InferencePools](./httproute-inferencepool.md#weighted-routing-across-multiple-inferencepools).
 
 **Use Cases:**
 
 - Simple inference workloads without complex AI-specific requirements
 - Direct OpenAI-compatible API forwarding
+- Canary rollouts or gradual traffic shifting between two or more InferencePools
 
 ### 2. AIGatewayRoute + InferencePool
 
@@ -4547,6 +5027,67 @@ curl -X POST "http://${GATEWAY_IP}/v1/chat/completions" \
 4. **Endpoint Selection**: Endpoint Picker Provider (EPP) selects the optimal endpoint
 5. **Request Forwarding**: Request is forwarded to the selected inference backend
 6. **Response Return**: Response is returned to the client
+
+## Weighted Routing Across Multiple InferencePools
+
+A single HTTPRoute rule can list more than one `InferencePool` backendRef. Agent Router splits traffic across the referenced pools according to each backendRef's `weight`, using the same weight semantics defined by the [Gateway API `BackendRef`](https://gateway-api.sigs.k8s.io/reference/api-spec/main/spec/#backendref) (default `1`; a `weight: 0` backendRef receives no traffic).
+
+This is useful for canary rollouts of a new model version, splitting load across pools running different accelerators, or gradually shifting traffic from one InferencePool to another.
+
+For example, to send roughly 70% of traffic to `primary-inference-pool` and 30% to `secondary-inference-pool`:
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: inference-pool-weighted
+  namespace: default
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: inference-pool-with-httproute
+      namespace: default
+  rules:
+    - backendRefs:
+        - group: inference.networking.k8s.io
+          kind: InferencePool
+          name: primary-inference-pool
+          namespace: default
+          port: 8080
+          weight: 70
+        - group: inference.networking.k8s.io
+          kind: InferencePool
+          name: secondary-inference-pool
+          namespace: default
+          port: 8080
+          weight: 30
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
+```
+
+Each InferencePool keeps its own Endpoint Picker Provider (EPP), so a request assigned to `secondary-inference-pool` is only ever scored and forwarded by that pool's EPP — the pools remain fully independent of one another. Weights can be changed at any time by updating the HTTPRoute; there's no need to touch the InferencePool resources themselves.
+
+**Info:**
+This weighted, multi-pool split is currently only available through HTTPRoute. [AIGatewayRoute](./aigatewayroute-inferencepool.md) rules still allow only one InferencePool backend each.
+
+A rule can also mix InferencePools with other backend kinds, such as a Service, for example to move traffic from a Service to an InferencePool gradually. Requests sent to the Service don't go through any endpoint picker.
+
+The following rules apply to any HTTPRoute rule that references an InferencePool:
+
+- Every referenced InferencePool must set `endpointPickerRef`. An InferencePool that doesn't is treated like an invalid backendRef: its share of the traffic fails and the other backends keep their weights. The failed share returns `500`, unless another backend of the same rule has no ready endpoints: Envoy can only return one status code for a route's missing backends, so the failed share then returns `503`.
+- If every backendRef has `weight: 0`, the rule returns `500`. A `weight: 0` backendRef receives no traffic ([`BackendRef`](https://gateway-api.sigs.k8s.io/reference/api-spec/main/spec/#backendref)), so this follows the [`HTTPRouteRule`](https://gateway-api.sigs.k8s.io/reference/api-spec/main/spec/#httprouterule) rule that requests with no backend to go to get a `500`.
+- If a backendRef is invalid, for example because the InferencePool doesn't exist, its share of the traffic returns `500` and the other backends keep their weights, as the [`HTTPRouteRule`](https://gateway-api.sigs.k8s.io/reference/api-spec/main/spec/#httprouterule) specifies. As above, the share returns `503` instead when another backend of the same rule has no ready endpoints.
+
+InferencePools without an `endpointPickerRef` may be supported in a future release.
+
+**Info:**
+Weighted routing across InferencePools requires Envoy Gateway v1.11.0 or later, which includes [envoyproxy/gateway#10328](https://github.com/envoyproxy/gateway/pull/10328).
+
+**Warning:**
+On an older Envoy Gateway, an HTTPRoute rule that references more than one InferencePool isn't split: every request it matches returns `500`. Other rules and routes on the Gateway aren't affected.
 
 ## Next Steps
 
@@ -4830,6 +5371,7 @@ Agent Router provides integration to multiple LLM Providers. This section provid
 
 - **[Vendor-Specific Fields](./vendor-specific-fields.md)** - Use backend-specific parameters and access provider-unique capabilities in your OpenAI-compatible requests
 - **[Prompt Caching](./prompt-caching.md)** - Provider-agnostic prompt caching using unified cache_control API
+- **[Files API](./files-api.md)** - Upload, list, retrieve, download, and delete files with backend-sticky routing
 
 ## Getting Started with Provider Connectivity
 
@@ -5046,6 +5588,8 @@ Below is a table of currently supported providers and their respective configura
 | [SambaNova](https://docs.sambanova.ai/sambastudio/latest/open-ai-api.html)                                |                                   `{"name":"OpenAI","prefix":"/v1"}`                                   |                         [API Key]                         |   ✅   |                                                                                                                                                        |
 | [Eden AI](https://www.edenai.co/docs)                                                                     |                                   `{"name":"OpenAI","prefix":"/v3"}`                                   |                         [API Key]                         |   ✅   | EU-based, GDPR-compliant OpenAI-compatible gateway. Models from many vendors on one key. Endpoint host: `api.edenai.run`                               |
 | [Paxa Labs](https://paxalabs.com/docs/openai-compatibility)                                               |                                   `{"name":"OpenAI","prefix":"/v1"}`                                   |                         [API Key]                         |   ✅   | Audio only: `/v1/audio/speech` and `/v1/audio/transcriptions`, with Paxa model and voice ids. Endpoint host: `api.paxalabs.com`                        |
+| [FlexAI](https://docs.flex.ai/inference-api/overview)                                                     |                                   `{"name":"OpenAI","prefix":"/v1"}`                                   |                         [API Key]                         |   ✅   | 30+ open models: chat, vision, embeddings, images, speech, rerank, moderation. Hosts: `api.flex.ai`, EU `eu.api.flex.ai`                               |
+| [OpenRelay](https://docs.openrelay.inc/docs/inference/chat-completions)                                   |                                   `{"name":"OpenAI","prefix":"/v1"}`                                   |                         [API Key]                         |   ✅   | OpenAI-compatible chat completions and embeddings. Endpoint host: `inference.openrelay.inc`                                                            |
 | Self-hosted-models                                                                                        |                                   `{"name":"OpenAI","prefix":"/v1"}`                                   |                            N/A                            |   ⚠️   | Depending on the API schema spoken by self-hosted servers. For example, [vLLM] speaks the OpenAI format. Also, API Key auth can be configured as well. |
 | [Anthropic](https://docs.claude.com/en/home)                                                              |                                         `{"name":"Anthropic"}`                                         |                    [Anthropic API Key]                    |   ✅   | Support only Native Anthropic messages endpoint                                                                                                        |
 
@@ -5412,6 +5956,52 @@ curl -H "Content-Type: application/json" \
   $GATEWAY_URL/v1/responses
 ```
 
+### Decisions
+
+**Endpoint:** `POST /v1/decisions`
+
+**Status:** ✅ Supported for OpenAI and Azure OpenAI backends
+
+**Description:** Evaluate shared text or image evidence against typed questions and return probabilities, fixed choices, or rubric scores. The request and response use the native OpenAI Decisions API format.
+
+**Features:**
+
+- ✅ `predicate`, `choice`, and `score` questions, including multiple independent questions in one request
+- ✅ `refusal` answers when the model declines an individual question
+- ✅ Question `instructions` as a string or as an array of `input_text` and `input_image` parts, to give each question its own images
+- ✅ Text input and user messages containing text, JSON, and images as inline base64 data URLs or public HTTP or HTTPS URLs
+- ✅ Model selection via request body or `x-ai-eg-model` header
+- ✅ Model name virtualization, provider fallback, and load balancing
+- ✅ Token usage and model metadata from the upstream response
+- ❌ Streaming (not documented by the OpenAI Decisions API)
+- ❌ `file_id` inputs (not supported by the OpenAI Decisions API)
+
+**Supported Providers:**
+
+- OpenAI
+- Azure OpenAI, through the v1 API at `/openai/v1/decisions` without an `api-version` query parameter. Set `model` (or `modelNameOverride`) to the name of your `gpt-6-luna` deployment. For region availability, see the [Azure OpenAI Decisions API guide](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/decisions).
+
+**Example:**
+
+```bash
+curl -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-6-luna",
+    "input": "I was charged twice for my order.",
+    "questions": [{
+      "type": "choice",
+      "name": "department",
+      "instructions": "Which department should handle this complaint?",
+      "choices": [
+        {"value": "billing", "description": "Payments, invoices, and refunds."},
+        {"value": "technical", "description": "Problems using the product."},
+        {"value": "other", "description": "Requests outside these categories."}
+      ]
+    }]
+  }' \
+  $GATEWAY_URL/v1/decisions
+```
+
 ### Responses Input Tokens
 
 **Endpoint:** `POST /v1/responses/input_tokens`
@@ -5647,33 +6237,88 @@ curl $GATEWAY_URL/v1/models
 }
 ```
 
+### Files
+
+**Endpoints:**
+
+- `POST /v1/files` (upload)
+- `GET /v1/files` (list)
+- `GET /v1/files/{file_id}` (retrieve)
+- `GET /v1/files/{file_id}/content` (download content)
+- `DELETE /v1/files/{file_id}` (delete)
+
+**Status:** ✅ Supported (OpenAI schema only)
+
+**Description:** Upload, list, retrieve, download, and delete files. Files are backend-scoped
+objects; the gateway routes every id-bearing request back to the backend that created the file.
+
+**Features:**
+
+- ✅ Multipart/form-data upload (OpenAI-compatible)
+- ✅ Backend-sticky routing via gateway-issued, encrypted file ids
+- ✅ List pagination (`after` cursors are gateway-issued ids)
+- ✅ Model selection via the `model` form field (upload) or `?model=` query parameter (list) — **required**
+- ⚠️ Exactly **one backend per route rule** — rules with multiple `backendRefs` are rejected, so
+  provider fallback and load balancing are not supported for Files
+
+**Supported Providers:**
+
+- OpenAI
+- Any OpenAI-compatible provider that supports the Files API
+
+Non-OpenAI backend schemas are not supported and the request fails with an error.
+
+**Set a secret file id encryption seed:**
+
+If the file id encryption seed is left at the well-known default, anyone can decrypt and forge file
+and batch ids. Set `--fileIDEncryptionSeed` (or the Helm value `controller.fileIDEncryption.seed`) to
+a secret, randomly generated value. See
+[Encryption of file ids](./files-api.md#encryption-of-file-ids).
+
+**Example:**
+
+```bash
+# Upload (model selects the backend and is stripped before forwarding upstream)
+curl -F "purpose=batch" \
+  -F "model=gpt-4o-mini" \
+  -F "file=@batchinput.jsonl" \
+  $GATEWAY_URL/v1/files
+
+# List (model is required)
+curl "$GATEWAY_URL/v1/files?model=gpt-4o-mini&limit=20"
+```
+
+See the [Files API](./files-api.md) guide for full usage, configuration, and caveats.
+
 ## Provider-Endpoint Compatibility Table
 
 The following table summarizes which providers support which endpoints:
 
-| Provider                                                                                              | Chat Completions | Completions | Embeddings | Image Generation | Anthropic Messages | Count Tokens | Rerank | System One | Tokenize | Notes                                                                                                                |
-| ----------------------------------------------------------------------------------------------------- | :--------------: | :---------: | :--------: | :--------------: | :----------------: | :----------: | :----: | :--------: | :------: | -------------------------------------------------------------------------------------------------------------------- |
-| [OpenAI](https://platform.openai.com/docs/api-reference)                                              |        ✅        |     ✅      |     ✅     |        ❌        |         ✅         |      ❌      |   ❌   |     ❌     |    ❌    | OpenAI does not offer a tokenize REST API                                                                            |
-| [AWS Bedrock](https://docs.aws.amazon.com/bedrock/latest/APIReference/)                               |        ✅        |     🚧      |     ✅     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    | Via API translation (embeddings: Titan models only)                                                                  |
-| [Azure OpenAI](https://learn.microsoft.com/en-us/azure/ai-services/openai/reference)                  |        ✅        |     🚧      |     ✅     |        ❌        |         ⚠️         |      ❌      |   ❌   |     ❌     |    ❌    | Via API translation or via [OpenAI-compatible API](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/latest) |
-| [Google Gemini](https://ai.google.dev/gemini-api/docs/openai)                                         |        ✅        |     ⚠️      |     ✅     |        ⚠️        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    | Via OpenAI-compatible API                                                                                            |
-| [Groq](https://console.groq.com/docs/openai)                                                          |        ✅        |     ❌      |     ❌     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    | Via OpenAI-compatible API                                                                                            |
-| [Grok](https://docs.x.ai/docs/api-reference)                                                          |        ✅        |     ⚠️      |     ❌     |        ⚠️        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    | Via OpenAI-compatible API                                                                                            |
-| [Together AI](https://docs.together.ai/docs/openai-api-compatibility)                                 |        ⚠️        |     ⚠️      |     ⚠️     |        ⚠️        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    | Via OpenAI-compatible API                                                                                            |
-| [Cohere](https://docs.cohere.com/v2/docs/compatibility-api)                                           |        ⚠️        |     ⚠️      |     ⚠️     |        ❌        |         ❌         |      ❌      |   ✅   |     ❌     |    ❌    | Via OpenAI-compatible API and Cohere V2 API for rerank                                                               |
-| [Mistral](https://docs.mistral.ai/api/)                                                               |        ⚠️        |     ⚠️      |     ⚠️     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    | Via OpenAI-compatible API                                                                                            |
-| [DeepInfra](https://deepinfra.com/docs/inference)                                                     |        ✅        |     ⚠️      |     ✅     |        ⚠️        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    | Via OpenAI-compatible API                                                                                            |
-| [DeepSeek](https://api-docs.deepseek.com/)                                                            |        ⚠️        |     ⚠️      |     ❌     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    | Via OpenAI-compatible API                                                                                            |
-| [Hunyuan](https://cloud.tencent.com/document/product/1729/111007)                                     |        ⚠️        |     ⚠️      |     ⚠️     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    | Via OpenAI-compatible API                                                                                            |
-| [Tencent LLM Knowledge Engine](https://www.tencentcloud.com/document/product/1255/70381)              |        ⚠️        |     ❌      |     ❌     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    | Via OpenAI-compatible API                                                                                            |
-| [Tetrate Agent Router Service (TARS)](https://router.tetrate.ai/)                                     |        ⚠️        |     ⚠️      |     ⚠️     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    | Via OpenAI-compatible API                                                                                            |
-| [Google Vertex AI](https://cloud.google.com/vertex-ai/docs/reference/rest)                            |        ✅        |     🚧      |     ✅     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ✅    | Via API translation                                                                                                  |
-| [Anthropic on Vertex AI](https://cloud.google.com/vertex-ai/generative-ai/docs/partner-models/claude) |        ✅        |     ❌      |     🚧     |        ❌        |         ✅         |      ✅      |   ❌   |     ❌     |    ✅    | Via API translation                                                                                                  |
-| [Anthropic on AWS Bedrock](https://aws.amazon.com/bedrock/anthropic/)                                 |        🚧        |     ❌      |     ❌     |        ❌        |         ✅         |      ✅      |   ❌   |     ❌     |    ✅    | Native Anthropic API                                                                                                 |
-| [SambaNova](https://docs.sambanova.ai/sambastudio/latest/open-ai-api.html)                            |        ✅        |     ⚠️      |     ✅     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    | Via OpenAI-compatible API                                                                                            |
-| [Anthropic](https://docs.claude.com/en/home)                                                          |        ✅        |     ❌      |     ❌     |        ❌        |         ✅         |      ✅      |   ❌   |     ❌     |    ❌    | Via OpenAI-compatible API and Native Anthropic API                                                                   |
-| [vLLM](https://docs.vllm.ai/en/latest/)                                                               |        ✅        |     ✅      |     ✅     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ✅    | Via OpenAI-compatible API; native `/tokenize` support                                                                |
-| [TypeSafe AI](https://docs.typesafe.ai/api.md)                                                        |        ❌        |     ❌      |     ❌     |        ❌        |         ❌         |      ❌      |   ❌   |     ✅     |    ❌    | Native System One API for the Jev decision model                                                                     |
+| Provider                                                                                              | Chat Completions | Completions | Embeddings | Image Generation | Anthropic Messages | Count Tokens | Rerank | System One | Tokenize | Files | Notes                                                                                                                |
+| ----------------------------------------------------------------------------------------------------- | :--------------: | :---------: | :--------: | :--------------: | :----------------: | :----------: | :----: | :--------: | :------: | :---: | -------------------------------------------------------------------------------------------------------------------- |
+| [OpenAI](https://platform.openai.com/docs/api-reference)                                              |        ✅        |     ✅      |     ✅     |        ❌        |         ✅         |      ❌      |   ❌   |     ❌     |    ❌    |  ✅   | OpenAI does not offer a tokenize REST API                                                                            |
+| [AWS Bedrock](https://docs.aws.amazon.com/bedrock/latest/APIReference/)                               |        ✅        |     🚧      |     ✅     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    |  ❌   | Via API translation (embeddings: Titan models only)                                                                  |
+| [Azure OpenAI](https://learn.microsoft.com/en-us/azure/ai-services/openai/reference)                  |        ✅        |     🚧      |     ✅     |        ❌        |         ⚠️         |      ❌      |   ❌   |     ❌     |    ❌    |  ⚠️   | Via API translation or via [OpenAI-compatible API](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/latest) |
+| [Google Gemini](https://ai.google.dev/gemini-api/docs/openai)                                         |        ✅        |     ⚠️      |     ✅     |        ⚠️        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    |  ❌   | Via OpenAI-compatible API                                                                                            |
+| [Groq](https://console.groq.com/docs/openai)                                                          |        ✅        |     ❌      |     ❌     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    |  ❌   | Via OpenAI-compatible API                                                                                            |
+| [Grok](https://docs.x.ai/docs/api-reference)                                                          |        ✅        |     ⚠️      |     ❌     |        ⚠️        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    |  ❌   | Via OpenAI-compatible API                                                                                            |
+| [Together AI](https://docs.together.ai/docs/openai-api-compatibility)                                 |        ⚠️        |     ⚠️      |     ⚠️     |        ⚠️        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    |  ❌   | Via OpenAI-compatible API                                                                                            |
+| [Cohere](https://docs.cohere.com/v2/docs/compatibility-api)                                           |        ⚠️        |     ⚠️      |     ⚠️     |        ❌        |         ❌         |      ❌      |   ✅   |     ❌     |    ❌    |  ❌   | Via OpenAI-compatible API and Cohere V2 API for rerank                                                               |
+| [Mistral](https://docs.mistral.ai/api/)                                                               |        ⚠️        |     ⚠️      |     ⚠️     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    |  ❌   | Via OpenAI-compatible API                                                                                            |
+| [DeepInfra](https://deepinfra.com/docs/inference)                                                     |        ✅        |     ⚠️      |     ✅     |        ⚠️        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    |  ❌   | Via OpenAI-compatible API                                                                                            |
+| [DeepSeek](https://api-docs.deepseek.com/)                                                            |        ⚠️        |     ⚠️      |     ❌     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    |  ❌   | Via OpenAI-compatible API                                                                                            |
+| [FlexAI](https://docs.flex.ai/inference-api/overview)                                                 |        ⚠️        |     ⚠️      |     ⚠️     |        ⚠️        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    |  ⚠️   | Via OpenAI-compatible API; also serves `/v1/audio/transcriptions` and `/v1/audio/speech`                             |
+| [Heabsy](https://api.heabsy.com/docs)                                                                 |        ⚠️        |     ❌      |     ❌     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    |  ❌   | Via OpenAI-compatible API                                                                                            |
+| [Hunyuan](https://cloud.tencent.com/document/product/1729/111007)                                     |        ⚠️        |     ⚠️      |     ⚠️     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    |  ❌   | Via OpenAI-compatible API                                                                                            |
+| [Tencent LLM Knowledge Engine](https://www.tencentcloud.com/document/product/1255/70381)              |        ⚠️        |     ❌      |     ❌     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    |  ❌   | Via OpenAI-compatible API                                                                                            |
+| [Tetrate Agent Router Service (TARS)](https://router.tetrate.ai/)                                     |        ⚠️        |     ⚠️      |     ⚠️     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    |  ❌   | Via OpenAI-compatible API                                                                                            |
+| [Google Vertex AI](https://cloud.google.com/vertex-ai/docs/reference/rest)                            |        ✅        |     🚧      |     ✅     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ✅    |  ❌   | Via API translation                                                                                                  |
+| [Anthropic on Vertex AI](https://cloud.google.com/vertex-ai/generative-ai/docs/partner-models/claude) |        ✅        |     ❌      |     🚧     |        ❌        |         ✅         |      ✅      |   ❌   |     ❌     |    ✅    |  ❌   | Via API translation                                                                                                  |
+| [Anthropic on AWS Bedrock](https://aws.amazon.com/bedrock/anthropic/)                                 |        🚧        |     ❌      |     ❌     |        ❌        |         ✅         |      ✅      |   ❌   |     ❌     |    ✅    |  ❌   | Native Anthropic API                                                                                                 |
+| [SambaNova](https://docs.sambanova.ai/sambastudio/latest/open-ai-api.html)                            |        ✅        |     ⚠️      |     ✅     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ❌    |  ❌   | Via OpenAI-compatible API                                                                                            |
+| [Anthropic](https://docs.claude.com/en/home)                                                          |        ✅        |     ❌      |     ❌     |        ❌        |         ✅         |      ✅      |   ❌   |     ❌     |    ❌    |  ❌   | Via OpenAI-compatible API and Native Anthropic API                                                                   |
+| [vLLM](https://docs.vllm.ai/en/latest/)                                                               |        ✅        |     ✅      |     ✅     |        ❌        |         ❌         |      ❌      |   ❌   |     ❌     |    ✅    |  ⚠️   | Via OpenAI-compatible API; native `/tokenize` support                                                                |
+| [TypeSafe AI](https://docs.typesafe.ai/api.md)                                                        |        ❌        |     ❌      |     ❌     |        ❌        |         ❌         |      ❌      |   ❌   |     ✅     |    ❌    |  ❌   | Native System One API for the Jev decision model                                                                     |
 
 - ✅ - Supported and Tested on Agent Router CI
 - ⚠️️ - Expected to work based on provider documentation, but not tested on the CI.
@@ -5984,7 +6629,10 @@ spec:
   to:
     - group: ""
       kind: Secret
+      name: openai-secret # the Secret's name
 ```
+
+The `name` field limits the grant to that one Secret. Without it, the grant covers every Secret in the namespace. To allow several Secrets, add a `to` entry for each.
 
 With `aigw run`, put the ReferenceGrant in the configuration file.
 
@@ -6301,6 +6949,382 @@ For detailed information about resource fields and configuration options:
 
 ---
 
+# Files API
+
+Source: https://theagentrouter.ai/docs/capabilities/llm-integrations/files-api
+
+Agent Router supports the OpenAI-compatible **Files API** (`/v1/files`), letting clients
+upload, list, retrieve, download, and delete files through the gateway. Files are commonly used as
+inputs to other workflows such as the Batch API and fine-tuning.
+
+## Overview
+
+Unlike chat completions or embeddings — which are stateless and routed per request — a **file is a
+stateful object that lives on one specific upstream backend**. A file uploaded to backend A does not
+exist on backend B, so every request that carries a file id (retrieve, download content, delete)
+must reach **the backend that created the file**.
+
+The gateway does this **without any server-side database**. When a file is created, the gateway
+encrypts the serving backend's identity and the routing model into the opaque file id it returns to
+the client. On later requests it decodes the id, routes by the recorded model, and verifies that the
+request reached the backend that owns the file.
+
+**One backend per route rule:**
+
+The Files API currently supports **exactly one backend** per `AIGatewayRoute` rule. A Files request
+whose matching rule has more than one `backendRef` is rejected. Multi-backend routing may be added in
+the future; gateway-issued file ids already carry the owning backend, so existing ids will remain
+valid.
+
+**Info:**
+
+Client-visible file ids (`file-...`) are **not** the provider's native ids. The gateway issues its
+own encrypted, tamper-resistant ids and transparently translates between the two. Always use the id
+the gateway returns; do not attempt to construct or reuse a provider-native id directly.
+
+## Supported Endpoints
+
+| Operation | Method & Path                 | Routed by                          |
+| --------- | --------------------------------- | ---------------------------------- |
+| Upload    | `POST /v1/files`                  | `model` form field (**required**)  |
+| List      | `GET /v1/files`                   | `model` query param (**required**) |
+| Retrieve  | `GET /v1/files/{file_id}`         | model recorded in the file id      |
+| Content   | `GET /v1/files/{file_id}/content` | model recorded in the file id      |
+| Delete    | `DELETE /v1/files/{file_id}`      | model recorded in the file id      |
+
+**Provider support:**
+
+**OpenAI (and OpenAI-compatible providers) is the only backend schema supported today.** A Files
+route pointed at a non-OpenAI schema (AWS Bedrock, GCP Vertex AI, Azure OpenAI, Anthropic, Cohere)
+fails closed with an error. Support for other providers will be added in the future.
+
+## The `model` parameter is required
+
+Because a file has no model of its own, the gateway uses a `model` value **only to select which
+route/backend serves the request**. It is required for the two operations that do not already carry a
+file id:
+
+- **Upload** — supply `model` as a multipart form field (the OpenAI SDK sends it via `extra_body`).
+  The gateway uses it to route the upload, then strips it from the body before forwarding upstream
+  (the OpenAI Files API has no `model` field).
+- **List** — supply `model` as a `?model=` query parameter. The gateway uses it to route the list,
+  then strips it from the request before forwarding upstream.
+
+Retrieve, content, and delete do **not** take a `model` — the model used at upload time is decoded
+from the file id.
+
+**`model` selects a route, it does not filter files:**
+
+`model` is a **routing selector, not a content filter**. Files carry no model, so
+`GET /v1/files?model=\<model\>` returns **all** files on the backend that serves `\<model\>`, including
+files that were uploaded while targeting a different model on the same backend. There is no way to
+list "only the files created for model X".
+
+## Configuration
+
+The Files API works with any OpenAI or OpenAI-compatible `AIServiceBackend`. The example below
+defines a route that matches the `gpt-4o-mini` model and forwards to OpenAI. This is the same
+`AIGatewayRoute` / `AIServiceBackend` / `BackendSecurityPolicy` pattern used for chat completions —
+no Files-specific resource is required.
+
+```yaml
+apiVersion: aigateway.envoyproxy.io/v1beta1
+kind: AIGatewayRoute
+metadata:
+  name: envoy-ai-gateway-files
+  namespace: default
+spec:
+  parentRefs:
+    - name: envoy-ai-gateway-basic
+      kind: Gateway
+      group: gateway.networking.k8s.io
+  rules:
+    - matches:
+        - headers:
+            - type: Exact
+              name: x-ai-eg-model
+              value: gpt-4o-mini
+      backendRefs:
+        - name: envoy-ai-gateway-basic-openai
+---
+apiVersion: aigateway.envoyproxy.io/v1beta1
+kind: AIServiceBackend
+metadata:
+  name: envoy-ai-gateway-basic-openai
+  namespace: default
+spec:
+  schema:
+    name: OpenAI
+  backendRef:
+    name: envoy-ai-gateway-basic-openai
+    kind: Backend
+    group: gateway.envoyproxy.io
+```
+
+**Raise the buffer limit for uploads:**
+
+File uploads can be large. Envoy Gateway defaults the client buffer limit to 32KB, which is too
+small for most uploads. The `basic.yaml` example configures a `ClientTrafficPolicy` with a 50MB
+buffer limit; make sure your gateway does the same. See
+[Basic Usage](../../getting-started/basic-usage.md) for the full `ClientTrafficPolicy` example
+(including the HTTP/2 window-size settings).
+
+### Encryption of file ids
+
+The gateway encrypts the backend identity and routing model into every file id using AES-GCM with a PBKDF2-derived key —
+the same mechanism used for MCP session encryption. The key is derived from a seed.
+
+On Kubernetes, configure the seed with the Helm values below. The controller delivers it to the
+external processors through the filter configuration, which is stored in Secrets, so the seed is not
+visible in the Envoy Pod spec or process command line.
+
+With [`aigw run`](../../cli/run.md#encryption-seeds), set the seed with the
+`AIGW_FILE_ID_ENCRYPTION_SEED` environment variable. It is also delivered through the filter
+configuration, not the command line.
+
+When the external processor runs on its own, without the controller or `aigw`, it uses these flags:
+
+| Flag                                   | Default                 | Description                                                                            |
+| -------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
+| `--fileIDEncryptionSeed`               | `default-insecure-seed` | Seed used to derive the file id encryption key. **Change this in production.**         |
+| `--fileIDEncryptionIterations`         | `100000`                | PBKDF2 iterations for key derivation.                                                  |
+| `--fileIDFallbackEncryptionSeed`       | _(empty)_               | Optional fallback seed, tried on decode when the primary fails. Enables seed rotation. |
+| `--fileIDFallbackEncryptionIterations` | `100000`                | PBKDF2 iterations for the fallback seed.                                               |
+
+**Never use the well-known default seed:**
+
+If the seed is left at the well-known default (`default-insecure-seed`), **anyone who knows this
+public default can decrypt and forge file and batch ids**. The external processor logs a warning when
+it detects the default. Set the seed to a secret, randomly generated value
+before exposing the gateway to untrusted or multi-tenant clients.
+
+#### Kubernetes (Helm)
+
+When deployed with the Helm chart, the controller delivers the seed to every external processor it
+manages through the filter configuration Secrets. Seed changes are picked up without restarting the
+Envoy pods. Configure it with the `controller.fileIDEncryption` values:
+
+| Helm value                                        | Default  | Description                                                                                                                                                                                                                    |
+| ------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `controller.fileIDEncryption.seed`                | `""`     | Seed for the id encryption key. When empty, the chart generates a random seed on install, stores it in the Secret `\<controller fullname\>-file-id-encryption`, and reuses it on upgrades.                                       |
+| `controller.fileIDEncryption.existingSecret`      | `""`     | Name of an existing Secret (in the release namespace) holding the seed under the `seed` key. Takes precedence over `seed`. Recommended for `helm template` / GitOps tooling, which cannot look up a previously generated seed. |
+| `controller.fileIDEncryption.iterations`          | `100000` | PBKDF2 iterations.                                                                                                                                                                                                             |
+| `controller.fileIDEncryption.fallback.seed`       | `""`     | Previous seed, for rotation.                                                                                                                                                                                                   |
+| `controller.fileIDEncryption.fallback.iterations` | `100000` | PBKDF2 iterations for the fallback seed.                                                                                                                                                                                       |
+
+**Keep the seed stable:**
+
+File ids embed the owning backend and the provider-native id, so the seed must stay stable. Changing
+it without setting the fallback to the previous value invalidates every previously issued file and
+batch id.
+
+To rotate the seed without invalidating existing ids, set the new value as the seed
+(`--fileIDEncryptionSeed` / `controller.fileIDEncryption.seed`) and the old value as the fallback
+(`--fileIDFallbackEncryptionSeed` / `controller.fileIDEncryption.fallback.seed`). Ids issued under
+the old seed continue to decode while new ids use the new seed.
+
+## Usage
+
+The examples below assume `$GATEWAY_URL` points at your gateway (for a Kubernetes deployment, see
+[Basic Usage](../../getting-started/basic-usage.md); for the standalone CLI, this is
+`http://localhost:1975` — see [`aigw run`](../../cli/run.md)). Replace `gpt-4o-mini` with a model
+your route matches.
+
+### Upload a file
+
+The `model` field selects the backend and is stripped before the request reaches the provider.
+
+**curl**
+
+```bash
+curl -s $GATEWAY_URL/v1/files \
+  -F purpose=batch \
+  -F model=gpt-4o-mini \
+  -F file=@batchinput.jsonl
+```
+
+**Python (OpenAI SDK)**
+
+The OpenAI SDK has no `model` argument on `files.create`, so pass it via `extra_body`.
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://localhost:1975/v1", api_key="unused")
+
+uploaded = client.files.create(
+    file=open("batchinput.jsonl", "rb"),
+    purpose="batch",
+    extra_body={"model": "gpt-4o-mini"},
+)
+print(uploaded.id)  # file-... (a gateway-issued id)
+```
+
+Response:
+
+```json
+{
+  "id": "file-abc123...",
+  "object": "file",
+  "bytes": 1234,
+  "created_at": 1699061776,
+  "filename": "batchinput.jsonl",
+  "purpose": "batch"
+}
+```
+
+The returned `id` is a **gateway-issued** id that encodes the serving backend and model. Use it for
+all subsequent requests. The id is deterministic: the same file always gets the same id in
+upload, list, retrieve, and delete responses (for the same routing model).
+
+### List files
+
+The `model` query parameter selects which route/backend to list from. It is required on the first
+page; on later pages it may be omitted because the `after` id carries the model.
+
+**curl**
+
+```bash
+curl -s "$GATEWAY_URL/v1/files?model=gpt-4o-mini&limit=20"
+```
+
+**Python (OpenAI SDK)**
+
+```python
+page = client.files.list(extra_query={"model": "gpt-4o-mini"}, limit=20)
+for f in page.data:
+    print(f.id, f.filename)
+```
+
+Response:
+
+```json
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "file-abc123...",
+      "object": "file",
+      "filename": "batchinput.jsonl",
+      "purpose": "batch"
+    }
+  ],
+  "has_more": false,
+  "first_id": "file-abc123...",
+  "last_id": "file-abc123..."
+}
+```
+
+To paginate, pass the returned `last_id` as the `after` parameter on the next request
+(`?after=\<last_id\>`). The gateway decodes it back to the provider-native id before forwarding, and
+passes `has_more` through unchanged.
+
+### Retrieve a file's metadata
+
+**curl**
+
+```bash
+curl -s $GATEWAY_URL/v1/files/file-abc123...
+```
+
+**Python (OpenAI SDK)**
+
+```python
+info = client.files.retrieve("file-abc123...")
+print(info.filename, info.bytes)
+```
+
+Response:
+
+```json
+{
+  "id": "file-abc123...",
+  "object": "file",
+  "bytes": 1234,
+  "created_at": 1699061776,
+  "filename": "batchinput.jsonl",
+  "purpose": "batch"
+}
+```
+
+### Download a file's content
+
+**curl**
+
+```bash
+curl -s $GATEWAY_URL/v1/files/file-abc123.../content -o downloaded.jsonl
+```
+
+**Python (OpenAI SDK)**
+
+```python
+content = client.files.content("file-abc123...")
+content.write_to_file("downloaded.jsonl")
+```
+
+The content response is the raw file bytes, passed through unchanged.
+
+### Delete a file
+
+**curl**
+
+```bash
+curl -s -X DELETE $GATEWAY_URL/v1/files/file-abc123...
+```
+
+**Python (OpenAI SDK)**
+
+```python
+deleted = client.files.delete("file-abc123...")
+print(deleted.deleted)  # True
+```
+
+Response:
+
+```json
+{
+  "id": "file-abc123...",
+  "object": "file",
+  "deleted": true
+}
+```
+
+## Error responses
+
+| Status            | When                                                                                                                                                              |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400 Bad Request` | Upload without a `model` field, list without a `?model=` query parameter, or an invalid `after` id.                                                               |
+| `404 Not Found`   | A file id that cannot be decoded (unknown, tampered, or forged), or an unsupported method/path.                                                                   |
+| `500`             | The matched route rule has more than one backend, the file id belongs to a different backend than the one serving the route, or the backend schema is not OpenAI. |
+| `502 Bad Gateway` | The upstream response contained a file id the gateway could not safely re-encode.                                                                                 |
+
+## Caveats and limitations
+
+- **One backend per route rule.** Requests are rejected if the matched rule has multiple
+  `backendRefs`. Moving a model to a different backend makes previously issued file ids unusable.
+- **OpenAI schema only.** Non-OpenAI backends are rejected. See the
+  [provider support warning](#supported-endpoints).
+- **`model` is required** for upload and list, and is a **routing selector, not a content filter** —
+  a list returns all of the selected backend's files regardless of which model they were uploaded
+  under.
+- **Same model on multiple routes.** Both upload and list route by the `model` field. If two
+  `AIGatewayRoute`s declare the **same** model, Envoy's first-match-wins selects one of them and the
+  other route's files are not reachable via list. Use **distinct models per route**.
+- **Change the encryption seed.** With the well-known default `fileIDEncryptionSeed`, anyone can
+  decrypt and forge file ids. Set a secret, random value (the Helm chart generates one automatically
+  when `controller.fileIDEncryption.seed` is empty). See [Encryption of file ids](#encryption-of-file-ids).
+- **File ids are gateway-issued.** Client-visible ids are encrypted and are not the provider's native
+  ids. Store and reuse exactly what the gateway returns.
+
+## What's Next
+
+- **[Supported API Endpoints](./supported-endpoints.md)** - Full list of OpenAI-compatible endpoints
+- **[Connect OpenAI](../../getting-started/connect-providers/openai.md)** - Configure an OpenAI backend
+- **[Basic Usage](../../getting-started/basic-usage.md)** - Deploy a gateway and make your first request
+- **[`aigw run`](../../cli/run.md)** - Run the gateway locally without Kubernetes
+
+---
+
 # Extension Fields
 
 Source: https://theagentrouter.ai/docs/capabilities/llm-integrations/vendor-specific-fields
@@ -6584,7 +7608,7 @@ Before you begin, you'll need to complete the basic setup from the [Basic Usage]
 Then, you can install the prometheus using the following commands:
 
 ```shell
-kubectl apply -f https://raw.githubusercontent.com/theagentrouter/agent-router/main/examples/monitoring/monitoring.yaml
+kubectl apply -f https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/monitoring/monitoring.yaml
 ```
 
 Let's wait for a while until the Prometheus is up and running.
@@ -6702,7 +7726,7 @@ Upgrade your AI Gateway installation with [OpenTelemetry configuration][otel-con
 
 ```shell
 helm upgrade aieg oci://docker.io/envoyproxy/ai-gateway-helm \
-    --version v1.2.1 \
+    --version v1.3.0 \
     --namespace envoy-ai-gateway-system \
     --set "extProc.extraEnvVars[0].name=OTEL_EXPORTER_OTLP_ENDPOINT" \
     --set "extProc.extraEnvVars[0].value=http://phoenix-svc.envoy-ai-gateway-system:6006" \
@@ -6924,7 +7948,7 @@ only adding a low-cardinality attribute to metrics:
 
 ```shell
 helm upgrade aieg oci://docker.io/envoyproxy/ai-gateway-helm \
-    --version v1.2.1 \
+    --version v1.3.0 \
     --namespace envoy-ai-gateway-system \
     --reuse-values \
     --set "controller.metricsRequestHeaderAttributes=x-tenant-id:tenant.id"
@@ -6941,7 +7965,7 @@ helm uninstall phoenix -n envoy-ai-gateway-system
 # Disable tracing in AI Gateway
 
 helm upgrade aieg oci://docker.io/envoyproxy/ai-gateway-helm \
---version v1.2.1 \
+--version v1.3.0 \
 --namespace envoy-ai-gateway-system \
 --reuse-values \
 --unset extProc.extraEnvVars
@@ -7171,7 +8195,7 @@ With this configuration, the access log entries will include the AI Gateway meta
 You can deploy the example to quickly try the access log configuration against a local backend:
 
 ```shell
-kubectl apply -f https://raw.githubusercontent.com/theagentrouter/agent-router/main/examples/access-log/basic.yaml
+kubectl apply -f https://raw.githubusercontent.com/theagentrouter/agent-router/v1.3.0/examples/access-log/basic.yaml
 ```
 
 Once everything is applied you can send requests to the gateway and see the access logs in the gateway pod logs.
@@ -7834,6 +8858,272 @@ curl -H "Content-Type: application/json" \
 
 ---
 
+# Use Agent Router from Agent Substrate
+
+Source: https://theagentrouter.ai/docs/capabilities/traffic/agent-substrate
+
+[Agent Substrate](https://github.com/agent-substrate/substrate) runs agents as _actors_ in
+sandboxes and sends their outbound traffic through an egress gateway that decides what each
+actor may reach. That gateway can also put an **actor JWT** on a request: a short-lived token,
+signed by Substrate, whose subject names the actor (`actor/\<atespace\>/\<actor\>`).
+
+Agent Router can use that identity as the key for usage-based rate limiting, so every agent
+gets its own token budget from one rate limit rule, and no agent holds a provider credential.
+This page explains the setup; the
+[`examples/agent-substrate`](https://github.com/theagentrouter/agent-router/tree/main/examples/agent-substrate)
+example builds all of it on a kind cluster and tests it.
+
+**Try it:**
+`./setup.sh && ./test.sh` in `examples/agent-substrate` creates a kind cluster with Substrate,
+Envoy Gateway and Agent Router, then checks per-actor metering, budget exhaustion, identity
+forgery, egress denial and streaming.
+
+## How it works
+
+```
+Actor (sandbox, no credentials)
+  │  POST http://agent-router.envoy-gateway-system.svc.cluster.local/v1/chat/completions
+  │  Authorization: Bearer placeholder
+  ▼
+Substrate egress gateway
+  • checks the actor's EgressPolicy
+  • replaces Authorization with an actor JWT (sub = actor/<atespace>/<actor>)
+  ▼
+Agent Router
+  1. JWT: verify against Substrate's JWKS, copy sub → x-actor-id
+  2. Rate limit: one token bucket per x-actor-id
+  3. Route to the model, inject the provider key, count tokens in the response
+  ▼
+Model provider
+```
+
+Substrate answers _who is calling_ and _whether it may reach Agent Router at all_. Agent Router
+answers _how many tokens it may spend_ and holds the provider credentials.
+
+## Prerequisites
+
+- Agent Substrate with actor JWT support, installed with its default issuer
+  (`https://idp.ate-system.svc`). Actor JWTs don't need a credential provider, so
+  `--credential-provider='{"enabled":false}'` is enough.
+- Agent Router with global rate limiting enabled (Redis). See
+  [Usage-based Rate Limiting](./usage-based-ratelimiting.md).
+
+## 1. Let actors reach Agent Router with an actor JWT
+
+Give each actor an egress rule for Agent Router's Service, with an `actorJwt` effect:
+
+```yaml
+rules:
+  - http:
+      hostnames: ["agent-router.envoy-gateway-system.svc.cluster.local"]
+      effects:
+        replaceHeaders:
+          - header: Authorization
+            prefix: "Bearer "
+            actorJwt:
+              audiences: ["agent-router"]
+              expirationSeconds: 900
+```
+
+```shell
+kubectl ate create egress-policy actor-a -a agents -f egress-policy.yaml
+```
+
+- The gateway **replaces** the header; it doesn't add one. The agent must send an
+  `Authorization` header (any value, such as `Bearer placeholder`). Without it the request
+  arrives with no token and Agent Router returns `401`.
+- Only hostnames listed in the policy resolve inside the sandbox. Use the full
+  `.svc.cluster.local` name in both the rule and the agent's base URL.
+- To give Agent Router's Service a stable name, set `envoyService.name` on the Gateway's
+  `EnvoyProxy`. Envoy Gateway creates the Service in its own namespace.
+
+## 2. Trust Substrate's identity provider
+
+Substrate serves its signing keys at `https://idp.ate-system.svc/openid/v1/jwks`, with a
+certificate from its Service DNS signer. Point a `Backend` at it and trust the CA from the
+ClusterTrustBundle directly, so a CA rotation needs no copy step:
+
+```yaml
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: substrate-idp
+spec:
+  endpoints:
+    - fqdn:
+        hostname: idp.ate-system.svc.cluster.local
+        port: 443
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: BackendTLSPolicy
+metadata:
+  name: substrate-idp
+spec:
+  targetRefs:
+    - group: gateway.envoyproxy.io
+      kind: Backend
+      name: substrate-idp
+  validation:
+    caCertificateRefs:
+      - group: certificates.k8s.io
+        kind: ClusterTrustBundle
+        name: servicedns.podcert.ate.dev:identity:primary-bundle
+    hostname: idp.ate-system.svc
+```
+
+The certificate's only DNS name is `idp.ate-system.svc` (no `.cluster.local`), so that's the
+`hostname` to verify.
+
+## 3. Verify the actor JWT
+
+Verify the token and copy its subject into `x-actor-id`:
+
+```yaml
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: agent-router
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agent-router
+  jwt:
+    providers:
+      - name: agent-substrate
+        issuer: https://idp.ate-system.svc
+        audiences: [agent-router]
+        remoteJWKS:
+          uri: https://idp.ate-system.svc/openid/v1/jwks
+          backendRefs:
+            - group: gateway.envoyproxy.io
+              kind: Backend
+              name: substrate-idp
+              port: 443
+        claimToHeaders:
+          - header: x-actor-id
+            claim: sub
+```
+
+`claimToHeaders` replaces any `x-actor-id` the agent sent, so an actor can't claim to be
+another actor. Requests without a valid actor JWT get `401`.
+
+## 4. One rate limit rule for every actor
+
+```yaml
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: actor-token-budget
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: agent-router
+  rateLimit:
+    type: Global
+    global:
+      rules:
+        - clientSelectors:
+            - headers:
+                - name: x-actor-id
+                  type: Distinct
+          shared: true
+          limit:
+            requests: 500000 # tokens per actor per day
+            unit: Day
+          cost:
+            request: { from: Number, number: 0 }
+            response:
+              from: Metadata
+              metadata:
+                namespace: io.envoy.ai_gateway
+                key: llm_total_token
+```
+
+- `Distinct` on `x-actor-id` gives each actor its own bucket.
+- `shared: true` makes that bucket span every route on the Gateway. Without it, each
+  `AIGatewayRoute` rule (for example, one per model) has its own bucket, so the budget would be
+  per actor _per model_.
+- The cost comes from `llmRequestCosts` on the `AIGatewayRoute` (a `TotalToken` cost with
+  `metadataKey: llm_total_token`). See [Usage-based Rate Limiting](./usage-based-ratelimiting.md).
+
+## 5. Keep the actor's JWT away from providers
+
+Envoy Gateway forwards the verified JWT upstream. For OpenAI-style backends Agent Router
+overwrites `Authorization` with the provider key, but backends that authenticate with another
+header (`AnthropicAPIKey` sets `x-api-key`, `AzureAPIKey` sets `api-key`) would pass the actor's
+JWT to the provider. Remove it on the `AIServiceBackend`; the provider credential is set after
+this removal, so it's safe on every backend:
+
+```yaml
+apiVersion: aigateway.envoyproxy.io/v1beta1
+kind: AIServiceBackend
+metadata:
+  name: my-provider
+spec:
+  schema:
+    name: OpenAI
+  backendRef:
+    name: my-provider
+    kind: Backend
+    group: gateway.envoyproxy.io
+  headerMutation:
+    remove:
+      - authorization
+```
+
+## Different budgets per actor
+
+The rule above gives every actor the same budget. To give specific actors a different one:
+
+- **Per-actor rules.** When several rules match a request, all of them apply. Add a rule with
+  an `Exact` match on the actor's ID and its own `limit`, and exclude that actor from the
+  default rule with a second header match using `invert: true`, so the default doesn't cap it
+  too. Changing a budget means editing the `BackendTrafficPolicy`.
+- **Budgets from another system.** To change budgets without touching gateway config, set
+  `limit.fromMetadata` on the rule (Envoy Gateway v1.9.0 or later) and have an ext_authz
+  service write each actor's limit, as described in
+  [Per-Tenant Limits Without Per-Tenant Policies](./usage-based-ratelimiting.md#per-tenant-limits-without-per-tenant-policies).
+  Envoy Gateway runs ext_authz before JWT authentication by default, so add this to the
+  Gateway's `EnvoyProxy` for the service to see the verified `x-actor-id`:
+
+  ```yaml
+  filterOrder:
+    - name: envoy.filters.http.jwt_authn
+      before: envoy.filters.http.ext_authz
+  ```
+
+## Limitations
+
+- **Agents must call Agent Router's URL.** Agent Router only sees traffic addressed to it.
+  Point the agent's model base URL at Agent Router, and don't give actors egress rules to the
+  providers directly.
+- **Every model call takes two hops**: Substrate's egress gateway, then Agent Router. In the
+  example on a laptop kind cluster, this added about 3 ms at the median and 5 ms at p95 over
+  calling the model directly.
+- **This builds on Substrate's egress gateway; it doesn't replace it.** Substrate still decides
+  what each actor may reach; Agent Router adds model routing, provider credentials and token
+  budgets for the traffic sent to it.
+- **The provider sees the actor's ID.** `x-actor-id` goes upstream with the request. Keep it there:
+  the rate limit reads it again to charge the response, so if you add it to `headerMutation.remove`,
+  nothing gets charged.
+- **Budgets can be overshot.** Tokens are charged when the response ends, and a request is let in
+  while the bucket isn't over the limit. With one call at a time, a budget of N tokens against C
+  tokens per call allows `floor(N/C) + 1` calls. Calls made at the same time are all checked
+  against the same balance, so an actor can overshoot by every response it has in flight.
+- **A call cut off early isn't charged.** The charge is the usage the model reports at the end of
+  the response. If the actor drops the connection before then, for example partway through a
+  stream, the budget isn't charged, though the provider may still bill for the tokens. To bound
+  this, add a second rule that limits how many requests each actor can make.
+- **The example uses plain HTTP to Agent Router.** The actor JWT on that hop is a bearer token
+  that's valid for 15 minutes, so anyone who can read the traffic can replay it as the actor.
+  Outside a local cluster, encrypt the hop, for example with an `https` egress rule and an HTTPS
+  listener on Agent Router. We haven't tested that variant.
+- **`Day` is a fixed UTC day.** Budgets reset at 00:00 UTC, not 24 hours after first use.
+
+---
+
 # Provider Fallback
 
 Source: https://theagentrouter.ai/docs/capabilities/traffic/provider-fallback
@@ -8003,6 +9293,53 @@ metadata, separate limits for input and output tokens, or a monthly or yearly wi
    bucket rule).
 4. When all related quota buckets for that model are exceeded, subsequent matching requests receive `429 Too Many Requests`.
 
+### Cross-Namespace Backends
+
+`targetRefs[].namespace` is optional. If it is omitted, the backend is looked up in the
+`QuotaPolicy` namespace. Set it explicitly when the policy and backend are in different namespaces:
+
+```yaml
+apiVersion: aigateway.envoyproxy.io/v1alpha1
+kind: QuotaPolicy
+metadata:
+  name: shared-provider-budget
+  namespace: platform
+spec:
+  targetRefs:
+    - group: aigateway.envoyproxy.io
+      kind: AIServiceBackend
+      name: provider
+      namespace: providers
+```
+
+Same-namespace QuotaPolicy references do not require a `ReferenceGrant`. A cross-namespace
+QuotaPolicy reference must be authorized by a `ReferenceGrant` in the AIServiceBackend namespace.
+The grant must allow `QuotaPolicy` from the policy namespace to reference `AIServiceBackend`; a
+`to.name` restricts the grant to one backend, while an omitted `to.name` allows all AIServiceBackends
+in that namespace:
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: allow-platform-quota
+  namespace: providers
+spec:
+  from:
+    - group: aigateway.envoyproxy.io
+      kind: QuotaPolicy
+      namespace: platform
+  to:
+    - group: aigateway.envoyproxy.io
+      kind: AIServiceBackend
+      name: provider # omit name to allow every AIServiceBackend in providers
+```
+
+The QuotaPolicy and route relationships are independent. A route that references this backend from
+another namespace still requires its own route-to-backend `ReferenceGrant`. Grant only the
+controller service account the cross-namespace `get/list/watch` permissions it needs; a QuotaPolicy
+grant does not authorize routing traffic.
+
 **Prerequisites:**
 Quota enforcement requires two components that are not deployed by the AI Gateway Helm chart today:
 
@@ -8021,6 +9358,10 @@ required for a QuotaPolicy-only deployment, although both services can use the s
 By default, `controller.quotaRateLimitFailureModeDeny` is `false`. If the dedicated service is absent
 or unreachable, quota checks fail open and requests continue without enforcement. Set it to `true`
 if unavailable quota enforcement should reject requests instead.
+
+For a deployment example, including the rate-limit service, Redis, xDS, service discovery, and
+verification, see the
+[quota E2E manifest](https://github.com/theagentrouter/agent-router/blob/main/tests/e2e/testdata/backend_quota_ratelimit.yaml).
 
 ## Configuration
 
@@ -8195,6 +9536,67 @@ Supported header match types are `Exact`, `Distinct`, and `RegularExpression`.
 
 `clientSelectors` reuse the Envoy Gateway [`RateLimitSelectCondition`](https://gateway.envoyproxy.io/docs/api/extension_types/#ratelimitselectcondition) type, but QuotaPolicy currently applies only the `headers` matcher. The other fields on that type (`sourceCIDR`, `methods`, `path`, `queryParams`) are accepted by the schema but **not yet honored** for quota buckets.
 
+### Dynamic Bucket Limits with `fromMetadata`
+
+`QuotaPolicy` can resolve a bucket's limit for each request from Envoy dynamic
+metadata. This is useful when an authentication or entitlement filter already
+knows the tenant's budget and should serve many tenants with one policy.
+
+Both the metadata namespace and key are configurable. The producer must write
+`requests_per_unit` and `unit` at that configured path:
+
+```json
+{
+  "envoy.filters.http.ext_authz": {
+    "total_limit": {
+      "requests_per_unit": 50000,
+      "unit": "HOUR"
+    }
+  }
+}
+```
+
+The metadata namespace and key are configured on each `QuotaValue`:
+
+```yaml
+defaultBucket:
+  limit: 1000 # Required static RLS baseline and fallback.
+  duration: "1h"
+  fromMetadata:
+    namespace: envoy.filters.http.ext_authz
+    key: total_limit
+```
+
+`ext_authz` is the usual producer. Its dynamic metadata is stored under
+`envoy.filters.http.ext_authz`, but an `ext_proc`, Lua, or other HTTP filter can
+write the same contract. The producer must execute before the AI Gateway quota
+rate-limit filter, which is inserted immediately before the router.
+
+The static `limit` and `duration` remain required. They are emitted to the
+dedicated quota rate-limit service and are used when the metadata is missing or
+malformed. An override with `requests_per_unit: 0` is a real zero limit and
+suspends the matching tenant; it does not mean “use the fallback”. The metadata
+unit uses Envoy names such as `SECOND`, `MINUTE`, `HOUR`, and `DAY`, while the
+CRD duration uses values such as `1s`, `1m`, `1h`, and `1d`. The unit string is
+case-sensitive: lowercase values such as `hour` are ignored and the static
+baseline applies. Keep the static `limit` a conservative ceiling; missing or
+malformed metadata fails open to that baseline.
+
+When multiple quotas contribute to the same route-level descriptor, their
+dynamic metadata references must use the same namespace and key. Static quotas
+may share that descriptor with a dynamic quota; requests without the dynamic
+metadata use the static baseline. Different routes or descriptors may use
+different metadata references.
+
+With token charging, a suspended tenant (`requests_per_unit: 0`) can still
+complete one already-admitted request before subsequent matching requests are
+denied. Request-count charging (no response cost) denies immediately.
+
+Dynamic limits affect only the bucket size. Token cost is still computed from
+the response and charged through `quota_cost` after the response or stream
+ends. See the [dynamic metadata proposal](https://github.com/theagentrouter/agent-router/blob/main/docs/proposals/013-quota-policy-from-metadata/proposal.md)
+for the xDS flow and implementation details.
+
 ### Shadow Mode
 
 Shadow mode lets you test a bucket rule without rejecting traffic. When `shadowMode` is enabled on a
@@ -8223,12 +9625,15 @@ Shadow mode is configured per bucket rule. It cannot be set on the `defaultBucke
 
 The `duration` field selects the sliding-window size. It must be exactly one of the following values:
 
-| Value  | Window     |
-| ------ | ---------- |
-| `"1s"` | One second |
-| `"1m"` | One minute |
-| `"1h"` | One hour   |
-| `"1d"` | One day    |
+| Value   | Window     |
+| ------- | ---------- |
+| `"1s"`  | One second |
+| `"1m"`  | One minute |
+| `"1h"`  | One hour   |
+| `"1d"`  | One day    |
+| `"1w"`  | One week   |
+| `"1mo"` | One month  |
+| `"1y"`  | One year   |
 
 The window is fixed-size — arbitrary multiples such as `"30s"` or `"15m"` are **not** valid and will
 be rejected by the CRD schema. Choose the `limit` to express your budget within one of these windows.
@@ -8648,16 +10053,17 @@ Source: https://theagentrouter.ai/docs/compatibility
 
 This document provides compatibility information for Agent Router releases with their dependencies.
 
-| Agent Router | Envoy Gateway                 | Kubernetes | Gateway API | Inference Extension | Support Status |
-| ------------ | ----------------------------- | ---------- | ----------- | ------------------- | -------------- |
-| main         | v1.9.2+ (Envoy Proxy v1.39.x) | v1.32+     | v1.6.1      | v1.6.2              | Development    |
-| v1.2.x       | v1.9.2+ (Envoy Proxy v1.39.x) | v1.32+     | v1.6.1      | v1.6.2              | Supported      |
-| v1.1.x       | v1.8.1+ (Envoy Proxy v1.38.x) | v1.32+     | v1.5.x      | v1.6.0              | Supported      |
-| v1.0.x       | v1.8.1+ (Envoy Proxy v1.38.x) | v1.32+     | v1.5.x      | v1.0.2              | Supported      |
-| v0.7.x       | v1.8.x+ (Envoy Proxy v1.38.x) | v1.32+     | v1.5.x      | v1.0.2              | Supported      |
-| v0.6.x       | v1.7.x+ (Envoy Proxy v1.37.x) | v1.32+     | v1.4.x      | v1.0.2              | Supported      |
-| v0.5.x       | v1.6.x+ (Envoy Proxy v1.35.x) | v1.32+     | v1.4.x      | v1.0.2              | Supported      |
-| others       | N/A                           | N/A        | N/A         | N/A                 | End of Life    |
+| Agent Router | Envoy Gateway                  | Kubernetes | Gateway API | Inference Extension | Support Status |
+| ------------ | ------------------------------ | ---------- | ----------- | ------------------- | -------------- |
+| main         | v1.10.0+ (Envoy Proxy v1.40.x) | v1.32+     | v1.6.1      | v1.6.2              | Development    |
+| v1.3.x       | v1.10.0+ (Envoy Proxy v1.40.x) | v1.32+     | v1.6.1      | v1.6.2              | Supported      |
+| v1.2.x       | v1.9.2+ (Envoy Proxy v1.39.x)  | v1.32+     | v1.6.1      | v1.6.2              | Supported      |
+| v1.1.x       | v1.8.1+ (Envoy Proxy v1.38.x)  | v1.32+     | v1.5.x      | v1.6.0              | Supported      |
+| v1.0.x       | v1.8.1+ (Envoy Proxy v1.38.x)  | v1.32+     | v1.5.x      | v1.0.2              | Supported      |
+| v0.7.x       | v1.8.x+ (Envoy Proxy v1.38.x)  | v1.32+     | v1.5.x      | v1.0.2              | Supported      |
+| v0.6.x       | v1.7.x+ (Envoy Proxy v1.37.x)  | v1.32+     | v1.4.x      | v1.0.2              | Supported      |
+| v0.5.x       | v1.6.x+ (Envoy Proxy v1.35.x)  | v1.32+     | v1.4.x      | v1.0.2              | Supported      |
+| others       | N/A                            | N/A        | N/A         | N/A                 | End of Life    |
 
 Note that "compatibility" means that these specific combinations have been tested and verified to work together.
 Other versions may work but are not officially supported.
@@ -9181,7 +10587,6 @@ QuotaPolicyList contains a list of QuotaPolicy
 - [GCPOIDCExchangeToken](#github-com-envoyproxy-ai-gateway-api-v1alpha1-gcpoidcexchangetoken)
 - [GCPServiceAccountImpersonationConfig](#github-com-envoyproxy-ai-gateway-api-v1alpha1-gcpserviceaccountimpersonationconfig)
 - [GCPWorkloadIdentityFederationConfig](#github-com-envoyproxy-ai-gateway-api-v1alpha1-gcpworkloadidentityfederationconfig)
-- [GCPWorkloadIdentityProvider](#github-com-envoyproxy-ai-gateway-api-v1alpha1-gcpworkloadidentityprovider)
 - [GatewayConfigExtProc](#github-com-envoyproxy-ai-gateway-api-v1alpha1-gatewayconfigextproc)
 - [GatewayConfigForwardProxy](#github-com-envoyproxy-ai-gateway-api-v1alpha1-gatewayconfigforwardproxy)
 - [GatewayConfigSpec](#github-com-envoyproxy-ai-gateway-api-v1alpha1-gatewayconfigspec)
@@ -9213,6 +10618,7 @@ QuotaPolicyList contains a list of QuotaPolicy
 - [ProtectedResourceMetadata](#github-com-envoyproxy-ai-gateway-api-v1alpha1-protectedresourcemetadata)
 - [QuotaBucketMode](#github-com-envoyproxy-ai-gateway-api-v1alpha1-quotabucketmode)
 - [QuotaDefinition](#github-com-envoyproxy-ai-gateway-api-v1alpha1-quotadefinition)
+- [QuotaLimitFromMetadata](#github-com-envoyproxy-ai-gateway-api-v1alpha1-quotalimitfrommetadata)
 - [QuotaPolicySpec](#github-com-envoyproxy-ai-gateway-api-v1alpha1-quotapolicyspec)
 - [QuotaPolicyStatus](#github-com-envoyproxy-ai-gateway-api-v1alpha1-quotapolicystatus)
 - [QuotaRule](#github-com-envoyproxy-ai-gateway-api-v1alpha1-quotarule)
@@ -9766,7 +11172,6 @@ BackendSecurityPolicyGCPCredentials contains the supported authentication mechan
 - [AWSOIDCExchangeToken](#github-com-envoyproxy-ai-gateway-api-v1alpha1-awsoidcexchangetoken)
 - [AzureOIDCExchangeToken](#github-com-envoyproxy-ai-gateway-api-v1alpha1-azureoidcexchangetoken)
 - [GCPOIDCExchangeToken](#github-com-envoyproxy-ai-gateway-api-v1alpha1-gcpoidcexchangetoken)
-- [GCPWorkloadIdentityProvider](#github-com-envoyproxy-ai-gateway-api-v1alpha1-gcpworkloadidentityprovider)
 
 BackendSecurityPolicyOIDC specifies OIDC related fields.
 
@@ -10588,9 +11993,21 @@ References:
 
 ##### Fields
 
-- **resource** (string, required): Resource is the identifier of the protected resource.
+- **resource** (string): Resource is the identifier of the protected resource.
   This should match the MCPRoute's URL. For example, if the MCPRoute's URL is
   `https://api.example.com/mcp`, the Resource should be `https://api.example.com/mcp`.
+  When omitted, the gateway derives the resource identifier per request from the
+  scheme, authority and path the client actually used to reach the MCP endpoint.
+  Leave it unset unless the gateway is fronted by something that rewrites the
+  externally visible URL in a way the forwarded headers do not reflect.
+  The derived identifier names the request's Host. Set Hostnames to restrict which hosts
+  it can name: the metadata endpoint is only reachable on hosts Hostnames matches. Without
+  Hostnames, every authority the Gateway listener accepts is reflected as-is.
+  Audiences need not be the resource URL; it is whatever the authorization server puts in
+  the token's `aud`. Only an authorization server that honours RFC 8707 binds `aud` to the
+  `resource` parameter, which clients set to the advertised identifier. With such a server
+  and a non-empty Audiences, a derived identifier has to agree with Audiences, so list every
+  address the route is reachable on, or set Resource explicitly.
 
 - **resourceName** (string): ResourceName is a human-readable name for the protected resource.
 
@@ -10649,6 +12066,22 @@ QuotaDefinition specified expression for computing request cost and rules for ma
   Client selectors that match under the same model / service backend will be
   combined with the first limit taking precedence.
 
+#### QuotaLimitFromMetadata
+
+**Appears in:**
+- [QuotaValue](#github-com-envoyproxy-ai-gateway-api-v1alpha1-quotavalue)
+
+QuotaLimitFromMetadata identifies the dynamic metadata value used to
+override a QuotaValue for an individual request.
+
+##### Fields
+
+- **namespace** (string, required): Namespace is the dynamic metadata namespace written by the producer
+  filter, for example `envoy.filters.http.ext_authz`.
+
+- **key** (string, required): Key is the dynamic metadata field key within the namespace that
+  contains the Envoy rate limit override struct (requests_per_unit and unit).
+
 #### QuotaPolicySpec
 
 **Appears in:**
@@ -10658,7 +12091,12 @@ QuotaPolicySpec specifies rules for computing token based costs of requests.
 
 ##### Fields
 
-- **targetRefs** ([LocalPolicyTargetReference](https://gateway-api.sigs.k8s.io/reference/spec/#gateway.networking.k8s.io/v1alpha2.LocalPolicyTargetReference) array): TargetRefs are the names of the AIServiceBackend resources this QuotaPolicy is being attached to.
+- **targetRefs** (NamespacedPolicyTargetReference array): TargetRefs are the AIServiceBackend resources this QuotaPolicy is being attached to.
+  The namespace of each target defaults to the QuotaPolicy's namespace when omitted.
+  Cross-namespace references are supported by setting namespace explicitly. When the
+  target namespace differs from the QuotaPolicy's namespace, a ReferenceGrant in the
+  AIServiceBackend's namespace must authorize QuotaPolicy from the policy namespace to
+  reference AIServiceBackend. Same-namespace references do not require a ReferenceGrant.
 
 - **serviceQuota** ([ServiceQuotaDefinition](#github-com-envoyproxy-ai-gateway-api-v1alpha1-servicequotadefinition)): Quota for all models served by AIServiceBackend(s). This value can be overridden for specific models using the `PerModelQuotas`
   configuration.
@@ -10707,6 +12145,8 @@ QuotaPolicyStatus contains the conditions by the reconciliation result.
 - **shadowMode** (boolean): ShadowMode indicates whether this quota rule runs in shadow mode.
   When enabled, all quota checks are performed (cache lookups,
   counter updates, telemetry generation), but the outcome is never enforced.
+  If Quota.FromMetadata is set, it still selects the effective limit and
+  duration; ShadowMode only controls enforcement of that result.
   The request always succeeds, even if the configured quota is exceeded.
 
 #### QuotaValue
@@ -10721,8 +12161,15 @@ QuotaValue defines the quota limits using sliding window.
 ##### Fields
 
 - **limit** (integer, required): The limit alloted for a specified time window.
+  This is the static baseline used by the rate limit service when
+  FromMetadata is absent or cannot be resolved.
 
-- **duration** (string, required): Time window. Must be exactly one of: `1s` (1 second), `1m` (1 minute), `1h` (1 hour), or `1d` (1 day).
+- **duration** (string, required): Time window. Must be exactly one of: `1s` (1 second), `1m` (1 minute), `1h` (1 hour), `1d` (1 day), `1w` (1 week), `1mo` (1 month), or `1y` (1 year).
+
+- **fromMetadata** ([QuotaLimitFromMetadata](#github-com-envoyproxy-ai-gateway-api-v1alpha1-quotalimitfrommetadata)): FromMetadata optionally overrides Limit and Duration for a request using
+  a struct written to Envoy dynamic metadata by an earlier HTTP filter.
+  The value must contain requests_per_unit and unit, where unit is an
+  Envoy rate limit unit such as SECOND, MINUTE, HOUR, or DAY.
 
 #### ServiceQuotaDefinition
 
@@ -10731,7 +12178,10 @@ QuotaValue defines the quota limits using sliding window.
 
 ##### Fields
 
-- **costExpression** (string): CostExpression specifies a CEL expression for computing the quota burndown of the LLM-related request.
+- **costExpression** (string): ServiceQuota is not currently enforced by the extension server. This
+  includes FromMetadata on Quota; it is accepted for API consistency with
+  per-model quotas but has no effect until service-quota enforcement lands.
+  CostExpression specifies a CEL expression for computing the quota burndown of the LLM-related request.
   If no expression is specified the `total_tokens` value is used.
   For example:
    `input_tokens + cached_input_tokens + output_tokens`
@@ -11041,6 +12491,8 @@ MCPRouteList contains a list of MCPRoute.
 - [BackendSecurityPolicyCredentialOverride](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicycredentialoverride)
 - [BackendSecurityPolicyGCPCredentials](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicygcpcredentials)
 - [BackendSecurityPolicyOIDC](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicyoidc)
+- [BackendSecurityPolicyOpenAICredentials](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicyopenaicredentials)
+- [BackendSecurityPolicySPIFFEJWTSVID](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicyspiffejwtsvid)
 - [BackendSecurityPolicySpec](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicyspec)
 - [BackendSecurityPolicyStatus](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicystatus)
 - [BackendSecurityPolicyType](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicytype)
@@ -11050,7 +12502,6 @@ MCPRouteList contains a list of MCPRoute.
 - [GCPOIDCExchangeToken](#github-com-envoyproxy-ai-gateway-api-v1beta1-gcpoidcexchangetoken)
 - [GCPServiceAccountImpersonationConfig](#github-com-envoyproxy-ai-gateway-api-v1beta1-gcpserviceaccountimpersonationconfig)
 - [GCPWorkloadIdentityFederationConfig](#github-com-envoyproxy-ai-gateway-api-v1beta1-gcpworkloadidentityfederationconfig)
-- [GCPWorkloadIdentityProvider](#github-com-envoyproxy-ai-gateway-api-v1beta1-gcpworkloadidentityprovider)
 - [GatewayConfigExtProc](#github-com-envoyproxy-ai-gateway-api-v1beta1-gatewayconfigextproc)
 - [GatewayConfigForwardProxy](#github-com-envoyproxy-ai-gateway-api-v1beta1-gatewayconfigforwardproxy)
 - [GatewayConfigSpec](#github-com-envoyproxy-ai-gateway-api-v1beta1-gatewayconfigspec)
@@ -11083,6 +12534,8 @@ MCPRouteList contains a list of MCPRoute.
 - [MCPRouteSpec](#github-com-envoyproxy-ai-gateway-api-v1beta1-mcproutespec)
 - [MCPRouteStatus](#github-com-envoyproxy-ai-gateway-api-v1beta1-mcproutestatus)
 - [MCPToolFilter](#github-com-envoyproxy-ai-gateway-api-v1beta1-mcptoolfilter)
+- [OpenAISubjectToken](#github-com-envoyproxy-ai-gateway-api-v1beta1-openaisubjecttoken)
+- [OpenAIWorkloadIdentityFederationConfig](#github-com-envoyproxy-ai-gateway-api-v1beta1-openaiworkloadidentityfederationconfig)
 - [ProtectedResourceMetadata](#github-com-envoyproxy-ai-gateway-api-v1beta1-protectedresourcemetadata)
 - [ToolCall](#github-com-envoyproxy-ai-gateway-api-v1beta1-toolcall)
 - [VersionedAPISchema](#github-com-envoyproxy-ai-gateway-api-v1beta1-versionedapischema)
@@ -11663,7 +13116,7 @@ default service account credentials when running on GCP.
 - [AWSOIDCExchangeToken](#github-com-envoyproxy-ai-gateway-api-v1beta1-awsoidcexchangetoken)
 - [AzureOIDCExchangeToken](#github-com-envoyproxy-ai-gateway-api-v1beta1-azureoidcexchangetoken)
 - [GCPOIDCExchangeToken](#github-com-envoyproxy-ai-gateway-api-v1beta1-gcpoidcexchangetoken)
-- [GCPWorkloadIdentityProvider](#github-com-envoyproxy-ai-gateway-api-v1beta1-gcpworkloadidentityprovider)
+- [OpenAISubjectToken](#github-com-envoyproxy-ai-gateway-api-v1beta1-openaisubjecttoken)
 
 BackendSecurityPolicyOIDC specifies OIDC related fields.
 
@@ -11674,6 +13127,37 @@ BackendSecurityPolicyOIDC specifies OIDC related fields.
 - **grantType** (string): GrantType is the method application gets access token.
 
 - **aud** (string): Aud defines the audience that this ID Token is intended for.
+
+#### BackendSecurityPolicyOpenAICredentials
+
+**Appears in:**
+- [BackendSecurityPolicySpec](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicyspec)
+
+BackendSecurityPolicyOpenAICredentials contains the supported authentication mechanisms to access OpenAI.
+
+##### Fields
+
+- **organization** (string): Organization is the OpenAI organization ID. When set, it is sent in the `OpenAI-Organization` header.
+
+- **project** (string): Project is the OpenAI project ID. When set, it is sent in the `OpenAI-Project` header.
+
+- **workloadIdentityFederationConfig** ([OpenAIWorkloadIdentityFederationConfig](#github-com-envoyproxy-ai-gateway-api-v1beta1-openaiworkloadidentityfederationconfig), required): WorkloadIdentityFederationConfig is the configuration for OpenAI Workload Identity Federation.
+
+#### BackendSecurityPolicySPIFFEJWTSVID
+
+**Appears in:**
+- [OpenAISubjectToken](#github-com-envoyproxy-ai-gateway-api-v1beta1-openaisubjecttoken)
+
+BackendSecurityPolicySPIFFEJWTSVID specifies how to obtain a JWT-SVID from the SPIFFE Workload API.
+
+##### Fields
+
+- **audience** (string, required): Audience is the audience (`aud` claim) of the requested JWT-SVID. The token exchange endpoint
+  validates it, so it must match the audience that endpoint expects, e.g. the audience configured
+  for the OpenAI Workload Identity Provider.
+
+- **socketPath** (string): SocketPath is the address of the SPIFFE Workload API, e.g. `unix:///run/spire/sockets/agent.sock`.
+  When unset, the SPIFFE_ENDPOINT_SOCKET environment variable of the controller is used.
 
 #### BackendSecurityPolicySpec
 
@@ -11705,6 +13189,10 @@ Only one type of BackendSecurityPolicy can be defined.
 
 - **anthropicAPIKey** ([BackendSecurityPolicyAnthropicAPIKey](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicyanthropicapikey)): AnthropicAPIKey is a mechanism to access Anthropic backend(s). The API key will be injected into the `x-api-key` header.
   https://docs.claude.com/en/api/overview#authentication
+
+- **openAICredentials** ([BackendSecurityPolicyOpenAICredentials](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicyopenaicredentials)): OpenAICredentials is a mechanism to access OpenAI backend(s) without a static API key. The controller
+  exchanges a subject token for a short-lived access token via OpenAI Workload Identity Federation, which is
+  injected into the Authorization header.
 
 - **credentialOverride** ([BackendSecurityPolicyCredentialOverride](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicycredentialoverride)): CredentialOverride, when set, sources the upstream credential per-request instead of using
   the static credential configured above.
@@ -11746,6 +13234,8 @@ BackendSecurityPolicyType specifies the type of auth mechanism used to access a 
 - **AzureCredentials** (enum): 
 
 - **GCPCredentials** (enum): 
+
+- **OpenAICredentials** (enum): 
 
 #### CredentialOverrideFromDynamicMetadata
 
@@ -11792,6 +13282,7 @@ CredentialOverrideFromRequestHeaders sources the per-request credential from a r
     AzureAPIKey     → x-aigw-azure-api-key
     AzureCredentials → x-aigw-azure-access-token
     GCPCredentials  → x-aigw-gcp-access-token
+    OpenAICredentials → x-aigw-openai-access-token
   For AWSCredentials this is a prefix, not a single header name, since SigV4 needs three
   inputs. Defaults to `x-aigw-aws-`, yielding:
     x-aigw-aws-access-key-id
@@ -12665,6 +14156,50 @@ a tool must match an include rule AND not match any exclude rule to be allowed.
 - **excludeRegex** (string array): ExcludeRegex is a list of RE2-compatible regular expressions that, when matched, exclude the tool.
   Tools matching these patterns will not be available. Exclude rules take precedence over include rules.
 
+#### OpenAISubjectToken
+
+**Appears in:**
+- [OpenAIWorkloadIdentityFederationConfig](#github-com-envoyproxy-ai-gateway-api-v1beta1-openaiworkloadidentityfederationconfig)
+
+OpenAISubjectToken specifies the source of the subject token exchanged for an OpenAI access token.
+Exactly one source must be configured.
+
+##### Fields
+
+- **oidcExchangeToken** ([BackendSecurityPolicyOIDC](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicyoidc)): OIDCExchangeToken obtains the subject token from an OIDC provider via the client-credentials flow.
+  The OIDC provider must return a JWT access token.
+
+- **spiffeJWTSVID** ([BackendSecurityPolicySPIFFEJWTSVID](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicyspiffejwtsvid)): SPIFFEJWTSVID obtains the subject token as a JWT-SVID from the SPIFFE Workload API.
+  The SPIFFE identity is owned by the controller, not by the policy: the JWT-SVID is issued for the
+  controller's SPIFFE ID. This differs from OIDCExchangeToken, where the policy supplies its own
+  credentials. Every policy using this source authenticates as the controller and can obtain access
+  tokens for any OpenAI service account mapped to the controller's SPIFFE ID, so only trusted cluster
+  admins should be allowed to create such policies.
+
+#### OpenAIWorkloadIdentityFederationConfig
+
+**Appears in:**
+- [BackendSecurityPolicyOpenAICredentials](#github-com-envoyproxy-ai-gateway-api-v1beta1-backendsecuritypolicyopenaicredentials)
+
+OpenAIWorkloadIdentityFederationConfig specifies how the controller obtains an OpenAI access token via
+OpenAI Workload Identity Federation. The controller obtains a subject token, exchanges it at
+https://auth.openai.com/oauth/token for a short-lived OpenAI access token, and stores the access token in a secret, rotating it before it expires.
+
+The identity provider and service account mapping must be configured in the OpenAI organization, with the
+issuer and audience of the subject token.
+
+https://developers.openai.com/api/reference/workload-identity-federation
+
+##### Fields
+
+- **identityProviderID** (string, required): IdentityProviderID is the ID of the OpenAI Workload Identity Provider configured for the issuer of the
+  subject token, e.g. `idp_abc123`.
+
+- **serviceAccountID** (string, required): ServiceAccountID is the ID of the OpenAI service account the access token is issued for. It must match a
+  service account mapping of the identity provider.
+
+- **subjectToken** ([OpenAISubjectToken](#github-com-envoyproxy-ai-gateway-api-v1beta1-openaisubjecttoken), required): SubjectToken specifies where the subject token is obtained from. The subject token must be a JWT.
+
 #### ProtectedResourceMetadata
 
 **Appears in:**
@@ -12678,9 +14213,21 @@ References:
 
 ##### Fields
 
-- **resource** (string, required): Resource is the identifier of the protected resource.
+- **resource** (string): Resource is the identifier of the protected resource.
   This should match the MCPRoute's URL. For example, if the MCPRoute's URL is
   `https://api.example.com/mcp`, the Resource should be `https://api.example.com/mcp`.
+  When omitted, the gateway derives the resource identifier per request from the
+  scheme, authority and path the client actually used to reach the MCP endpoint.
+  Leave it unset unless the gateway is fronted by something that rewrites the
+  externally visible URL in a way the forwarded headers do not reflect.
+  The derived identifier names the request's Host. Set Hostnames to restrict which hosts
+  it can name: the metadata endpoint is only reachable on hosts Hostnames matches. Without
+  Hostnames, every authority the Gateway listener accepts is reflected as-is.
+  Audiences need not be the resource URL; it is whatever the authorization server puts in
+  the token's `aud`. Only an authorization server that honours RFC 8707 binds `aud` to the
+  `resource` parameter, which clients set to the advertised identifier. With such a server
+  and a non-empty Audiences, a derived identifier has to agree with Audiences, so list every
+  address the route is reachable on, or set Resource explicitly.
 
 - **resourceName** (string): ResourceName is a human-readable name for the protected resource.
 
@@ -12746,6 +14293,101 @@ the ai-gateway, but by the vendor via proper versioning.
   uses `/compatibility/v1` prefix. On the other hand, DeepSeek (https://api-docs.deepseek.com/) doesn't
   use prefix, so you can leave this field unset.
   See https://aigateway.envoyproxy.io/docs/capabilities/llm-integrations/supported-providers for details.
+
+---
+
+# Smart routing in Agent Router, powered by NVIDIA NeMo Switchyard
+
+Source: https://theagentrouter.ai/blog/nvidia-nemo-switchyard
+Date: 2026-12-02
+
+![Agent Router, powered by NVIDIA NeMo Switchyard](https://theagentrouter.ai/img/og/blog/nvidia-nemo-switchyard.png)
+
+Today, Tetrate and NVIDIA are making smart routing powered by
+[NVIDIA NeMo Switchyard](https://github.com/NVIDIA-NeMo/Switchyard) available to Agent Router.
+The integration is a [Built On Envoy](https://builtonenvoy.io) extension, a native Rust module that
+runs Switchyard's routing algorithms inside the Envoy proxies that already carry your agent traffic.
+You don't run another service or sidecar, and you don't change Agent Router.
+
+As maintainers, this is the kind of news we love to share. Industry-leading companies are
+collaborating to bring their solutions to Agent Router, and they're doing it on the same open
+extension points that every Agent Router user has. That's what an open gateway is for.
+
+## Why you'd want it
+
+Agents don't make one kind of model call. A coding agent spends most of its turns on routine work,
+like reading a file or listing a directory, that a small, efficient model handles well. Then a tool
+call fails or the agent stalls, and that turn needs a more capable model.
+
+If you pick one model per agent, you get one of two outcomes:
+
+- **You pick the capable model** and pay frontier prices for every routine turn.
+- **You pick the efficient model** and the agent struggles on exactly the turns that matter.
+
+Agent Router powered by NVIDIA NeMo Switchyard lets you stop choosing. Switchyard picks a model for
+each request, so routine turns go to an efficient model and hard turns go to a capable one.
+
+The gateway is the right place for that decision:
+
+- **Every request already passes through it.** There's nothing new to deploy in the request path.
+- **One policy covers every agent.** You configure routing once, instead of writing routing logic
+  into each agent or SDK.
+- **It works with the APIs your agents already speak.** The extension handles OpenAI Chat
+  Completions, OpenAI Responses and Anthropic Messages requests.
+
+## How it fits into Agent Router
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 340}}}%%
+flowchart LR
+    A["<b>Agent</b><br/>asks for model: coding-auto"] --> S
+    subgraph E["Envoy proxy, already in your request path"]
+        direction LR
+        S["<b>Switchyard extension</b><br/>Built On Envoy module<br/>picks the model for this turn<br/>rewrites the model field"] --> R["<b>Agent Router</b><br/>routes to the chosen model<br/>credentials, limits, observability"]
+    end
+    R -->|"routine turn"| M1["<b>Efficient model</b>"]
+    R -->|"hard turn"| M2["<b>Capable model</b>"]
+
+    classDef arNode stroke-width:1px
+    classDef arBrand stroke-width:2px
+    classDef arZone stroke-width:1px
+    class A,R,M1,M2 arNode
+    class S arBrand
+    class E arZone
+```
+
+The routing decision happens inside the Envoy proxy that already carries the request. There's no
+extra hop, service or sidecar between your agent and Agent Router.
+
+Your clients ask for a virtual model, such as `coding-auto`. The Switchyard extension chooses the
+real model for that turn and rewrites the request's `model` field. From there, Agent Router routes
+the request exactly as if the client had asked for that model, so your existing backends,
+credentials, rate limits and observability all keep working.
+
+The default algorithm, `stage_router`, starts on an efficient model, escalates to a capable one
+after tool failures or stalls, and steps back down. The extension also
+supports other Switchyard algorithms, and it reports each decision in headers, metadata and metrics
+so you can see why a turn went where it did.
+
+Because Agent Router doesn't change, setup is configuration: an `EnvoyProxy` that loads the
+module, an `EnvoyExtensionPolicy` with your virtual model, and an `AIGatewayRoute` with a rule per
+target model.
+
+## Try it
+
+- **Run it locally.** The [switchyard extension page](https://builtonenvoy.io/extensions/switchyard)
+  on Built On Envoy has a script that brings up the whole setup in a local kind cluster.
+- **Wire it into your gateway.** The
+  [extension's README](https://github.com/tetratelabs/built-on-envoy/tree/main/extensions/switchyard#using-with-agent-router)
+  walks through the Agent Router configuration.
+- **Go deeper.** Tetrate's post,
+  [Smart Routing in Agent Router, powered by NVIDIA NeMo Switchyard](https://tetrate.io/blog/switchyard-agent-router-built-on-envoy),
+  covers the problem, how the extension works, the supported algorithms, and what the team saw in
+  testing.
+
+We'd love to hear how you route your agents' traffic, and which models you pair together. Come say
+hello in the [Agent Router community](https://github.com/theagentrouter/agent-router/discussions),
+and let us know what you build.
 
 ---
 

@@ -48,7 +48,7 @@ initiate JSON-RPC requests and clients do not send JSON-RPC responses.
 
 All protocol metadata travels in the message body: every request carries its
 protocol version and client capabilities in
-[`_meta.io.modelcontextprotocol/*`](https://modelcontextprotocol.io/specification/draft/basic/index#meta)
+[`_meta.io.modelcontextprotocol/*`](https://modelcontextprotocol.io/specification/draft/basic/index#_meta)
 fields.
 
 A binding **MAY** additionally mirror selected body fields into envelope
@@ -98,3 +98,4 @@ which includes a compatibility matrix for implementors. Each binding page
 describes its transport-specific detection mechanics.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

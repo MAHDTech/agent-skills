@@ -141,3 +141,4 @@ request with a standard JSON-RPC error:
    * Monitor for sensitive content
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

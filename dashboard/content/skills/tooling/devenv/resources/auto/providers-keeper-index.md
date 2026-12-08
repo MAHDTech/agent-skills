@@ -59,7 +59,7 @@ The folder must be shared with the KSM application and grant edit permission for
 
 Keeper’s Rust SDK is embedded in SecretSpec. Keeper Commander and the `ksm` CLI are useful for application setup, but neither is needed when SecretSpec runs.
 
-### Authentication with KSM\_CONFIG
+### Authentication with KSM_CONFIG
 
 Set `KSM_CONFIG` to the JSON or Base64 KSM client configuration:
 

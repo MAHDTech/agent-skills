@@ -50,3 +50,4 @@ is removed, its row moves to this section with a link to the changelog entry
 recording the removal.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

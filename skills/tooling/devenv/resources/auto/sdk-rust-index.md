@@ -190,6 +190,48 @@ consume_keystore(bytes.expose_secret());
 
 Use `as_path = true` when an application expects a filename. The existing `resolve()` and `resolve_named()` methods, generated `String` fields, JSON responses, and text exports validate UTF-8 at their text boundaries and fail with `SecretSpecError::SecretNotText`, which names the secret without exposing its bytes (0.21+). Composition and extraction also validate UTF-8, returning `CompositionFailed` and `DecodeFailed`, respectively. For a text value, use `SecretBytes::try_as_utf8()` or `try_as_utf8_for(name)`; for a process environment, `try_as_env_value()` or `try_as_env_value_for(name)` (0.21+) preserves non-UTF-8 bytes on Unix and rejects NUL bytes on every platform.
 
+## Redacting command output
+
+**New in version 0.22**
+
+When `Secrets` runs a command through `run`, exact secret values are masked automatically in child stdout and stderr. No configuration is required. Ordinary SDK resolution still returns the original values. See [output redaction](/reference/configuration/#output-redaction) for terminal behavior, resource limits, and the limits of accidental-disclosure protection.
+
+Shell supervisors such as devenv can own process and terminal handling while using the same filter. Keep the existing `validate()` call and error handling, then build a reusable `Redactor` from the successful `ValidatedSecrets`. Validation captures the logical bytes in the same resolution pass; constructing the filter does not resolve providers again or reread materialized files:
+
+```rust
+// SecretSpec 0.22+
+let validated = match secrets.validate()? {
+    Ok(validated) => validated,
+    Err(errors) => {
+        // Use errors.missing_required for your existing prompting workflow.
+        // Constraint violations remain available in errors.constraint_violations.
+        return handle_validation_errors(errors);
+    }
+};
+let redactor = validated.redactor()?;
+// Inject validated.resolved.secrets into your child environment.
+// Keep validated alive while the child needs its files, or transfer
+// ownership with validated.into_resolved(your_environment_map).
+
+
+let mut stdout = redactor.stream();
+let mut output = Vec::new();
+stdout.push(b"first chunk", &mut output);
+// Write only output to your destination, then clear it for the next read.
+output.clear();
+stdout.push(b"next chunk", &mut output);
+// At EOF, append any remaining filtered bytes before the final write.
+stdout.finish(&mut output);
+```
+
+For terminal output (0.22+), use `redactor.terminal_stream()` instead of `stream()`. It has the same `push` and `finish` interface and preserves 7-bit ANSI control syntax, such as color codes and bracketed-paste modes. Text payloads, including window titles and hyperlink URLs, are still redacted. Use it before feeding PTY output to a terminal parser or scrollback buffer. Escape boundaries interrupt matching; styled secrets and eight-bit C1 controls are not supported. Control parameters, OSC color controls and command numbers, and DCS status queries are preserved even if they coincide with a secret. Use `stream()` when every literal byte must be masked.
+
+For embedders that already own a terminal parser (0.22+), use `stream()` on parser-classified text and call `end_region(&mut output)` at semantic boundaries, such as before applying a terminal control. This emits the pending filtered suffix and resets matching without rebuilding the matcher or its buffers. Matches cannot cross regions. Filter title and hyperlink text in separate regions before storing or forwarding it. Do not end a region at ordinary read boundaries or when a parser divides continuous text into chunks: values split between those chunks must still match. This lets the embedder keep one terminal parser instead of using `terminal_stream()` alongside its own parser.
+
+Use independent streams for stdout and stderr, retaining each stream across reads. Candidate prefixes are buffered until more input or EOF; call `finish` only at EOF. Dropping a stream discards its pending suffix. The API accepts arbitrary bytes and chunk sizes and does not require an async runtime.
+
+The snapshot includes hidden scoped dependencies and original `as_path` file contents, even if the files later change. Validation still returns unredacted values and builds no matcher until `redactor()` is called. Its pattern size limit does not affect validation. If you already hold the logical secret bytes, construct `Redactor::new(values)` from `SecretBytes` instead. `redactor.redact(bytes)` filters a complete buffer; use streaming state for values that may span reads. Clones share immutable patterns, and construction fails if distinct nonempty patterns exceed 64 KiB combined. Empty patterns are ignored. These Rust APIs are available in 0.22+.
+
 ## Profile-specific types
 
 Use `load_profile()` when code should receive the exact shape of the selected profile. It returns a `SecretSpecProfile` enum whose variants contain that profile’s effective fields, including fields inherited from `[profiles.default]`:
@@ -367,3 +409,43 @@ let secrets = Secrets::load()?.with_retry_policy(RetryPolicy::new(3)?);
 The built-in default is three total attempts with exponential backoff. `RetryPolicy::new` accepts 1 to 10 total attempts. URI-based provider factories install shared retry handling automatically. Custom providers can opt in using `secretspec::provider::RetryingProvider::new(provider, policy)`; direct concrete constructors retain their provider-specific behavior.
 
 Providers supply structured transient errors and use the `Provider` retry hooks to declare native retry ownership and mutation replay safety. The default rejects mutation replay. Set the policy before first provider I/O and before sharing an `Arc` provider. See [transient failures](/concepts/providers/#transient-failures) for batching, authentication, and native SDK behavior.
+
+## Process-owned file lifetimes
+
+**New in version 0.22**
+
+`as_path` uses private temporary files by default. Retain `ValidatedSecrets` or a typed/cloned `Resolved` value while using its paths; dropping the last owner removes them. One-shot resolve results provide `close()` to release visible and hidden file dependencies. Persisted temporary files are not revoked on process exit, so callers must clean them up.
+
+To use process-owned, memory-backed files instead (0.22+):
+
+```rust
+let mut spec = secretspec::Secrets::load()?;
+spec.set_file_storage(secretspec::FileStorageMode::FileLease);
+let validated = spec.validate()??;
+// Keep validated alive while its paths are in use.
+```
+
+`Secrets::set_file_storage(FileStorageMode::Temp)` selects ordinary temporary files explicitly. The setter affects future resolutions; existing results keep their original backend. Storage selection is explicit through the Rust API.
+
+The backend uses [`file-lease`](https://crates.io/crates/file-lease) on Linux and macOS. Install the matching `secretspec` executable beside the application or on PATH, or select it with `SECRETSPEC_BIN` (0.22+).
+
+`Secrets::run` hands leased files to its child. One-shot results retain them until explicit cleanup or embedding-process exit.
+
+For an explicitly selected consuming process, install a custom lease before owned validation:
+
+```rust
+let mut spec = secretspec::Secrets::load()?;
+let lease = secretspec::FileLease::new(std::process::id());
+lease.install(&mut spec);
+let validated = spec.validate()??;
+```
+
+The custom materializer takes precedence over the selected backend. Keep its owner alive with the result. Use owned validation and call `lease.handoff()` before `exec`, or `lease.handoff_to(manager_pid)` for a detached consumer.
+
+## Custom file lifetimes
+
+**New in version 0.22**
+
+`Secrets::set_as_path_materializer` lets an embedding application deliver `as_path` values directly to its own storage, such as anonymous memory-backed files. The callback receives logical bytes after decoding and extraction and returns an absolute UTF-8 path. No temporary file is created first, and callback errors never fall back to filesystem storage. Composed secrets use the returned path too.
+
+Capture the resource owner in the callback. SecretSpec retains it with the validation result and with typed or cloned `Resolved` values. Resources must remain valid while any consumer uses their paths. Use `validate` for this owned flow; detached exports such as `resolve` and `export` cannot persist custom resources and return an error.

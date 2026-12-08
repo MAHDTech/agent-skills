@@ -9,6 +9,8 @@
 | `--threshold \<N\>`                                                | `30`          | Score above which a function is flagged.                             |
 | `--min \<SCORE\>`                                                  | none          | Hide entries below this score.                                       |
 | `--top \<N\>`                                                      | none          | Show only the N worst offenders.                                     |
+| `--all-rows`                                                     | off           | Clear `--top` and `--min`, from the flags and from `.cargo-crap.toml`. |
+| `--print-signal-regressions` | off | With `--baseline` and `--output`, write the full gated signal count to stdout as JSON. An unavailable comparison yields `null`. |
 | `--sort {crap,file}`                                             | `crap`        | Final ordering of entries.                                           |
 | `--missing {pessimistic,optimistic,skip}`                        | `pessimistic` | How to score a function with no coverage data.                       |
 | `--exclude \<GLOB\>`                                               | none          | Skip files matching this pattern (repeatable).                       |
@@ -20,9 +22,9 @@
 | `--summary`                                                      | off           | Print aggregate stats instead of the per-function table.             |
 | `--workspace`                                                    | off           | Analyze every Cargo workspace member.                                |
 | `-p, --package \<NAME\>`                                           | none          | Analyze only the named workspace member(s), repeatable.              |
-| `--fail-above`                                                   | off           | Exit 1 if any function exceeds `--threshold`.                        |
+| `--fail-above`                                                   | off           | Exit 1 if a shown function exceeds `--threshold`.                    |
 | `--baseline \<FILE\>`                                              | none          | JSON from a previous `--format json` run; turns on delta mode.       |
-| `--fail-regression`                                              | off           | Exit 1 if any function's score increased since `--baseline`.         |
+| `--fail-regression`                                              | off           | Exit 1 if a score or a gated signal regressed since `--baseline`.    |
 | `--show-unchanged`                                               | off           | Also list `Unchanged` rows in `--baseline` mode.                     |
 | `--epsilon \<VALUE\>`                                              | `0.01`        | Tolerance of the regression detector.                                |
 | `--jobs \<N\>`                                                     | host CPUs     | Cap parallel source-file analysis at N threads.                      |
@@ -59,10 +61,17 @@ highest-scoring below it. `--top` or `--min` turns that cap off, and so does
 `--show-unchanged` with `--baseline`. See
 [The human table's cap](output-formats.md#the-human-tables-cap).
 
+`--all-rows` is for a `--format json` baseline, which has to hold every
+function: one missing from it reads as new, so a rise in its score is never
+compared. The human table keeps its cap below the threshold.
+
 With `--baseline`, `--top` and `--min` choose only the rows shown: the
 comparison, the Removed list, the summary line and `--fail-regression`
 still cover every function. See
-[Regression gate](../guides/regression-gate.md).
+[Regression gate](../guides/regression-gate.md). `--fail-above` is the
+exception: it counts only the rows `--top` and `--min` leave. With
+`[signals]` on, a gated signal that rose fails `--fail-regression` even
+where no score moved. See [Structural signals](../explanation/signals.md).
 
 `--summary` replaces the per-function table with the total, the crappy count
 and the worst offender. Under `--workspace` or `-p`/`--package` it prints
@@ -77,16 +86,23 @@ pool from the host. A `--jobs` of zero, a negative `--epsilon` and a
 `--dup-threshold` outside `0.0..=1.0` are all rejected before analysis starts,
 with exit code 2.
 
-Colour in the `human` and `--summary` formats is automatic, enabled only when
-writing to a terminal and never into an `--output` file or a pipe. Set
-`NO_COLOR=1` to disable colour unconditionally, or `FORCE_COLOR=1` to force it
-on (e.g. for `| less -R`). `NO_COLOR` wins when both are set.
+Inside GitHub Actions `--repo-url` defaults from `GITHUB_SERVER_URL` and
+`GITHUB_REPOSITORY`, and `--commit-ref` from `GITHUB_SHA`. See
+[PR comment bot](../guides/pr-comment.md).
+
+Colour in the `human` and `--summary` formats is automatic: by default it
+is enabled only when writing to a terminal, never into an `--output` file or
+a pipe. Set `NO_COLOR=1` to disable colour unconditionally, or
+`FORCE_COLOR=1` to force it on, into a pipe or an `--output` file too (e.g.
+for `| less -R`). `NO_COLOR` wins when both are set.
 
 ## The `--missing` policy
 
-Some functions have complexity data but no coverage data: the coverage
-tool didn't instrument them, or they were excluded via `#[cfg(test)]`, or
-the coverage run was scoped to a subset of the workspace. Three policies:
+Functions have missing coverage when their file has no matching LCOV `SF`
+record or their span contains no `DA` records. This happens when `#[cfg]`
+compiles a function out on the coverage target, when a function is marked
+`#[coverage(off)]`, or when the coverage run measures only part of the
+workspace. Choose one of three policies:
 
 - **pessimistic** (default): treat as 0% covered. Surfaces unmapped code as
   a red flag. Correct for CI gates.

@@ -104,6 +104,8 @@ Publication choices include:
 
 Records and root changes commit atomically. A root is published only after its resulting closure is complete and valid. Unrelated revision races can be retried; an observed root mismatch is returned as `ConditionalPublishResult::RootMismatch` without overwriting the changed name.
 
+`Repository::set_root_if_matches(name, target, expected, retention)` provides the same conditional publication for one existing target, with an optional retention-policy change in the same commit. `expected: None` requires absence; `retention: None` preserves the policy. An explicit policy requires a backend that supports root retention.
+
 `publish_closures` verifies staged or existing targets with normal format and link checks before atomically publishing records and requested witnesses. Staged-object and target counts are each limited by `max_batch_objects`. Existing witnesses may be reused; this is a completeness check, not a fresh corruption audit. Only the targets gain witnesses, and a built-in raw or Git blob needs none because its record proves its own closure. The mutation retains the checked graphs for its lifetime, but their witnesses do not become permanent roots.
 
 ## Stable reads and retention

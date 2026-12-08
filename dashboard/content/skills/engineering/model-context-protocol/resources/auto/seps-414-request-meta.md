@@ -129,3 +129,4 @@ Existing implementations using this pattern:
 * [ToolHive](https://github.com/stacklok/toolhive/issues/3399)
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

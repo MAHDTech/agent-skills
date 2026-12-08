@@ -97,6 +97,7 @@ No. It removes Client execution and control. The [Terminal Output](https://agent
 
 ## Revision history
 
+* 2026-11-20: Moved to Preview with the other v2 RFDs.
 * 2026-07-14: Linked the Agent-owned Terminal Output replacement and clarified the incompatible ownership models.
 * 2026-06-02: Initial draft
 

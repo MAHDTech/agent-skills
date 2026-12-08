@@ -1,11 +1,15 @@
 # Plugins
 
-Available on: Antigravity App, Antigravity CLI, Antigravity IDE
+Available on: Antigravity App, Antigravity CLI, IDE extensions (VS Code, Visual Studio, Eclipse), Antigravity IDE
 
 Plugins package reusable [skills](/docs/skills), [Model Context Protocol (MCP) servers](/docs/mcp), [custom agents and subagents](/docs/subagents), [rules](/docs/rules), and [lifecycle hooks](/docs/hooks) into a single versioned unit. You can install curated plugins from the [Antigravity Marketplace](/docs/marketplace), install plugins from a GitHub repository or local directory, or [build and publish your own plugins](/docs/build-plugins).
 
+Remote Agents
+
+Remote Agents offer supported Marketplace plugins—including **GitHub**, **Google Workspace** apps, and partner integrations (see [Marketplace](/docs/marketplace)). Newly added plugins take effect in new conversations. Local-only plugins (such as local stdio servers or interactive-browser-login plugins) aren’t carried over to remote sessions. [Learn more](/docs/remote-agents#plugins).
+
 | Goal | Guide |
-| :-- | :-- |
+| --- | --- |
 | **Browse the Marketplace catalog** | **[Marketplace](/docs/marketplace)** — discover, install, and configure Google and partner plugins in the App and CLI. |
 | **Use and manage installed plugins** | **This page** — learn [what plugins bundle](#what-a-plugin-bundles), [how to use installed plugins](#using-installed-plugins), and [how to manage plugins by surface](#managing-plugins-by-surface). |
 | **Build, validate, and publish a plugin** | **[Build plugins](/docs/build-plugins)** — follow the 3-step quickstart, `plugin.json` manifest schema, component authoring guides, `agy plugin validate`, and Marketplace submission. |
@@ -15,7 +19,7 @@ Plugins package reusable [skills](/docs/skills), [Model Context Protocol (MCP) s
 A single plugin can bundle any combination of five customization components:
 
 | Component | How it extends Antigravity |
-| :-- | :-- |
+| --- | --- |
 | **[Skills](/docs/skills)** | Task-specific workflows, helper scripts, and reference docs loaded on demand or invoked explicitly via `/<skill-name>`. |
 | **[MCP servers](/docs/mcp)** | Remote HTTPS or local `stdio` Model Context Protocol tool servers (`<plugin-name>_<server-name>`), including OAuth sign-in and user-prompted API key variables. |
 | **[Custom agents & subagents](/docs/subagents)** | Specialized agents with dedicated system prompts, model tiers, and tool allowlists that can run as background subagents or as your primary session agent. |
@@ -73,7 +77,9 @@ Follow the instructions below to install, configure, enable, disable, or uninsta
 
 ### Antigravity App
 
-#### Browse and manage plugins in the App
+#### Browse and manage plugins in the app
+
+[Open Marketplace in Antigravity](antigravity://customizations/marketplaces "Open Customizations > Marketplace in the Antigravity App")[Browse all plugins](/docs/marketplace/#browse-marketplace-plugins)
 
 1.  Open the **Customizations** tab, located below **Automations** in the left sidebar.
     
@@ -105,10 +111,11 @@ You can also install custom or local plugins by placing their directories in eit
 
 In an interactive TUI session, run `/plugin` (or its alias `/plugins`) to open the **Plugins Manager**, where you can browse the marketplace in the **Discover** tab, install plugins from a local directory, or enable, disable, and uninstall plugins in the **Installed** tab.
 
-You can also manage and install plugins directly from the prompt using inline subcommands (`install`, `uninstall`, `enable`, `disable`, and `list`). For marketplace installs, `<marketplace-name>` supports the official marketplace (`antigravity-plugins-official`):
+You can also manage and install plugins directly from the prompt using inline subcommands (`install`, `uninstall`, `enable`, `disable`, and `list`). For Marketplace installs, specify `antigravity-plugins-official` for Google plugins or `antigravity-plugins-partners` for partner plugins:
 
 ```text
 /plugin install <plugin-name>@antigravity-plugins-official
+/plugin install <plugin-name>@antigravity-plugins-partners
 /plugin install <local-path>
 /plugin enable <plugin-name>
 /plugin disable <plugin-name>
@@ -126,14 +133,15 @@ Note
 
 Outside an interactive TUI session, the Antigravity CLI exposes the `agy plugin` subcommand pipeline to install, inspect, validate, and manage plugins from your shell:
 
-*   **Install a plugin**: Install from the official marketplace (`antigravity-plugins-official`, requires an active `agy` sign-in session), a GitHub repository URL, or a local directory:
+*   **Install a plugin**: Install from the official Google Marketplace (`antigravity-plugins-official`), the partner Marketplace (`antigravity-plugins-partners`), a GitHub repository URL, or a local directory (Marketplace installs require an active `agy` sign-in session):
     
     ```bash
-    # Install from the official marketplace (<marketplace-name> only supports antigravity-plugins-official)
+    # Install a Google plugin (bare name defaults to antigravity-plugins-official)
+    agy plugin install <plugin-name>
     agy plugin install <plugin-name>@antigravity-plugins-official
     
-    # Or install by plugin name (defaults to <plugin-name>@antigravity-plugins-official)
-    agy plugin install <plugin-name>
+    # Install a partner plugin
+    agy plugin install <plugin-name>@antigravity-plugins-partners
     
     # Install from a GitHub repository link
     agy plugin install https://github.com/<owner>/<repo>
@@ -142,7 +150,7 @@ Outside an interactive TUI session, the Antigravity CLI exposes the `agy plugin`
     agy plugin install </path/to/local/plugin>
     ```
     
-*   **Import extensions from Gemini CLI or Claude Code**: Migrate existing extensions from `~/.gemini/extensions/` or `~/.claude/plugins/` (or pass a specific directory path):
+*   **Import extensions from Gemini CLI or Claude Code**: Migrate existing extensions from `~/.gemini/extensions/` or `~/.claude/plugins/` (or pass a specific directory path). For full walkthroughs including MCP servers, skills, subagents, and instruction files, see [Migrate from Claude Code](/docs/migration/claude-code) and [Migrating from Gemini CLI](/docs/cli/gcli-migration):
     
     ```bash
     agy plugin import
@@ -274,4 +282,5 @@ Ready to create a custom plugin for your team or publish a partner integration t
 *   **[Quickstart: create your first plugin](/docs/build-plugins#quickstart-create-your-first-plugin)**
 *   **[`plugin.json` manifest reference and full JSON schema](/docs/build-plugins#manifest-file-pluginjson)**
 *   **[Authoring skills, MCP servers, custom agents, rules, and hooks](/docs/build-plugins#authoring-plugin-components)**
+*   **[Adding interactive HTML views to MCP tools with MCP Apps](/docs/mcp-apps)**
 *   **[Validating locally (`agy plugin validate`) and submitting to the Marketplace](/docs/build-plugins#validating-and-publishing-plugins)**

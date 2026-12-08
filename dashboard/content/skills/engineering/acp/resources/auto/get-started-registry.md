@@ -25,263 +25,261 @@ Visit [the registry repository on GitHub](https://github.com/agentclientprotocol
 
 ## Available Agents
 
-> **[Agoragentic](https://agoragentic.com)**
+> [card] [Agoragentic](https://agoragentic.com)
 >
 > Agent marketplace with 174+ AI capabilities. Browse, invoke, and pay for agent services settled in USDC on Base L2.
 >
-> **1.3.0**, [https://github.com/rhein1/agoragentic-integrations](https://github.com/rhein1/agoragentic-integrations)
+> [https://github.com/rhein1/agoragentic-integrations](https://github.com/rhein1/agoragentic-integrations)
 
-> **[Amp](https://github.com/tao12345666333/amp-acp)**
+> [card] [Amp](https://github.com/tao12345666333/amp-acp)
 >
 > ACP wrapper for Amp - the frontier coding agent
 >
-> **0.10.0**, [https://github.com/tao12345666333/amp-acp](https://github.com/tao12345666333/amp-acp)
+> [https://github.com/tao12345666333/amp-acp](https://github.com/tao12345666333/amp-acp)
 
-> **[Auggie CLI](https://www.augmentcode.com/)**
+> [card] [Auggie CLI](https://www.augmentcode.com/)
 >
 > Augment Code's powerful software agent, backed by industry-leading context engine
 >
-> **0.36.0**, [https://github.com/augmentcode/auggie](https://github.com/augmentcode/auggie)
+> [https://github.com/augmentcode/auggie](https://github.com/augmentcode/auggie)
 
-> **[Autohand Code](https://www.autohand.ai/cli/)**
+> [card] [Autohand Code](https://github.com/autohandai/code-cli/blob/main/docs/guides/ACP.md)
 >
-> Autohand Code - AI coding agent powered by Autohand AI
+> Autohand Code CLI with native ACP support
 >
-> **0.2.1**, [https://github.com/autohandai/autohand-acp](https://github.com/autohandai/autohand-acp)
+> [https://github.com/autohandai/code-cli](https://github.com/autohandai/code-cli)
 
-> **[Bob](https://bob.ibm.com)**
+> [card] [Bob](https://bob.ibm.com)
 >
 > IBM Bob is your AI-Powered Development Partner
->
-> **2.0.9**
 
-> **[Claude Agent](https://github.com/agentclientprotocol/claude-agent-acp)**
+> [card] [Claude Agent](https://github.com/agentclientprotocol/claude-agent-acp)
 >
 > ACP wrapper for Anthropic's Claude
 >
-> **0.95.0**, [https://github.com/agentclientprotocol/claude-agent-acp](https://github.com/agentclientprotocol/claude-agent-acp)
+> [https://github.com/agentclientprotocol/claude-agent-acp](https://github.com/agentclientprotocol/claude-agent-acp)
 
-> **[Cline](https://cline.bot/cli)**
+> [card] [Cline](https://cline.bot/cli)
 >
 > Autonomous coding agent CLI - capable of creating/editing files, running commands, using the browser, and more
 >
-> **3.0.73**, [https://github.com/cline/cline](https://github.com/cline/cline)
+> [https://github.com/cline/cline](https://github.com/cline/cline)
 
-> **[Codebuddy Code](https://www.codebuddy.cn/cli/)**
+> [card] [Codebuddy Code](https://www.codebuddy.cn/cli/)
 >
 > Tencent Cloud's official intelligent coding tool
->
-> **2.174.0**
 
-> **[Codex](https://github.com/agentclientprotocol/codex-acp)**
+> [card] [Codex](https://github.com/agentclientprotocol/codex-acp)
 >
 > ACP adapter for OpenAI's coding assistant
 >
-> **2.2.2**, [https://github.com/agentclientprotocol/codex-acp](https://github.com/agentclientprotocol/codex-acp)
+> [https://github.com/agentclientprotocol/codex-acp](https://github.com/agentclientprotocol/codex-acp)
 
-> **[Copilot](https://github.com/features/copilot/cli/)**
->
-> GitHub's AI pair programmer
->
-> **1.0.103**, [https://github.com/github/copilot-cli](https://github.com/github/copilot-cli)
-
-> **[Cortex Code](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code)**
+> [card] [Cortex Code](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code)
 >
 > Snowflake's Cortex Code coding agent
 >
-> **1.0.73**, [https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code)
+> [https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code)
 
-> **[Corust Agent](https://corust.ai/)**
+> [card] [Corust Agent](https://corust.ai/)
 >
 > Co-building with a seasoned Rust partner.
 >
-> **0.6.0**, [https://github.com/Corust-ai/corust-agent-release](https://github.com/Corust-ai/corust-agent-release)
+> [https://github.com/Corust-ai/corust-agent-release](https://github.com/Corust-ai/corust-agent-release)
 
-> **[crow-cli](https://crow-ai.dev)**
+> [card] [crow-cli](https://crow-ai.dev)
 >
 > Minimal ACP Native Coding Agent
 >
-> **0.1.24**, [https://github.com/crow-cli/crow-cli](https://github.com/crow-cli/crow-cli)
+> [https://github.com/crow-cli/crow-cli](https://github.com/crow-cli/crow-cli)
 
-> **[Cursor](https://cursor.com/docs/cli/acp)**
+> [card] [Cursor](https://cursor.com/docs/cli/acp)
 >
 > Cursor's coding agent
->
-> **2026.10.22**
 
-> **[DeepAgents](https://docs.langchain.com/oss/javascript/deepagents/overview)**
+> [card] [DeepAgents](https://docs.langchain.com/oss/javascript/deepagents/overview)
 >
 > Batteries-included AI coding and general purpose agent powered by LangChain.
 >
-> **0.1.7**, [https://github.com/langchain-ai/deepagentsjs](https://github.com/langchain-ai/deepagentsjs)
+> [https://github.com/langchain-ai/deepagentsjs](https://github.com/langchain-ai/deepagentsjs)
 
-> **[Devin](https://docs.devin.ai/cli)**
+> [card] [Devin](https://docs.devin.ai/cli)
 >
 > Devin CLI coding agent by Cognition
 >
-> **3000.11.205**, [https://github.com/CognitionAI/devin-cli](https://github.com/CognitionAI/devin-cli)
+> [https://github.com/CognitionAI/devin-cli](https://github.com/CognitionAI/devin-cli)
 
-> **[DimCode](https://dimcode.dev/docs/acp.html)**
+> [card] [DimCode](https://dimagent.cn/)
 >
 > A coding agent that puts leading models at your command.
->
-> **0.5.21**
 
-> **[Dirac](https://dirac.run)**
+> [card] [Dirac](https://dirac.run)
 >
 > Reduces API costs by more than 50%, produces better and faster work. Uses Hash anchored parallel edits, AST manipulation and a whole lot of neat optimizations. Fully Open Source.
 >
-> **0.5.23**, [https://github.com/dirac-run/dirac](https://github.com/dirac-run/dirac)
+> [https://github.com/dirac-run/dirac](https://github.com/dirac-run/dirac)
 
-> **[Factory Droid](https://factory.ai/product/cli)**
+> [card] [Factory Droid](https://factory.ai/product/cli)
 >
 > Factory Droid - AI coding agent powered by Factory AI
->
-> **0.249.0**
 
-> **[fast-agent](https://fast-agent.ai)**
+> [card] [fast-agent](https://fast-agent.ai)
 >
 > Code and build agents with comprehensive multi-provider support
 >
-> **0.10.1**, [https://github.com/evalstate/fast-agent](https://github.com/evalstate/fast-agent)
+> [https://github.com/evalstate/fast-agent](https://github.com/evalstate/fast-agent)
 
-> **[Gemini CLI](https://geminicli.com)**
+> [card] [Gemini CLI](https://geminicli.com)
 >
 > Google's official CLI for Gemini
 >
-> **0.65.0**, [https://github.com/google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli)
+> [https://github.com/google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli)
 
-> **[GLM Agent](https://github.com/stefandevo/glm-acp-agent)**
+> [card] [GitHub Copilot](https://github.com/features/copilot/cli/)
+>
+> GitHub's AI pair programmer
+>
+> [https://github.com/github/copilot-cli](https://github.com/github/copilot-cli)
+
+> [card] [GLM Agent](https://github.com/stefandevo/glm-acp-agent)
 >
 > ACP agent powered by Zhipu AI's GLM Coding Plan models (glm-5.1, glm-5-turbo, glm-4.7, glm-4.5-air). Supports streaming, tool calls, mid-session model switching, image input via Z.AI Coding Plan Vision MCP, and session load/fork/resume with on-disk persistence.
 >
-> **1.15.0**, [https://github.com/stefandevo/glm-acp-agent](https://github.com/stefandevo/glm-acp-agent)
+> [https://github.com/stefandevo/glm-acp-agent](https://github.com/stefandevo/glm-acp-agent)
 
-> **[Google Antigravity](https://antigravity.google/docs/ide/extensions)**
+> [card] [Google Antigravity](https://antigravity.google/docs/ide/extensions)
 >
 > Google’s AI coding agent
->
-> **1.4.3**
 
-> **[goose](https://block.github.io/goose/)**
+> [card] [goose](https://block.github.io/goose/)
 >
 > A local, extensible, open source AI agent that automates engineering tasks
 >
-> **1.56.0**, [https://github.com/block/goose](https://github.com/block/goose)
+> [https://github.com/block/goose](https://github.com/block/goose)
 
-> **[Grok Build](https://x.ai/cli)**
+> [card] [Grok Build](https://x.ai/cli)
 >
 > xAI's coding agent and CLI
->
-> **1.0.70**
 
-> **[Harn](https://harnlang.com)**
+> [card] [Harn](https://harnlang.com)
 >
 > Harn runs .harn agent pipelines as a native ACP coding agent over stdio.
 >
-> **0.10.175**, [https://github.com/burin-labs/harn](https://github.com/burin-labs/harn)
+> [https://github.com/burin-labs/harn](https://github.com/burin-labs/harn)
 
-> **[Junie](https://junie.jetbrains.com)**
+> [card] [Junie](https://junie.jetbrains.com)
 >
 > AI Coding Agent by JetBrains
 >
-> **3813.9.0**, [https://github.com/JetBrains/junie-acp-release](https://github.com/JetBrains/junie-acp-release)
+> [https://github.com/JetBrains/junie-acp-release](https://github.com/JetBrains/junie-acp-release)
 
-> **[Kilo](https://kilo.ai/)**
+> [card] [Kilo](https://kilo.ai/)
 >
 > The open source coding agent
 >
-> **7.8.17**, [https://github.com/Kilo-Org/kilocode](https://github.com/Kilo-Org/kilocode)
+> [https://github.com/Kilo-Org/kilocode](https://github.com/Kilo-Org/kilocode)
 
-> **[Kimchi](https://kimchi.dev)**
+> [card] [Kimchi](https://kimchi.dev)
 >
 > Coding agent powered by multi-model orchestration
 >
-> **1.21.0**, [https://github.com/getkimchi/kimchi](https://github.com/getkimchi/kimchi)
+> [https://github.com/getkimchi/kimchi](https://github.com/getkimchi/kimchi)
 
-> **[Kimi CLI](https://moonshotai.github.io/kimi-cli/)**
+> [card] [Kimi CLI (Legacy)](https://moonshotai.github.io/kimi-cli/)
 >
-> Moonshot AI's coding assistant
+> Archived by Moonshot AI. Use Kimi Code instead
 >
-> **1.52.0**, [https://github.com/MoonshotAI/kimi-cli](https://github.com/MoonshotAI/kimi-cli)
+> [https://github.com/MoonshotAI/kimi-cli](https://github.com/MoonshotAI/kimi-cli)
 
-> **[MiniMax Code](https://agent.minimax.io)**
+> [card] [Kimi Code](https://moonshotai.github.io/kimi-code/)
+>
+> Moonshot AI's next-gen coding agent
+>
+> [https://github.com/MoonshotAI/kimi-code](https://github.com/MoonshotAI/kimi-code)
+
+> [card] [Kiro CLI](https://kiro.dev/docs/cli/acp/)
+>
+> The Kiro coding agent
+>
+> [https://github.com/kirodotdev/Kiro](https://github.com/kirodotdev/Kiro)
+
+> [card] [MiniMax Code](https://agent.minimax.io)
 >
 > MiniMax Code is an AI coding agent with Agent Client Protocol support.
->
-> **0.2.7**
 
-> **[Minion Code](https://github.com/femto/minion-code)**
+> [card] [Minion Code](https://github.com/femto/minion-code)
 >
 > An enhanced AI code assistant built on the Minion framework with rich development tools
 >
-> **0.1.44**, [https://github.com/femto/minion-code](https://github.com/femto/minion-code)
+> [https://github.com/femto/minion-code](https://github.com/femto/minion-code)
 
-> **[Mistral Vibe](https://mistral.ai/products/vibe)**
+> [card] [Mistral Vibe](https://mistral.ai/products/vibe)
 >
 > Mistral's open-source coding assistant
 >
-> **3.0.1**, [https://github.com/mistralai/mistral-vibe](https://github.com/mistralai/mistral-vibe)
+> [https://github.com/mistralai/mistral-vibe](https://github.com/mistralai/mistral-vibe)
 
-> **[Nova](https://www.compassap.ai/portfolio/nova.html)**
+> [card] [Muse Code](https://dev.meta.ai/docs/muse-code)
+>
+> Meta's coding agent, built for Muse Spark
+
+> [card] [Nova](https://www.compassap.ai/portfolio/nova.html)
 >
 > Nova by Compass AI - a fully-fledged software engineer at your command
 >
-> **1.1.59**, [https://github.com/Compass-Agentic-Platform/nova](https://github.com/Compass-Agentic-Platform/nova)
+> [https://github.com/Compass-Agentic-Platform/nova](https://github.com/Compass-Agentic-Platform/nova)
 
-> **[OpenCode](https://opencode.ai)**
+> [card] [OpenCode](https://opencode.ai)
 >
 > The open source coding agent
 >
-> **1.19.4**, [https://github.com/anomalyco/opencode](https://github.com/anomalyco/opencode)
+> [https://github.com/anomalyco/opencode](https://github.com/anomalyco/opencode)
 
-> **[OpenCode V2](https://opencode.ai)**
+> [card] [OpenCode (legacy ID)](https://opencode.ai)
 >
-> The open source coding agent, version 2
+> Compatibility entry for existing opencode-v2 installations. Select OpenCode (opencode) for new installations.
 >
-> **2.1.4**, [https://github.com/anomalyco/opencode](https://github.com/anomalyco/opencode)
+> [https://github.com/anomalyco/opencode](https://github.com/anomalyco/opencode)
 
-> **[pi ACP](https://github.com/svkozak/pi-acp)**
+> [card] [pi ACP](https://github.com/svkozak/pi-acp)
 >
 > ACP adapter for pi coding agent
 >
-> **0.0.34**, [https://github.com/svkozak/pi-acp](https://github.com/svkozak/pi-acp)
+> [https://github.com/svkozak/pi-acp](https://github.com/svkozak/pi-acp)
 
-> **[Poolside](https://poolside.ai)**
+> [card] [Poolside](https://poolside.ai)
 >
 > Poolside's coding agent
 >
-> **1.0.16**, [https://github.com/poolsideai/pool](https://github.com/poolsideai/pool)
+> [https://github.com/poolsideai/pool](https://github.com/poolsideai/pool)
 
-> **[Qoder CLI](https://qoder.com)**
+> [card] [Qoder CLI](https://qoder.com)
 >
 > AI coding assistant with agentic capabilities
->
-> **0.2.14**
 
-> **[Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/overview)**
+> [card] [Qwen Code](https://qwenlm.github.io/qwen-code-docs/en/users/overview)
 >
 > Alibaba's Qwen coding assistant
 >
-> **0.26.0**, [https://github.com/QwenLM/qwen-code](https://github.com/QwenLM/qwen-code)
+> [https://github.com/QwenLM/qwen-code](https://github.com/QwenLM/qwen-code)
 
-> **[siGit Code](https://github.com/getsigit/sigit)**
+> [card] [siGit Code](https://github.com/getsigit/sigit)
 >
 > Local-first coding agent. Runs entirely on your machine with optional on-device LLM inference via Onde.
 >
-> **1.7.4**, [https://github.com/getsigit/sigit](https://github.com/getsigit/sigit)
+> [https://github.com/getsigit/sigit](https://github.com/getsigit/sigit)
 
-> **[Stakpak](https://stakpak.dev)**
+> [card] [Stakpak](https://stakpak.dev)
 >
 > Open-source DevOps agent in Rust with enterprise-grade security
 >
-> **0.3.88**, [https://github.com/stakpak/agent](https://github.com/stakpak/agent)
+> [https://github.com/stakpak/agent](https://github.com/stakpak/agent)
 
-> **[VT Code](https://github.com/vinhnx/VTCode/blob/main/docs/guides/zed-acp.md)**
+> [card] [VT Code](https://github.com/vinhnx/VTCode/blob/main/docs/guides/zed-acp.md)
 >
 > An open-source coding agent with LLM-native code understanding and robust shell safety. Supports multiple LLM providers with automatic failover and efficient context management.
 >
-> **0.96.14**, [https://github.com/vinhnx/VTCode](https://github.com/vinhnx/VTCode)
+> [https://github.com/vinhnx/VTCode](https://github.com/vinhnx/VTCode)
 
 ## Using the Registry
 

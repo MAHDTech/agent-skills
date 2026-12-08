@@ -148,7 +148,6 @@ To request a language model generation during the processing of a client request
     },
     "temperature": 0.1,
     "systemPrompt": "You are a helpful assistant.",
-    "includeContext": "thisServer",
     "maxTokens": 100
   }
 }
@@ -520,7 +519,7 @@ sequenceDiagram
     User-->>Client: Review and approve/modify
 
     Note over Server,Client: Replay Request with approved response
-    Client-->>Server: tools/call(id:3, Return approved response)
+    Client-->>Server: tools/call(id:2, Return approved response)
 ```
 
 ## Data Types
@@ -533,7 +532,9 @@ a `content` field representing the message data.
 The list of messages in a sampling request **SHOULD NOT** be retained between
 separate requests.
 
-The `content` field can contain:
+The `content` field contains a single content block or an array of content blocks. Each
+block is one of the following types, subject to the
+[message content constraints](#message-content-constraints):
 
 #### Text Content
 
@@ -561,6 +562,32 @@ The `content` field can contain:
   "type": "audio",
   "data": "base64-encoded-audio-data",
   "mimeType": "audio/wav"
+}
+```
+
+#### Tool Use Content
+
+```json theme={null}
+{
+  "type": "tool_use",
+  "id": "call_abc123",
+  "name": "get_weather",
+  "input": { "city": "Paris" }
+}
+```
+
+#### Tool Result Content
+
+```json theme={null}
+{
+  "type": "tool_result",
+  "toolUseId": "call_abc123",
+  "content": [
+    {
+      "type": "text",
+      "text": "Weather in Paris: 18°C, partly cloudy"
+    }
+  ]
 }
 ```
 
@@ -618,8 +645,8 @@ The client **MAY** modify or ignore this field without communicating this to the
 
 ### Context Inclusion
 
-The `includeContext` parameter specifies what context information the client is expected
-to include in its response:
+The `includeContext` parameter requests that the client attach context information to
+the prompt:
 
 * `"none"`: No additional context.
 * `"thisServer"`: Include context from the requesting server.
@@ -688,3 +715,4 @@ When tools are used in sampling, additional security considerations apply:
 7. Both parties **SHOULD** implement iteration limits for tool loops
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

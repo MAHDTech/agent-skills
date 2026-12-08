@@ -299,3 +299,5 @@ This SEP deliberately does not introduce a protocol-level concept of a handle: f
 
 A follow-up proposal could make that relationship explicit, for example via shared JSON Schema `$defs` referenced across a server's tool input and output schemas, or via a tool annotation that marks a result field as a handle. That would let orchestrators identify which values are live state (for compaction, hand-off, or cleanup purposes) without parsing tool descriptions. It is left out of scope here to keep this SEP to the minimum needed to remove sessions.
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -25,9 +25,8 @@ The Transports Working Group evolves MCP transport bindings and transport-adjace
 protocol architecture so implementations remain interoperable, scalable, reliable,
 and easy to operate across local and remote deployments. The WG produces transport
 proposals, SEPs, implementation evidence, and guidance. The
-[working group repository](https://github.com/modelcontextprotocol/transports-wg) and
-its [upstream charter](https://github.com/modelcontextprotocol/transports-wg/blob/main/CHARTER.md)
-maintain the WG's current technical focus, proposal strategy, and supporting detail
+[working group repository](https://github.com/modelcontextprotocol/transports-wg)
+maintains the WG's current technical focus, proposal strategy, and supporting detail
 within these boundaries.
 
 ## Scope
@@ -52,13 +51,13 @@ within these boundaries.
 * **Validation and Guidance**: Reference implementations, experiments, implementation
   evidence, and documentation needed to evaluate proposals and help implementers
   adopt agreed transport behavior. Supporting material is maintained in the upstream
-  [documentation](https://github.com/modelcontextprotocol/transports-wg/tree/main/docs).
+  [proposals directory](https://github.com/modelcontextprotocol/transports-wg/tree/main/proposals).
   The WG contributes transport scenarios and requirements to the Conformance Testing
   project, whose maintainers own the conformance suite.
 * **Cross-Cutting Coordination**: Transport implications of work owned by other MCP
   groups, without taking ownership of their application-layer features.
 
-The upstream [scope statement](https://github.com/modelcontextprotocol/transports-wg/blob/main/CHARTER.md#scope)
+The upstream [mission statement](https://github.com/modelcontextprotocol/transports-wg#mission)
 provides supporting context but cannot expand the boundaries in this charter.
 
 ### Out of Scope
@@ -119,7 +118,7 @@ Current WG Members are listed in the upstream
 The WG holds a regular weekly meeting, with the current time and joining details listed
 at [meet.modelcontextprotocol.io](https://meet.modelcontextprotocol.io). Topics are
 discussed asynchronously in `#transports-wg` on the
-[MCP Discord](https://discord.gg/6CSzBmMkjX).
+[MCP Discord](https://discord.gg/modelcontextprotocol).
 
 Work follows a problem-first workflow:
 
@@ -135,8 +134,7 @@ Work follows a problem-first workflow:
 ## Resources
 
 * [modelcontextprotocol/transports-wg](https://github.com/modelcontextprotocol/transports-wg)
-  * [Proposals](https://github.com/modelcontextprotocol/transports-wg/tree/main/proposals)
-  * [Supporting documentation and decision records](https://github.com/modelcontextprotocol/transports-wg/tree/main/docs)
+  * [Proposals and decision records](https://github.com/modelcontextprotocol/transports-wg/tree/main/proposals)
   * [Meeting notes](https://github.com/modelcontextprotocol/transports-wg/tree/main/meetings)
 
 ## Deliverables & Success Metrics
@@ -163,3 +161,4 @@ and the [`roadmaps/` directory](https://github.com/modelcontextprotocol/transpor
 | 2026-08-23 | Initial charter |
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

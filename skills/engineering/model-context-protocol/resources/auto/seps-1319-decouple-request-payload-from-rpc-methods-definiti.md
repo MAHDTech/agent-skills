@@ -107,3 +107,5 @@ This proposal is a **non-breaking change** for existing implementations. It is a
 
 The primary impact is on developers who read the specification and on tools that parse the specification to generate code or documentation.
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

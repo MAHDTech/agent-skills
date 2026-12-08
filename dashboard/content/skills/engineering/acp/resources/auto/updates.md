@@ -17,6 +17,75 @@ skill_name = "acp"
 
 This page is for larger ACP announcements and project updates. For lifecycle changes to Requests for Dialog, see [RFD Updates](https://agentclientprotocol.com/rfds/updates.md).
 
+**December 7, 2026**
+
+## Authentication status is stabilized
+
+Clients can ask an Agent whether the user needs to sign in before creating a session, and show which accounts the Agent uses. Agents report changes with a notification.
+
+[Read the full announcement](https://agentclientprotocol.com/announcements/auth-status-stabilized.md).
+
+**November 26, 2026**
+
+## The speed config option category is stable
+
+Agents can use the `speed` category for fast mode toggles and speed selectors. Clients can offer the same fast mode shortcut across Agents.
+
+[Read the full announcement](https://agentclientprotocol.com/announcements/speed-config-category-stabilized.md).
+
+**November 20, 2026**
+
+## ACP v2 is available in Preview
+
+ACP v2 has moved from Draft to Preview. Background work, subagents in the baseline, and replay and retry rules were added since the Draft.
+
+[Read the full announcement](https://agentclientprotocol.com/announcements/acp-v2-preview.md).
+
+**November 20, 2026**
+
+## Subagent sessions are stabilized
+
+Agents can expose the subagents they delegate work to as child sessions, each with its own messages, plans, and tool calls. V1 Clients opt in. No Client capability is needed in v2.
+
+[Read the full announcement](https://agentclientprotocol.com/announcements/subagents-stabilized.md).
+
+**November 20, 2026**
+
+## Plan operations are stabilized
+
+Agents can send multiple plans in one session, update each as a checklist or Markdown, and remove it by ID. V1 Clients opt in. No Client capability is needed in v2.
+
+[Read the full announcement](https://agentclientprotocol.com/announcements/plan-operations-stabilized.md).
+
+**November 6, 2026**
+
+## Client-Provided System Prompts are Stabilized
+
+The Client-Provided System Prompt RFD has moved to Completed, and `systemPrompt`
+on session setup is now stabilized in ACP v1 and v2.
+
+Agents that advertise `systemPrompt` accept system-level instructions in
+`append` mode. Agents that also advertise `mode.override` let Clients replace
+their built-in default instructions.
+
+[Read the full announcement](https://agentclientprotocol.com/announcements/client-system-prompt-stabilized.md).
+
+**October 9, 2026**
+
+## Session notices are stabilized
+
+Agents can send a `notice` session update to tell the user something that is not part of the conversation, such as an MCP server being unavailable. The Client decides how to present and dismiss it. V1 Clients opt in. No Client capability is needed in v2.
+
+[Read the full announcement](https://agentclientprotocol.com/announcements/session-notices-stabilized.md).
+
+**October 9, 2026**
+
+## Session compaction is stabilized
+
+Agents can report context compaction as an entry in the session timeline, with its status and the summary it retained. V1 Clients opt in. No Client capability is needed in v2.
+
+[Read the full announcement](https://agentclientprotocol.com/announcements/session-compaction-stabilized.md).
+
 **September 17, 2026**
 
 ## Tool Call Names are Stabilized
@@ -28,6 +97,14 @@ Agents can identify the invoked tool separately from its human-readable title
 without introducing capability or authorization semantics.
 
 [Read the full announcement](https://agentclientprotocol.com/announcements/tool-call-name-stabilized.md).
+
+**August 20, 2026**
+
+## Terminal authentication is stabilized
+
+Agents can advertise a `terminal` authentication method for a login flow that needs their terminal UI. The Client runs the configured Agent program in an interactive terminal and reconnects after the login succeeds. Clients opt in with the `auth.terminal` capability.
+
+[Read the full announcement](https://agentclientprotocol.com/announcements/auth-methods-stabilized.md).
 
 **July 22, 2026**
 

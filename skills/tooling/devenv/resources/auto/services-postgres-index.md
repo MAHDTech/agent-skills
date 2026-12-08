@@ -79,6 +79,7 @@ The available extensions are:
 * ip4r
 * jsonb\_deep\_sum
 * lantern
+* ogr\_fdw
 * omnigres
 * periods
 * pg-gvm
@@ -89,6 +90,7 @@ The available extensions are:
 * pg\_byteamagic
 * pg\_cron
 * pg\_csv
+* pg\_duckdb
 * pg\_ed25519
 * pg\_embedding
 * pg\_graphql
@@ -106,12 +108,16 @@ The available extensions are:
 * pg\_search
 * pg\_similarity
 * pg\_squeeze
+* pg\_textsearch
 * pg\_tle
 * pg\_topn
 * pg\_uuidv7
+* pg\_when
+* pgactive
 * pgaudit
 * pgddl
 * pgjwt
+* pglite\_fusion
 * pgmq
 * pgroonga
 * pgrouting

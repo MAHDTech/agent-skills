@@ -3052,7 +3052,7 @@ This builds on the existing [monorepo](/guides/monorepo/) support and extends it
 
 ### Out of tree devenvs
 
-Not every project has a `devenv.nix` checked in, and sometimes you want one configuration to serve multiple repositories. This was the [fourth most upvoted issue](https://github.com/cachix/devenv/issues/67). devenv 2.0 adds [`--from`](/ad-hoc-developer-environments/):
+Not every project has a `devenv.nix` checked in, and sometimes you want one configuration to serve multiple repositories. This was the [fourth most upvoted issue](https://github.com/cachix/devenv/issues/67). devenv 2.0 adds [`--from`](/guides/out-of-tree-devenvs/):
 
 ```sh
 $ devenv shell --from github:myorg/devenv-configs?dir=rust-web
@@ -3525,7 +3525,7 @@ Closes [devenv#971](https://github.com/cachix/devenv/issues/971), open since Feb
 
 ## Configure an environment once, use it anywhere
 
-[`--from`](/ad-hoc-developer-environments/) lets you use a devenv without checking `devenv.nix` into the project. In 2.1 you had to repeat the flag for every command. In 2.2, `devenv allow` can bind the current directory to that source:
+[`--from`](/guides/out-of-tree-devenvs/) lets you use a devenv without checking `devenv.nix` into the project. In 2.1 you had to repeat the flag for every command. In 2.2, `devenv allow` can bind the current directory to that source:
 
 ```sh
 $ cd my-project
@@ -4004,6 +4004,130 @@ If you try Machines, tell us how it goes in a [GitHub issue](https://github.com/
 
 Domen
 
+# Keep the Changelog, Avoid the Conflicts
+
+More code is flowing through projects, with people and agents working on changes in parallel. That means more pull requests updating the same changelog, often at the same time.
+
+Two pull requests add unrelated features. Both add a line at the top of `CHANGELOG.md`. The code merges cleanly, but the changelog conflicts:
+
+```markdown
+## [Unreleased]
+
+
+### Added
+
+
+<<<<<<< HEAD
+- Added S3 support.
+=======
+- Added SSH support.
+>>>>>>> ssh-support
+- Initial feature.
+```
+
+Both entries belong in the changelog. The conflict is straightforward to resolve, but it keeps coming back as more changes land.
+
+A shared changelog puts everyone’s changes in one file, often under the same heading. Git sees competing edits to the same lines, even when the entries describe independent work.
+
+We built [changelog-merge](https://github.com/cachix/changelog-merge) to handle this for files that follow [Keep a Changelog](https://keepachangelog.com/). It understands releases, categories, and entries. In this example, it keeps both additions:
+
+```markdown
+## [Unreleased]
+
+
+### Added
+
+
+- Added S3 support.
+- Added SSH support.
+- Initial feature.
+```
+
+## Use it with devenv
+
+Enable the integration in your project’s `devenv.nix`:
+
+**devenv.nix**
+
+```nix
+{
+  changelog-merge.enable = true;
+}
+```
+
+Enter the environment and merge as usual:
+
+```sh
+devenv shell
+git merge ssh-support
+```
+
+devenv configures Git to use the changelog-merge binary to resolve conflicts in `CHANGELOG.md`.
+
+> **Note**
+>
+> If your project’s nixpkgs pin predates the package, update it with `devenv update nixpkgs`.
+
+For a changelog with a different name, add its path:
+
+**devenv.nix**
+
+```nix
+{
+  changelog-merge.enable = true;
+  git.attributes = [ "docs/CHANGES.md merge=changelog-merge" ];
+}
+```
+
+Commit your devenv configuration so other contributors get the same setup when they enter the environment. See the [integration documentation](/integrations/changelog-merge/) for more options.
+
+## Use it with plain Git
+
+You can use changelog-merge without devenv or Nix. With Rust 1.88 or newer installed, run:
+
+```sh
+cargo install changelog-merge --version 0.1.0 --locked
+```
+
+Make sure `changelog-merge` is on your `PATH`, then check your existing changelog:
+
+```sh
+changelog-merge check CHANGELOG.md
+```
+
+Add this line to your repository’s `.gitattributes`:
+
+**.gitattributes**
+
+```gitattributes
+CHANGELOG.md merge=changelog-merge
+```
+
+Register the merge driver from inside the repository:
+
+```sh
+git config --local merge.changelog-merge.name 'Keep a Changelog semantic merger'
+git config --local merge.changelog-merge.driver 'changelog-merge merge %O %A %B --marker-size %L --path %P'
+git config --local merge.changelog-merge.recursive binary
+```
+
+Commit `.gitattributes`. Each contributor needs to install the executable and run the three configuration commands in their clone. The attribute travels with the repository; local Git configuration does not.
+
+Now `git merge`, `git rebase`, and `git cherry-pick` can use changelog-merge automatically. You can check the setup with:
+
+```sh
+git check-attr merge -- CHANGELOG.md
+git config --get merge.changelog-merge.driver
+```
+
+The first command should report `CHANGELOG.md: merge: changelog-merge`, and the second should print the driver command you configured.
+
+## When a conflict still needs you
+
+If both branches rewrite the same entry incompatibly, changelog-merge leaves conflict markers for you to resolve. It also preserves conflicts when it cannot confidently match changes. Independent additions can merge automatically; competing changes still need a decision.
+
+Try it on your next pair of changelog updates. The [source and documentation](https://github.com/cachix/changelog-merge) cover merge behavior and limitations, and we’d like to hear how it works on your project’s changelog.
+
 # Cloud
 
 > **[cloud.devenv.sh](https://cloud.devenv.sh) is in private beta, sign up for early access**
@@ -4115,12 +4239,10 @@ We have a rule that new features need to come with documentation and tests (`dev
 * `cargo fmt` - Format code.
 * `cargo clippy` - Lint code.
 
-The flake package must also evaluate without import-from-derivation, including when evaluating a Darwin package on Linux. Check this without building packages:
+Evaluate the flake package on its native platform. Import-from-derivation is currently allowed because rolling nixpkgs applies source patches during evaluation. This can build the patch derivation:
 
 ```sh
-nix eval --raw .#packages.aarch64-darwin.devenv.drvPath \
-  --option allow-import-from-derivation false \
-  --option builders "" --option max-jobs 0 --option substitute false
+nix eval --raw .#devenv.drvPath --option allow-import-from-derivation true
 ```
 
 ## Adding changelogs for breaking and behavior changes
@@ -5772,6 +5894,97 @@ The API service will have access to:
 
 Similarly, the frontend service inherits the shared configuration while maintaining its own specific settings.
 
+# Out-of-tree devenvs
+
+> Use a devenv configuration from another local or remote repository.
+
+Added in `2.0`
+
+An out-of-tree devenv lets a project use a configuration that exists outside that project. This method lets many repositories share one configuration without copies. Your project does not need a local `devenv.nix`.
+
+## Select a source
+
+The `--from` option accepts a local path or a [supported input URI](/inputs/#supported-uri-formats):
+
+```console
+$ devenv --from path:../shared-devenv shell
+$ devenv --from 'github:myorg/devenv-configs?dir=rust-web' shell
+```
+
+The `path:` prefix is required for file system paths. devenv resolves a relative path from the directory where you run the command. The `dir` query selects a devenv within the fetched repository.
+
+Use `--from` with commands such as `shell`, `test`, `up`, and `build`.
+
+> **Caution**
+>
+> The source can define scripts, processes, and shell hooks. Use only a source that you trust.
+
+## Bind a directory to the source
+
+Use `allow` to save the source for the current directory:
+
+```console
+$ cd my-project
+$ devenv --from 'github:myorg/devenv-configs?dir=rust-web' allow
+$ devenv shell
+```
+
+The binding applies to the current directory and its subdirectories. Later commands use the saved source without `--from`. An installed [shell hook](/auto-activation/) also starts the environment when you enter the bound directory.
+
+> **Persistent bindings in version 2.2**
+>
+> Before version 2.2, each command required the `--from` option.
+
+## Load the source configuration
+
+An out-of-tree source can contain these files and references:
+
+* `devenv.nix` and `devenv.local.nix`
+* `devenv.yaml` and `devenv.local.yaml`
+* YAML imports and inputs
+* Nix modules from the YAML import graph
+
+> **Complete fetched sources in version 2.4.1**
+>
+> Fetched sources now load the complete YAML configuration. Earlier versions loaded only `devenv.nix` from a fetched source.
+
+A local `path:` source stays live. devenv reads its changes without another fetch or `allow` command.
+
+A fetched source uses the revision in the target directory’s `devenv.lock`. Run `devenv update from` to fetch a new source revision, or `devenv update` to update all inputs. Commit the lock file to give all users the same source revision.
+
+## Add target-specific YAML
+
+The target directory can contain `devenv.yaml` and `devenv.local.yaml` for project-specific settings. devenv loads the source YAML first, so the target YAML has higher precedence. Relative input URLs in the target YAML resolve from the target directory. The source’s `devenv.local.yaml` can also import YAML configurations and Nix modules.
+
+An explicit `--from` option does not load the target’s `devenv.nix` or `devenv.local.nix`. Without an explicit option, a local `devenv.nix` has priority over a saved binding.
+
+## Save profiles
+
+Pass profiles to `allow` to save them with the binding:
+
+```console
+$ devenv --from github:myorg/devenv-configs \
+    --profile backend \
+    --profile observability \
+    allow
+```
+
+devenv applies these profiles to later commands. An explicit `--profile` option has priority over the saved profiles.
+
+## Change or remove the binding
+
+Run `allow` with a different source to replace the current binding:
+
+```console
+$ devenv --from path:../new-shared-devenv allow
+```
+
+Run `revoke` to remove the binding and its trust entry:
+
+```console
+$ devenv revoke
+```
+
 # Polyrepos
 
 When working with multiple projects across separate repositories, you may want to compose environments or reference options — such as outputs, packages, or other configuration — defined in one devenv project from another.
@@ -6755,6 +6968,50 @@ The following config works with the flutter starter project.
   };
 }
 ```
+
+# changelog-merge
+
+**New in version 2.4.1**
+
+[changelog-merge](https://github.com/cachix/changelog-merge) helps avoid conflicts when contributors update a [Keep a Changelog](https://keepachangelog.com/) file on different branches. New entries from both branches are kept. Incompatible changes to the same entry produce conflicts that you resolve as usual.
+
+Enable it in your project:
+
+**devenv.nix**
+
+```nix
+{
+  changelog-merge.enable = true;
+}
+```
+
+If your project uses an older nixpkgs pin that does not include `changelog-merge`, update it:
+
+```sh
+devenv update nixpkgs
+```
+
+Files named `CHANGELOG.md` now use changelog-merge automatically when you merge, rebase, or cherry-pick inside your devenv environment:
+
+```sh
+devenv shell
+git merge my-branch
+```
+
+This also works when your environment is activated through direnv. Continue editing your changelog directly.
+
+To include changelogs with other names, add their paths or patterns:
+
+**devenv.nix**
+
+```nix
+{
+  changelog-merge.enable = true;
+  git.attributes = [ "docs/CHANGES.md merge=changelog-merge" ];
+}
+```
+
+Each contributor or CI job performing merges needs to use the devenv environment. Merges through the GitHub or GitLab web interface do not use changelog-merge.
 
 # Claude Code
 
@@ -8418,6 +8675,22 @@ true
 
 * <https://github.com/cachix/devenv/blob/main/src/modules/languages/clojure.nix>
 
+### languages.clojure.jdk.package
+
+The JDK package to use for Clojure.
+
+*Type:* package
+
+*Default:*
+
+```nix
+config.languages.java.jdk.package
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/clojure.nix>
+
 ### languages.clojure.lsp.enable
 
 Whether to enable Clojure Language Server.
@@ -8455,6 +8728,48 @@ pkgs.clojure-lsp
 *Declared by:*
 
 * <https://github.com/cachix/devenv/blob/main/src/modules/languages/clojure.nix>
+
+# coffeescript
+
+## Options
+
+### languages.coffeescript.enable
+
+Whether to enable tools for CoffeeScript development…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/coffeescript.nix>
+
+### languages.coffeescript.package
+
+The CoffeeScript package to use.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.coffeescript
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/coffeescript.nix>
 
 # cplusplus
 
@@ -8872,6 +9187,28 @@ pkgs.csharp-ls
 
 * <https://github.com/cachix/devenv/blob/main/src/modules/languages/dotnet.nix>
 
+### languages.dotnet.version
+
+The .NET SDK version to use, as `MAJOR.MINOR`. This automatically sets the `languages.dotnet.package` from nixpkgs’ `dotnetCorePackages`.
+
+*Type:* null or string
+
+*Default:*
+
+```nix
+null
+```
+
+*Example:*
+
+```nix
+"9.0"
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/dotnet.nix>
+
 # elixir
 
 Enable Elixir with:
@@ -8883,6 +9220,54 @@ languages.elixir.enable = true;
 Since devenv 2.4.1, this also provides `erl`, `erlc`, and `escript` from the Erlang runtime used to build your selected Elixir package. Selecting a different `languages.elixir.package` automatically selects its matching runtime.
 
 For custom packages that do not expose their Erlang dependency, set `languages.elixir.erlang.package` explicitly to the runtime used to build that package.
+
+## Choosing an Elixir version
+
+You can pin an exact Elixir version, including release candidates, starting from 1.15.0:
+
+```nix
+languages.elixir.version = "1.17.3";
+```
+
+devenv selects the newest Erlang/OTP runtime that this Elixir version supports, and builds the Elixir language server with the same Elixir. Versions come from [beam-overlay](https://github.com/zeeetech/beam-overlay). To use `languages.elixir.version` or `languages.elixir.versionFile`, run the following command:
+
+`devenv inputs add beam-overlay github:zeeetech/beam-overlay --follows nixpkgs`
+
+### Reading the version from a file
+
+If your project already pins Elixir for asdf or mise, point devenv at that file:
+
+```nix
+languages.elixir.versionFile = ./.tool-versions;
+```
+
+devenv reads the `elixir` line, such as `elixir 1.17.3-otp-27`. A file that holds only the version, such as `.elixir-version`, works too. The `-otp-27` part is ignored. devenv always picks the newest Erlang/OTP that the Elixir version supports.
+
+## Mix home directory
+
+devenv sets `MIX_HOME` to `.devenv/state/mix`. Each project gets its own Hex, Rebar, archives (like `phx_new`) and escripts. These are built for one Elixir and Erlang/OTP version, so a shared `~/.mix` can break when projects use different versions. Escripts installed with `mix escript.install` are on `PATH`.
+
+To keep using a shared directory, set `env.MIX_HOME` to its full path:
+
+```nix
+env.MIX_HOME = "/home/alice/.mix";
+```
+
+## Fetching dependencies
+
+devenv can run `mix deps.get` for you when you enter the shell:
+
+```nix
+languages.elixir.mix.deps.enable = true;
+```
+
+It installs Hex and Rebar first if they are missing. After that, it only runs again when `mix.exs`, `mix.lock`, the Elixir package or `MIX_HOME` changes, or when the `deps` directory or Hex is gone.
+
+If your `mix.exs` is not at the root of the devenv project, set `languages.elixir.directory`:
+
+```nix
+languages.elixir.directory = "./backend";
+```
 
 ## Options
 
@@ -8918,6 +9303,28 @@ Which Elixir package to use.
 
 ```nix
 pkgs.beamPackages.elixir
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/elixir.nix>
+
+### languages.elixir.directory
+
+The Mix project’s root directory, where `mix.exs` lives. Defaults to the root of the devenv project. Can be an absolute path or one relative to the root of the devenv project.
+
+*Type:* string
+
+*Default:*
+
+```nix
+config.devenv.root
+```
+
+*Example:*
+
+```nix
+"./directory"
 ```
 
 *Declared by:*
@@ -8971,7 +9378,71 @@ The Elixir language server package to use.
 *Default:*
 
 ```nix
-pkgs.beamPackages.elixir-ls
+pkgs.beamPackages.elixir-ls.override { elixir = languages.elixir.package; }
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/elixir.nix>
+
+### languages.elixir.mix.deps.enable
+
+Whether to fetch Mix dependencies with `mix deps.get` when entering the shell. It only runs again when `mix.exs`, `mix.lock`, the Elixir package or `MIX_HOME` changes, or when the `deps` directory or Hex is missing. Hex and Rebar are installed into `MIX_HOME` first if they are missing.
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/elixir.nix>
+
+### languages.elixir.version
+
+The Elixir version to use. This automatically sets `languages.elixir.package` using [beam-overlay](https://github.com/zeeetech/beam-overlay), together with the newest Erlang/OTP runtime that the version supports. Elixir 1.15.0 and newer are available, including release candidates.
+
+*Type:* null or string
+
+*Default:*
+
+```nix
+null
+```
+
+*Example:*
+
+```nix
+"1.17.3"
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/elixir.nix>
+
+### languages.elixir.versionFile
+
+A file to read the Elixir version from. This can be an asdf or mise `.tool-versions` file with a line like `elixir 1.17.3-otp-27`, or a file that holds only the version, like `.elixir-version`. This automatically sets `languages.elixir.package` using [beam-overlay](https://github.com/zeeetech/beam-overlay). The `-otp-NN` suffix is ignored: devenv picks the newest Erlang/OTP that the Elixir version supports.
+
+```nix
+languages.elixir.versionFile = ./.tool-versions;
+```
+
+*Type:* null or absolute path
+
+*Default:*
+
+```nix
+null
+```
+
+*Example:*
+
+```nix
+./.tool-versions
 ```
 
 *Declared by:*
@@ -9426,6 +9897,124 @@ null
 
 * <https://github.com/cachix/devenv/blob/main/src/modules/languages/go.nix>
 
+# groovy
+
+## Options
+
+### languages.groovy.enable
+
+Whether to enable tools for Groovy development…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/groovy.nix>
+
+### languages.groovy.package
+
+The Groovy package to use.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.groovy
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/groovy.nix>
+
+### languages.groovy.linter.enable
+
+Whether to enable Groovy linter, formatter, and auto-fixer. Using npm-groovy-lint…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+true
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/groovy.nix>
+
+### languages.groovy.linter.package
+
+The Groovy linter package to use.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.npm-groovy-lint
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/groovy.nix>
+
+### languages.groovy.lsp.enable
+
+Whether to enable Groovy Language Server…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+true
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/groovy.nix>
+
+### languages.groovy.lsp.package
+
+The Groovy language server package to use.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.groovy-language-server
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/groovy.nix>
+
 # hare
 
 ## Options
@@ -9818,7 +10407,91 @@ pkgs.idris2Packages.idris2Lsp
 
 * <https://github.com/cachix/devenv/blob/main/src/modules/languages/idris.nix>
 
-# java
+# Java
+
+The Java module adds a JDK to your shell, with optional Maven, Gradle, and the Eclipse JDT Language Server. devenv sets `JAVA_HOME` to the JDK you select.
+
+## Language Server
+
+The language server can run on a different JDK from your project. There are two ways to tell it which project JDK to use:
+
+* `java.home` sets one default project JDK in Neovim. VS Code deprecates this setting.
+* `java.configuration.runtimes` maps Java versions, such as `JavaSE-17`, to installed JDKs. Use this for multiple JDKs or explicit version mappings.
+
+Maven and Gradle projects still set their Java language version in `pom.xml` or `build.gradle`.
+
+### Gradle projects
+
+The Eclipse JDT Language Server, which powers Java support in VS Code, Neovim, and most other editors, imports a Gradle project by running Gradle. Without a project JDK configured, it may run Gradle on the server’s JDK.
+
+Set `java.import.gradle.java.home` to the project JDK to run the import on the same JDK as your shell.
+
+### VS Code
+
+The [Java extension](https://marketplace.visualstudio.com/items?itemName=redhat.java) bundles its own language server. It normally detects project JDKs from `JAVA_HOME` and the build configuration. Set `languages.java.lsp.enable = false` if you only use this extension.
+
+Generate the workspace settings from `devenv.nix`, so the JDK path stays in sync with your project:
+
+```nix
+{ config, lib, ... }:
+let
+  jdk = config.languages.java.jdk.package;
+  major = lib.versions.major jdk.version;
+in
+{
+  files.".vscode/settings.json".json = {
+    "java.configuration.runtimes" = [
+      {
+        name = "JavaSE-${major}";
+        path = jdk.home;
+        default = true;
+      }
+    ];
+    "java.import.gradle.java.home" = jdk.home;
+  };
+}
+```
+
+The extension’s bundled runtime starts the server; the runtime mapping registers the project JDK. See Microsoft’s [Configure Runtime for Projects](https://code.visualstudio.com/docs/java/java-project#_configure-runtime-for-projects).
+
+### Neovim (LazyVim)
+
+Save this as `.lazy.lua` in your project root. LazyVim loads it as a [project-local configuration](https://lazy.folke.io/configuration).
+
+```lua
+local profile = vim.env.DEVENV_PROFILE
+if not profile then
+  return {}
+end
+
+
+local java = {
+  cmd = { profile .. "/bin/jdtls" },
+  settings = {
+    java = {
+      home = vim.env.JAVA_HOME,
+      import = { gradle = { java = { home = vim.env.JAVA_HOME } } },
+    },
+  },
+}
+
+
+return {
+  {
+    "neovim/nvim-lspconfig",
+    opts = {
+      servers = {
+        jdtls = vim.tbl_extend("force", java, { mason = false }),
+      },
+    },
+  },
+  {
+    "mfussenegger/nvim-jdtls",
+    optional = true,
+    opts = java,
+  },
+}
+```
 
 ## Options
 
@@ -9928,14 +10601,14 @@ true
 
 ### languages.java.lsp.package
 
-The Java language server package to use. The Java language server package by default inherits the JDK from `languages.java.jdk.package`.
+The Java language server package to use. The language server runs on the JDK packaged with it, not on `languages.java.jdk.package`. Configure the project JDK in your editor; see the [Java guide](https://devenv.sh/languages/java/).
 
 *Type:* package
 
 *Default:*
 
 ```nix
-pkgs.jdt-language-server.override { jdk = cfg.jdk.package; }
+pkgs.jdt-language-server
 ```
 
 *Declared by:*
@@ -11522,7 +12195,7 @@ phpfpm.phpPackage
 
 ### languages.php.fpm.pools.\\<name\>.settings
 
-PHP-FPM pool directives. Refer to the “List of pool directives” section of [https://www.php.net/manual/en/install.fpm.configuration.php“](https://www.php.net/manual/en/install.fpm.configuration.php%22) the manual for details. Note that settings names must be enclosed in quotes (e.g. `"pm.max_children"` instead of `pm.max_children`).
+PHP-FPM pool directives. Refer to the “List of pool directives” section of [https://www.php.net/manual/en/install.fpm.configuration.php”](https://www.php.net/manual/en/install.fpm.configuration.php%22) the manual for details. Note that settings names must be enclosed in quotes (e.g. `"pm.max_children"` instead of `pm.max_children`).
 
 *Type:* attribute set of (string or signed integer or boolean)
 
@@ -11896,9 +12569,6 @@ Under the hood, this pulls the Python build from [nixpkgs-python](https://github
 inputs:
   nixpkgs-python:
     url: github:cachix/nixpkgs-python
-    inputs:
-      nixpkgs:
-        follows: nixpkgs
 ```
 
 If you don’t need a specific version, you can skip this — devenv uses the default Python 3 from nixpkgs.
@@ -15130,7 +15800,7 @@ A machine is a NixOS, nix-darwin, or home-manager configuration defined in `deve
 
 ## Define a machine
 
-A machine needs a name and at least one role. NixOS machines require the disko input, even when you only deploy to an existing host:
+A machine needs a name and at least one role. When devenv evaluates a NixOS module for you, add the disko input:
 
 ```sh
 devenv inputs add disko github:nix-community/disko --follows nixpkgs
@@ -15152,6 +15822,27 @@ This example updates a host whose NixOS module already includes its hardware con
 ```
 
 The imported file is a normal NixOS module. Give it the services, users, bootloader, and hardware configuration that the host needs. You can also define the module inline.
+
+### Use an existing configuration
+
+**New in version 2.4.1**
+
+You can pass an evaluated configuration from another input directly:
+
+**devenv.nix**
+
+```nix
+{ inputs, ... }: {
+  machines.server = {
+    target.host = "root@server.example.com";
+    nixos = inputs.infrastructure.nixosConfigurations.server;
+  };
+}
+```
+
+The same interface accepts `darwinConfigurations.\<name\>` under `nix-darwin` and `homeConfigurations.\<name\>` under `home-manager`. Add the input containing those configurations to `devenv.yaml`. Devenv infers the machine architecture from the configuration.
+
+For NixOS, devenv extends the original module graph with its recovery and access-check modules. It preserves the configuration’s Nixpkgs, overlays, and module arguments. The resulting system can differ from the original output. Existing configurations own their disk layout and hardware configuration: devenv does not add disko or wire in a facter report for them. Deployment does not require disko, but `machines install` requires disko in the supplied configuration.
 
 `target.host` is the SSH destination: `user@host`, `user@host:port`, or `ssh://user@host:port`. NixOS deployment and installation require root SSH. A nix-darwin deployment can use an administrator with passwordless `sudo`. A home-manager-only machine can omit `target.host` to activate locally. Setting it to `localhost` still uses SSH.
 
@@ -19828,6 +20519,12 @@ Initial configuration for the connector
 
 *Type:* attribute set
 
+*Default:*
+
+```nix
+{ }
+```
+
 *Declared by:*
 
 * <https://github.com/cachix/devenv/blob/main/src/modules/services/kafka-connect.nix>
@@ -21202,6 +21899,12 @@ Contents of the mc `config.json`, as a nix attribute set.
 By default, `local` is configured to connect to the devenv minio service. Use `lib.mkForce null` to use your regular mc configuration from `$HOME/.mc` instead.
 
 *Type:* null or JSON value
+
+*Default:*
+
+```nix
+null
+```
 
 *Declared by:*
 
@@ -23037,6 +23740,7 @@ The available extensions are:
 * ip4r
 * jsonb\_deep\_sum
 * lantern
+* ogr\_fdw
 * omnigres
 * periods
 * pg-gvm
@@ -23047,6 +23751,7 @@ The available extensions are:
 * pg\_byteamagic
 * pg\_cron
 * pg\_csv
+* pg\_duckdb
 * pg\_ed25519
 * pg\_embedding
 * pg\_graphql
@@ -23064,12 +23769,16 @@ The available extensions are:
 * pg\_search
 * pg\_similarity
 * pg\_squeeze
+* pg\_textsearch
 * pg\_tle
 * pg\_topn
 * pg\_uuidv7
+* pg\_when
+* pgactive
 * pgaudit
 * pgddl
 * pgjwt
+* pglite\_fusion
 * pgmq
 * pgroonga
 * pgrouting
@@ -24631,7 +25340,7 @@ Apache Traffic Server package
 *Default:*
 
 ```nix
-pkgs.trafficserver
+pkgs.trafficserver10 or pkgs.trafficserver
 ```
 
 *Declared by:*
@@ -24819,11 +25528,11 @@ Path to plugin. The path can either be absolute, or relative to the plugin direc
 
 List of configurable variables used by Traffic Server.
 
-Consult the [upstream documentation](https://docs.trafficserver.apache.org/en/latest/admin-guide/files/records.config.en.html) for more details.
+Consult the upstream documentation for [Traffic Server 10](https://docs.trafficserver.apache.org/en/10.2.x/admin-guide/files/records.yaml.en.html) or [Traffic Server 9](https://docs.trafficserver.apache.org/en/9.2.x/admin-guide/files/records.config.en.html).
 
 When defining the values for the option `x.y`, a nested attribute should be used. Using a flat attribute set with the attribute name `x.y` will result in an error.
 
-If options for both `x.y` and `x.y.z` needs to be set, you can set `x.y._` as `x.y`. This only applies to Traffic Server versions prior to 10. Traffic Server 10 and onwards uses YAML configuration, which doesn’t have this kind of problem.
+If options for both `x.y` and `x.y.z` needs to be set, you can set `x.y._` as `x.y` on Traffic Server 9. On Traffic Server 10, the module writes settings under `proxy.config` and `proxy.local` to `records.yaml` without those prefixes. Consult the [upstream upgrade guide](https://docs.trafficserver.apache.org/en/10.2.x/release-notes/upgrading.en.html) for renamed and removed settings.
 
 *Type:* Traffic Server records value
 
@@ -25185,15 +25894,11 @@ true
 
 ### services.varnish.package
 
-Which Varnish package to use.
+Which Varnish or Vinyl Cache package to use.
 
 *Type:* package
 
-*Default:*
-
-```nix
-pkgs.varnish
-```
+*Default:* `pkgs.varnish` when available, otherwise `pkgs.vinyl-cache`
 
 *Declared by:*
 
@@ -26650,7 +27355,11 @@ This is particularly useful for:
 
 !!! note “Processes only live for the duration of the run”
 
-`devenv tasks run` stops every process it started once the task graph finishes, whether the process is a root or was pulled in as a dependency of another task. Use [`devenv up`](/processes/) when you want a process to keep running.
+`devenv tasks run` stops every process it started once the task graph finishes, whether the process is a root or was pulled in as a dependency of another task. If a native process manager is already running (`devenv up -d` or `devenv up`), it owns the processes instead: the task run asks it to start the processes it selects that are not running yet, never starts a second copy, and leaves them running when it finishes or is interrupted. Dependency suffixes are judged against that manager, so `@completed` on a running process waits for it to exit, and is satisfied straight away by one that has already exited. Use [`devenv up`](/processes/) when you want to start a process and leave it running.
+
+**Changed in version 2.4.1**
+
+When using a running native manager, setup tasks selected by `devenv tasks run` execute in that task run. Starting their dependent processes does not execute those setup tasks again in the manager.
 
 You can also run tasks after a process finishes by depending on its `@completed` state (see [Dependency states](#dependency-states)). The default suffix for a process dependency is `@ready`, which fires as soon as the process is healthy, so use `@completed` to wait for it to exit instead:
 

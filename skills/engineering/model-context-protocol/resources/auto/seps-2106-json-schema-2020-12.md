@@ -431,3 +431,5 @@ SDK implementations will need to:
 
 This proposal builds on discussions in GitHub issue #834 and incorporates feedback from the MCP community.
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

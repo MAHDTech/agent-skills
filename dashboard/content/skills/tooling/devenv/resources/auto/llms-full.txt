@@ -1282,7 +1282,7 @@ Questions or feedback? Join us on [Discord](https://discord.gg/naMgvexb6q).
 
 ## We have a new logo!
 
-![The new SecretSpec document-and-keyhole logo](/_astro/logo.DOR2BfU0_29pGgh.webp)
+![The new SecretSpec document-and-keyhole logo](/_astro/logo.DOR2BfU0_1eqSpg.webp)
 
 ## Secret lifecycle commands
 
@@ -2832,7 +2832,7 @@ Profile-level storage defaults do not apply to composed secrets, because their s
 
 Inline composition inputs now require UTF-8. An `as_path` dependency contributes its path instead of its binary contents.
 
-When a dependency uses `as_path = true`, its exported temporary-file path is inserted. Setting `as_path = true` on the composed secret instead writes the final rendered value to a temporary file. In SecretSpec 0.21+, any other input must be valid UTF-8; declare binary inputs with `as_path = true`.
+When a dependency uses `as_path = true`, its exported file path is inserted. Setting `as_path = true` on the composed secret instead writes the final rendered value to a file. In SecretSpec 0.21+, any other input must be valid UTF-8; declare binary inputs with `as_path = true`.
 
 Composition performs raw string concatenation. It does not URL-encode or JSON-encode values: SecretSpec cannot infer whether a component is a username, password, host, path, query parameter, or structured value. Store each component in the representation required by the destination format. To export the resolved secret map as safely encoded JSON, use `secretspec export --format json`.
 
@@ -4379,12 +4379,75 @@ The reflection hook returns declarations, not values, so it is also not a runtim
 1. **Create provider module** in `src/provider/mybackend.rs`
 2. **Define config struct** with `Serialize`, `Deserialize`, `Default`, and `TryFrom<&Url>`
 3. **Implement provider struct** and use the `register_provider!` macro for automatic registration
-4. **Implement Provider trait** for your provider struct
+4. **Implement the storage interface**: `Provider` for sync backends, or follow [Async backends](#async-backends) for async SDKs (0.22+)
 5. **Export from mod.rs**: Add `pub mod mybackend;`
+
+## Async backends
+
+**New in version 0.22**
+
+Each backend implements its native storage interface once: `Provider` for synchronous backends, or `AsyncProvider` with `#[async_trait::async_trait]` for async SDKs and HTTP clients. Async backends also implement `ProviderBase` for configuration, naming, capabilities, credentials, and storage identity. Supply `name` and `uri` there, and `get` and `set` in `AsyncProvider`. Define the store’s convention layout with `ProviderBase::convention_address`, or override `AsyncProvider::resolve_address` when compiling an address requires async I/O.
+
+The shared adapters expose either kind of backend to either kind of caller:
+
+| Backend                          | Synchronous caller                    | Async caller                                 |
+| -------------------------------- | ------------------------------------- | -------------------------------------------- |
+| `Provider`                       | Direct call                           | `AsyncProviderAdapter` with `spawn_blocking` |
+| `AsyncProvider` + `ProviderBase` | `SyncProviderAdapter` with `block_on` | Direct await                                 |
+
+The `Secrets` resolver, CLI, and existing synchronous provider implementations keep using `Provider`. Native async backends do not implement that trait or write their own sync bridges. Registration installs `SyncProviderAdapter` for the synchronous registry and exposes the native backend to async callers. Methods accept the same borrowed `Address` and arbitrary `SecretBytes` values. Text-only stores must reject non-UTF-8 bytes without including the value in an error.
+
+Register a native async factory alongside the synchronous one using the shared catalog form of the registration macro:
+
+```rust
+crate::register_provider! {
+    struct: YourProvider,
+    config: YourConfig,
+    metadata: &super::catalog::YOUR_PROVIDER,
+    native_async: true,
+}
+```
+
+The async URI factory reuses the configuration parser, injects credentials, and sets the default retry policy before returning the provider. URI parsing, credential rejection, and disabled-feature errors follow the synchronous factory. Native providers own their SDK or HTTP retry handling.
+
+Await backend I/O directly. Use async mutexes for gates held during I/O and async subprocess APIs for credential commands. Default batch reads deduplicate addresses and poll futures with the existing provider concurrency cap. Override `get_many` for a backend’s bulk API, and both `get_with_metadata` and `get_many_with_metadata` when the backend reports expiry or revision metadata.
+
+Read-only providers must reject writes in both `set` and `check_writable`. Write-only providers must override `supports_read` and implement value-free `exists`. Deletion is opt-in: override both `delete` and `supports_delete`, and validate address restrictions in `check_deletable`.
+
+Exercise the native registration in tests through `Box\<dyn AsyncProvider\>`. For example, with the `awsps` Cargo feature enabled, run this inside an async function on a Tokio runtime:
+
+```rust
+use secretspec::{Address, AsyncProvider};
+
+
+let provider = Box::<dyn AsyncProvider>::try_from("awsps://us-east-1")?;
+let value = provider
+    .get(Address::convention("myapp", "default", "API_KEY"))
+    .await?;
+```
+
+Include tests on a current-thread runtime to verify that another task can make progress while the provider awaits I/O or retry backoff. Check that the shared adapter preserves write policies, batch results, and metadata.
+
+For external IPC providers, `initialize_async().await` negotiates capabilities before inspecting `supports_read` or `supports_delete` on the backend returned by `as_async()`. Storage operations also initialize lazily; the async capability accessors report cached capabilities without starting an endpoint.
+
+For a manually constructed async backend, use `SyncProviderAdapter::from_async(backend)` to expose the synchronous interface. Its `as_async()` accessor borrows the backend directly, and `into_async()` returns ownership of it. Configure the provider before sharing it. Boxed providers returned by the async URI factory can also be passed directly to `SyncProviderAdapter::from_async`. External IPC sessions run their background tasks on the shared provider runtime, so the same instance supports async and sync calls even after the runtime that initialized it has been dropped.
+
+Synchronous backends use `AsyncProviderAdapter` through their existing registration and preflight checks. To exercise an existing provider instance through the async interface:
+
+```rust
+use secretspec::{AsyncProviderAdapter, Provider};
+use std::sync::Arc;
+
+
+let provider = Box::<dyn Provider>::try_from("dotenv://.env")?;
+let provider = AsyncProviderAdapter::new(Arc::from(provider));
+```
+
+The adapter runs storage operations, preflight, and retries on Tokio’s blocking pool, preserving batch and metadata overrides. Configure provider credentials, paths, and policies before sharing an instance. Dropping a future does not stop an operation that has already started; writes may complete after cancellation.
 
 ## Documentation and Release Visibility
 
-The documentation site is built from `main`, so it can describe code that has not reached the latest SecretSpec release yet. A new provider must not appear to be available in the currently released binary before it is published.
+The documentation site is built from `main`, so it can describe code ahead of the latest SecretSpec release. Keep sidebar labels free of version badges and version numbers. Show the target version for an unreleased feature on the page or in the section that documents it.
 
 ### Provider page structure
 
@@ -4446,7 +4509,7 @@ When adding a provider for an upcoming release:
    </VersionCompatibility>
    ```
 
-2. Mark the provider as `(0.16+)` anywhere it appears in a provider list, table, selector example, sidebar, landing page, README, or generated documentation description.
+2. Mark the provider as `(0.16+)` anywhere it appears in a provider list, table, selector example, landing page, README, or generated documentation description.
 
 3. If the provider changes authentication or configuration syntax, label the new form explicitly with its target version.
 
@@ -4581,6 +4644,48 @@ impl Provider for MyBackendProvider {
     }
 }
 ```
+
+# Design Principles
+
+> Principles for designing SecretSpec features and integrations
+
+SecretSpec defines and resolves an application’s secret contract. These principles guide changes to the manifest, resolver, CLI, SDKs, and integrations.
+
+## Keep the application contract portable
+
+Declare the names, types, requirements, and derivations a consumer depends on. Keep provider aliases and native references in configuration so applications can use the same contract with a developer keyring, CI environment variables, or a production vault. When a feature introduces a provider-specific setting, describe how it fits into the application’s portable configuration.
+
+See [Declarative configuration](/concepts/declarative/) and the [division of responsibility](/comparison/#division-of-responsibility).
+
+## Give each value a clear origin
+
+Stored values resolve through the configured provider and fallback order. Composed values come from their declared inputs and template. A cache or exported artifact holds a copy. For any feature that creates a copy, define how it is refreshed, when it is considered stale, and who owns its cleanup. Keep precedence predictable when multiple sources can supply a value.
+
+See [Provider fallback](/concepts/providers/fallback/), [Composed secrets](/concepts/composed-secrets/), and [Provider caching](/concepts/providers/caching/).
+
+## Keep scope independent of storage and delivery
+
+A profile determines how secrets resolve for an environment. A scope limits what a consumer receives. Changing the scope preserves a secret’s storage address. Resolution may read dependencies outside the scope to produce an in-scope value. Expose only the selected outputs to the consumer, whether delivery uses an environment, files, stdout, or an SDK response.
+
+See [Profiles](/concepts/profiles/) and [Scopes](/concepts/scopes/).
+
+## Make the effects of each operation clear
+
+Describe when an operation resolves values, provisions missing values, updates storage, or delivers values to a consumer. For example, a value-free report describes resolution without minting secrets. An explicit generation policy can provision a missing value during resolution. A write should have an identifiable destination and defined behavior when it fails or is retried. Keep secret values out of audit records and diagnostic output.
+
+See [Resolution reports](/reference/cli/#resolution-report---json----explain), [Generation](/concepts/generation/), and [Audit](/concepts/audit/).
+
+## Promise what the provider can support
+
+Providers interpret native addresses and enforce their own authorization, storage, and lifecycle guarantees. SecretSpec features should state which capabilities they require and what happens when those capabilities are unavailable. Distinguish a confirmed absence from a failed read. A feature that promises an atomic update, an encrypted write, or a verified readback needs a provider operation that can uphold that promise.
+
+See [Adding a provider](/development/adding-providers/) and the [provider comparison](/concepts/providers/#available-providers).
+
+## Share resolution semantics across clients
+
+The CLI and SDKs share a resolver. Given equivalent resolution options, they should agree on profiles, scopes, provider precedence, composition, and missing-value policies. Put new resolution rules in the shared core and describe any additional effects of the operation exposing those rules.
+
+See [One resolver, thin clients](/sdk/overview/#one-resolver-thin-clients).
 
 # Implementing SecretSpec IPC
 
@@ -5332,7 +5437,7 @@ Platforms each released artifact covers. Windows support for the Python wheel, t
 
 Notes:
 
-* Most Linux binary artifacts build inside manylinux\_2\_28 containers so they run on any distro with glibc >= 2.28 (the Ruby Linux gem still links the build runner’s glibc; a baseline toolchain there is a tracked follow-up). The keyring provider uses a Rust-native D-Bus transport on Linux and does not require system libdbus.
+* Most Linux binary artifacts build inside manylinux_2_28 containers so they run on any distro with glibc >= 2.28 (the Ruby Linux gem still links the build runner’s glibc; a baseline toolchain there is a tracked follow-up). The keyring provider uses a Rust-native D-Bus transport on Linux and does not require system libdbus.
 * Hackage distributes source only; the Haskell column records which platforms CI builds and tests, since users link `libsecretspec` themselves.
 * The Swift package targets macOS 12+ only. Its XCFramework contains native Intel and Apple-silicon slices; mobile Apple platforms are intentionally out of scope for a development-workflow resolver that launches provider CLIs and reads desktop files and credential stores.
 * The fully-static Go binary (`-tags static`, musl) is Linux x64 only.
@@ -5842,7 +5947,7 @@ $ DOCKER_CONFIG="$HOME/.config/docker-work" \
 
 The same registry can use different SecretSpec credentials in different Docker configuration directories. Embedded credentials are isolated by both registry and the physical Docker configuration path. Equivalent paths through symlinked directories resolve to the same credential identity. Use the same `DOCKER_CONFIG` value when logging in, logging out, or unconfiguring entries from that file.
 
-> **Use DOCKER\_CONFIG instead of docker —config**
+> **Use DOCKER_CONFIG instead of docker —config**
 >
 > Docker’s `--config \<PATH\>` flag selects a configuration for the Docker process, but Docker does not pass that path to credential helpers. Export `DOCKER_CONFIG=\<PATH\>` instead so `docker-credential-secretspec` can identify the matching managed credential. Using only `docker --config \<PATH\>` can find the helper registration while leaving the helper unable to select its credential.
 
@@ -7229,14 +7334,14 @@ The [Bitwarden Password Manager](https://bitwarden.com/products/) (`bw`) provide
 
 ## At a glance
 
-|                |                                                        |
-| -------------- | ------------------------------------------------------ |
-| Provider       | `bw`                                                   |
-| URI            | `bw://[COLLECTION\|ORGANIZATION@COLLECTION][?options]` |
-| Access         | Read and write                                         |
-| Best for       | Existing Bitwarden Password Manager vaults and items   |
-| Authentication | An unlocked `bw` CLI session through `BW_SESSION`      |
-| Build feature  | `bw`                                                   |
+|                |                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| Provider       | `bw`                                                                                         |
+| URI            | `bw://[COLLECTION\|ORGANIZATION@COLLECTION][?options]`                                       |
+| Access         | Read and write                                                                               |
+| Best for       | Existing Bitwarden Password Manager vaults and items                                         |
+| Authentication | An unlocked `bw` CLI session through `BW_SESSION` or a `session` provider credential (0.22+) |
+| Build feature  | `bw`                                                                                         |
 
 ## Quick start
 
@@ -7268,7 +7373,7 @@ $ secretspec run --provider bw:// -- npm start
 * Bitwarden account
 * For self-hosted servers: the CLI pointed at your server with `bw config server` **before** logging in (see [Self-hosted servers](#self-hosted-servers))
 * Signed in via `bw login` and unlocked with `bw unlock`
-* `BW_SESSION` environment variable set
+* `BW_SESSION` environment variable set, or a `session` provider credential configured (0.22+)
 
 Build SecretSpec with `--features bw` when the provider is not included by your package.
 
@@ -7313,6 +7418,41 @@ company_vault = "bw://?server=https://vault.company.com"
 ```
 
 Omit `?server=` to accept whatever server the CLI is configured for.
+
+## Provider credentials
+
+**New in version 0.22**
+
+| Credential | Environment fallback | Available since |
+| ---------- | -------------------- | --------------- |
+| `session`  | `BW_SESSION`         | 0.22+           |
+
+In 0.21+, credentials retain their exact bytes during resolution. Interfaces that require text validate UTF-8 when consuming the credential; invalid input returns an error without selecting an environment fallback. Unix CLI environments accept non-UTF-8 bytes, but cannot contain NUL bytes. A configured credential that resolves to an empty value is an error rather than a fall through to the environment.
+
+See the complete [provider credential reference](/reference/provider-credentials/) for all supported providers and environment fallbacks.
+
+Store the session returned by `bw unlock --raw` in another provider, such as your system keyring, instead of exporting it in your shell:
+
+**secretspec.toml**
+
+```toml
+[providers]
+bitwarden = { uri = "bw://", credentials = { session = "keyring" } }
+```
+
+After `bw login`, run `bw unlock --raw` and paste its session key into the credential prompt:
+
+```bash
+$ secretspec config provider login bitwarden
+Enter session for provider 'bitwarden' (source: keyring): ****
+
+
+$ secretspec run --provider bitwarden -- your-command
+```
+
+The configured `session` takes precedence over `BW_SESSION`. SecretSpec passes it only to its `bw` subprocesses, including status checks, and does not add it to the environment of `your-command`. Remove any previously exported `BW_SESSION` from your shell with `unset BW_SESSION`; an existing environment variable would otherwise still be inherited by your command.
+
+The session must still be valid for the signed-in, unlocked vault. Storing it does not log in, unlock the vault, or renew an expired session. Provider credentials reduce environment exposure but do not isolate secrets from processes with access to the same user account or credential store.
 
 ## Configuration
 
@@ -10133,7 +10273,7 @@ The folder must be shared with the KSM application and grant edit permission for
 
 Keeper’s Rust SDK is embedded in SecretSpec. Keeper Commander and the `ksm` CLI are useful for application setup, but neither is needed when SecretSpec runs.
 
-### Authentication with KSM\_CONFIG
+### Authentication with KSM_CONFIG
 
 Set `KSM_CONFIG` to the JSON or Base64 KSM client configuration:
 
@@ -10857,6 +10997,10 @@ DATABASE_URL = { description = "Database URL", providers = ["team"] }
 
 ## Storage model
 
+**Changed in version 0.22**
+
+New items created by `secretspec set` or `secretspec import` use a concealed `value` field. Existing text fields stay readable, and updating a value conceals its field.
+
 SecretSpec creates Secure Notes named `secretspec/{project}/{profile}/{key}` in the selected vault. The secret value is stored in the note’s `value` field.
 
 ## Use existing secrets
@@ -11114,6 +11258,18 @@ A secret’s [`ref`](/reference/configuration/#secret-references) field names an
 ```toml
 [profiles.production]
 DATABASE_URL = { description = "DB", ref = { item = "myapp/config", field = "db_url" }, providers = ["openbao://bao.example.com:8200/secret"] }
+```
+
+### Nested values
+
+**New in version 0.22**
+
+A field that holds a JSON object, array, number, or boolean is read as JSON text. A JSON `null` is treated as a missing secret. Select a nested value with [`extract`](/reference/configuration/#structured-extraction-019):
+
+```toml
+[profiles.production]
+# Non-string fields require SecretSpec 0.22+
+DATABASE_PASSWORD = { description = "DB password", ref = { item = "myapp/config", field = "database" }, extract = { format = "json", pointer = "/password" }, providers = ["openbao://bao.example.com:8200/secret"] }
 ```
 
 ## CI/CD
@@ -12088,7 +12244,7 @@ The [`sops`](https://getsops.io) provider reads and writes secrets in files encr
 | -------------- | --------------------------------------------------------- |
 | Provider       | `sops`                                                    |
 | URI            | `sops://[PATH][?options]`                                 |
-| Access         | Read and write                                            |
+| Access         | Read, write, and delete (0.22+)                           |
 | Best for       | Encrypted files stored alongside a project                |
 | Authentication | SOPS key configuration or SecretSpec provider credentials |
 | Build feature  | `sops`                                                    |
@@ -12108,6 +12264,72 @@ $ secretspec run --provider sops://secrets.enc.yaml -- npm start
 ```
 
 See [Setup](#setup) if SOPS does not already know which keys to use.
+
+## Share encrypted files with a team
+
+A team can keep `secretspec.toml`, `.sops.yaml`, and the encrypted files in a shared Git repository. Each reader keeps their private identity outside the repository and gives the maintainer their public age recipient.
+
+This example maps the `development` profile to `vault/example.development.enc.yaml`.
+
+**secretspec.toml**
+
+```toml
+[project]
+name = "example"
+revision = "1.0"
+
+
+[providers]
+team_sops = "sops://vault/{project}.{profile}.enc.yaml?sops_config=.sops.yaml"
+
+
+[profiles.development.defaults]
+providers = ["team_sops"]
+
+
+[profiles.development]
+DATABASE_URL = { description = "Development database connection string" }
+```
+
+**.sops.yaml**
+
+```yaml
+creation_rules:
+  - path_regex: '^vault/example\.development\.enc\.yaml$'
+    age: 'FIRST_VERIFIED_RECIPIENT,SECOND_VERIFIED_RECIPIENT'
+```
+
+Verify each public recipient with its owner through a separate trusted channel before adding it. Use a separate file and creation rule for each group that should see different values. Everyone with an identity for a recipient on a file can decrypt all the values in that file.
+
+Treat the share as code you run. The provider URI in `secretspec.toml` selects which files SOPS reads and can configure helper commands such as `age_key_cmd`. Require trusted-maintainer review of the manifest, `.sops.yaml`, and the encrypted files. Use a reviewed revision and run only a command you trust with the decrypted values. With SOPS configured to find your local identity, point SecretSpec at the shared manifest from your application directory:
+
+```bash
+secretspec --file /path/to/share/secretspec.toml run --profile development -- npm start
+```
+
+Run the following key-management commands from the share repository root. Review the recipients recorded in the encrypted file before committing it.
+
+To add a reader, add their verified recipient to the creation rule, run `sops updatekeys vault/example.development.enc.yaml`, and commit the rule and file together. Editing the creation rule alone leaves existing files as they are.
+
+To remove a reader:
+
+1. Remove their recipient from the creation rule in `.sops.yaml`.
+
+2. Apply the rule to the existing file and accept the recipient changes when prompted. Verify that the encrypted file lists only the remaining recipients.
+
+   ```bash
+   sops updatekeys vault/example.development.enc.yaml
+   ```
+
+3. After verifying the recipients, rotate the file’s data key and commit the updated rule and encrypted file together.
+
+   ```bash
+   sops rotate --in-place vault/example.development.enc.yaml
+   ```
+
+4. Replace the credentials stored in the file and revoke the old ones with their issuers.
+
+Earlier Git revisions remain decryptable with identities that could read them. [SOPS key management](https://getsops.io/docs/usage/key-management/)
 
 ## Setup
 
@@ -12254,73 +12476,73 @@ Except for the SecretSpec-specific `format` parameter, see the [SOPS documentati
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| sops\_config                      | SOPS\_CONFIG                       |
-| sops\_decryption\_order           | SOPS\_DECRYPTION\_ORDER            |
-| sops\_editor                      | SOPS\_EDITOR                       |
-| sops\_enable\_local\_keyservice   | SOPS\_ENABLE\_LOCAL\_KEYSERVICE    |
-| sops\_keyservice                  | SOPS\_KEYSERVICE                   |
+| sops_config                       | SOPS_CONFIG                        |
+| sops_decryption_order             | SOPS_DECRYPTION_ORDER              |
+| sops_editor                       | SOPS_EDITOR                        |
+| sops_enable_local_keyservice      | SOPS_ENABLE_LOCAL_KEYSERVICE       |
+| sops_keyservice                   | SOPS_KEYSERVICE                    |
 
 #### Age
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| age\_key\_cmd                     | SOPS\_AGE\_KEY\_CMD                |
-| age\_key\_file                    | SOPS\_AGE\_KEY\_FILE               |
-| age\_recipients                   | SOPS\_AGE\_RECIPIENTS              |
-| age\_ssh\_private\_key\_cmd       | SOPS\_AGE\_SSH\_PRIVATE\_KEY\_CMD  |
-| age\_ssh\_private\_key\_file      | SOPS\_AGE\_SSH\_PRIVATE\_KEY\_FILE |
+| age_key_cmd                       | SOPS_AGE_KEY_CMD                   |
+| age_key_file                      | SOPS_AGE_KEY_FILE                  |
+| age_recipients                    | SOPS_AGE_RECIPIENTS                |
+| age_ssh_private_key_cmd           | SOPS_AGE_SSH_PRIVATE_KEY_CMD       |
+| age_ssh_private_key_file          | SOPS_AGE_SSH_PRIVATE_KEY_FILE      |
 
 #### AWS
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| aws\_access\_key\_id              | AWS\_ACCESS\_KEY\_ID               |
-| aws\_profile                      | AWS\_PROFILE                       |
-| aws\_region                       | AWS\_REGION                        |
-| kms\_arn                          | SOPS\_KMS\_ARN                     |
+| aws_access_key_id                 | AWS_ACCESS_KEY_ID                  |
+| aws_profile                       | AWS_PROFILE                        |
+| aws_region                        | AWS_REGION                         |
+| kms_arn                           | SOPS_KMS_ARN                       |
 
 #### GCP
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| gcp\_kms\_client\_type            | SOPS\_GCP\_KMS\_CLIENT\_TYPE       |
-| gcp\_kms\_endpoint                | SOPS\_GCP\_KMS\_ENDPOINT           |
-| gcp\_kms\_ids                     | SOPS\_GCP\_KMS\_IDS                |
-| gcp\_kms\_universe\_domain        | SOPS\_GCP\_KMS\_UNIVERSE\_DOMAIN   |
+| gcp_kms_client_type               | SOPS_GCP_KMS_CLIENT_TYPE           |
+| gcp_kms_endpoint                  | SOPS_GCP_KMS_ENDPOINT              |
+| gcp_kms_ids                       | SOPS_GCP_KMS_IDS                   |
+| gcp_kms_universe_domain           | SOPS_GCP_KMS_UNIVERSE_DOMAIN       |
 
 #### Azure
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| azure\_client\_id                 | AZURE\_CLIENT\_ID                  |
-| azure\_keyvault\_urls             | SOPS\_AZURE\_KEYVAULT\_URLS        |
-| azure\_tenant\_id                 | AZURE\_TENANT\_ID                  |
+| azure_client_id                   | AZURE_CLIENT_ID                    |
+| azure_keyvault_urls               | SOPS_AZURE_KEYVAULT_URLS           |
+| azure_tenant_id                   | AZURE_TENANT_ID                    |
 
 #### PGP
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| pgp\_fp                           | SOPS\_PGP\_FP                      |
+| pgp_fp                            | SOPS_PGP_FP                        |
 
 #### GPG
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| gpg\_exec                         | SOPS\_GPG\_EXEC                    |
+| gpg_exec                          | SOPS_GPG_EXEC                      |
 
 #### HashiCorp Vault/OpenBao
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| hc\_vault\_addr                   | VAULT\_ADDR                        |
-| hc\_vault\_allowlist              | SOPS\_HC\_VAULT\_ALLOWLIST         |
+| hc_vault_addr                     | VAULT_ADDR                         |
+| hc_vault_allowlist                | SOPS_HC_VAULT_ALLOWLIST            |
 
 #### Huawei Cloud
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| huawei\_kms\_ids                  | SOPS\_HUAWEICLOUD\_KMS\_IDS        |
-| huawei\_sdk\_project\_id          | HUAWEICLOUD\_SDK\_PROJECT\_ID      |
+| huawei_kms_ids                    | SOPS_HUAWEICLOUD_KMS_IDS           |
+| huawei_sdk_project_id             | HUAWEICLOUD_SDK_PROJECT_ID         |
 
 Each query option in the environment-mapping tables is exported to the SOPS child process and overrides the same inherited environment variable. SOPS configuration resolves in this order: `sops_config` in the URI, a `.sops.yaml` discovered from the manifest directory or one of its parents, then an inherited `SOPS_CONFIG`. Provider credentials similarly override their matching secret environment fallbacks, but only for the SOPS child process.
 
@@ -12735,6 +12957,18 @@ DATABASE_URL = { description = "DB", ref = { item = "myapp/config", field = "db_
 
 The mount is not a ref coordinate: it comes from the provider URI (`secret` in the example). To read one secret from a different mount, give that secret a provider entry whose URI names the mount.
 
+### Nested values
+
+**New in version 0.22**
+
+A field that holds a JSON object, array, number, or boolean is read as JSON text. A JSON `null` is treated as a missing secret. Select a nested value with [`extract`](/reference/configuration/#structured-extraction-019):
+
+```toml
+[profiles.production]
+# Non-string fields require SecretSpec 0.22+
+DATABASE_PASSWORD = { description = "DB password", ref = { item = "myapp/config", field = "database" }, extract = { format = "json", pointer = "/password" }, providers = ["vault://vault.example.com:8200/secret"] }
+```
+
 ## CI/CD
 
 SecretSpec 0.16 can use AppRole to keep a user token out of the environment by logging in from `VAULT_ROLE_ID` and `VAULT_SECRET_ID`:
@@ -12857,6 +13091,23 @@ Choose your preferred installation method:
   ```bash
   $ nix-env -iA secretspec -f https://github.com/NixOS/nixpkgs/tarball/nixpkgs-unstable
   ```
+
+* Docker (0.22+)
+
+  **New in version 0.22**
+
+  Copy the static binary into your Linux image from GitHub Container Registry:
+
+  ```dockerfile
+  FROM ghcr.io/cachix/secretspec:0.22.0 AS secretspec-bin
+  FROM alpine:3.23
+  RUN apk add --no-cache ca-certificates
+  COPY --from=secretspec-bin /secretspec /usr/local/bin/secretspec
+  ```
+
+  The image supports `linux/amd64` and `linux/arm64` and contains only `/secretspec`. It works with both musl and glibc Linux images. Version tags omit the leading `v`; only stable releases are published, starting with 0.22.0.
+
+  Keep CA certificates in your application image for HTTPS providers. Providers that call external tools also need those tools installed. The image has no shell, credential helpers, or standalone updater.
 
 ## Getting started
 
@@ -13089,9 +13340,36 @@ $ secretspec config global init --provider env --profile default
 ✓ Configuration saved to ~/.config/secretspec/config.toml
 ```
 
+### config show
+
+**Changed in version 0.22**
+
+`config show` now displays computed configuration. In earlier releases it was an alias for `config global show`, which still displays saved global settings.
+
+Display the effective configuration for the current project after applying CLI flags, environment overrides, user-global defaults, and built-in defaults. Each setting includes its source. Provider aliases are merged with project entries taking precedence over user-global entries.
+
+```bash
+$ secretspec config show # 0.22+
+$ secretspec config show --profile production --scope api # 0.22+
+$ secretspec --file ../other/secretspec.toml config show --json # 0.22+
+```
+
+| Option                      | Description                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------- |
+| `-p, --provider \<PROVIDER\>` | Inspect a provider override. Env: `SECRETSPEC_PROVIDER`                            |
+| `-P, --profile \<PROFILE\>`   | Inspect a profile selection. Env: `SECRETSPEC_PROFILE`                             |
+| `-S, --scope \<SCOPE\>`       | Inspect a scope; an empty value clears an inherited scope. Env: `SECRETSPEC_SCOPE` |
+| `--json`                    | Print computed values, sources, provider aliases, and selection errors as JSON     |
+
+The global `--file` and `--reason` options are also honored. A project manifest is required. The command reads configuration without fetching secrets, constructing providers, prompting for credentials, or initializing audit logging. It does not require an access reason. Credentials embedded in provider URIs are redacted, and secret defaults and values are not printed.
+
+The provider field identifies an override or a default; individual secrets may select different provider routes. Project alias sources include configurations loaded through `extends`.
+
+When an inherited manifest overrides discovery from the current directory, the text view shows the discovered path as overridden. JSON includes the selected `manifest` and the independently `discovered_manifest` path. Invalid profile or scope selections are printed with their sources and an error, then the command exits nonzero. In JSON mode stdout remains a JSON object, including `errors`.
+
 ### config global show
 
-Display current user-global configuration. The explicit namespace is available in SecretSpec 0.17+; `secretspec config show` remains a hidden alias.
+Display current user-global configuration. The explicit namespace is available in SecretSpec 0.17+.
 
 ```bash
 $ secretspec config global show # 0.17+
@@ -13457,6 +13735,8 @@ $ secretspec check --profile production --json
 
 ### get
 
+`as_path` secrets use private temporary files. Printed paths persist for the caller to remove. See [file lifetimes](/reference/configuration/#as_path-option).
+
 **Changed in version 0.21**
 
 When stdout is a pipe or a file, inline values are written as exact bytes, including non-UTF-8 data and NULs, without adding a newline. When stdout is a terminal, a newline follows the value so the shell prompt stays on its own line. An `as_path` value always prints its materialized filename followed by a newline.
@@ -13529,10 +13809,15 @@ $ secretspec schema --config global --output config.schema.json
 
 **New in version 0.18**
 
-Add a secret declaration to an existing `secretspec.toml`. This edits only the selected profile and preserves the manifest’s comments, formatting, and unrelated tables. The new declaration follows the profile’s defaults; without a `required` profile default, it is required like any other declaration.
+Add a secret declaration to an existing `secretspec.toml`. This edits only the selected profile and preserves the manifest’s comments, formatting, and unrelated tables. Unless overridden, the new declaration follows the profile’s defaults; without a `required` profile default, it is required like any other declaration.
+
+**Changed in version 0.22**
+
+Use `--optional` or `--required` to override the profile’s requiredness default for the new declaration. These flags are mutually exclusive. Omitting both leaves the `required` key absent, preserving the profile’s defaults.
 
 ```bash
 $ secretspec add <NAME> [--description <DESCRIPTION>] [--profile <PROFILE>] # 0.18+
+$ secretspec add <NAME> [--description <DESCRIPTION>] [--profile <PROFILE>] [--optional | --required] # 0.22+
 ```
 
 **Arguments and options:**
@@ -13540,6 +13825,8 @@ $ secretspec add <NAME> [--description <DESCRIPTION>] [--profile <PROFILE>] # 0.
 * `\<NAME\>` - Secret name. It must be a valid identifier: letters, numbers, and underscores, without a leading number.
 * `-d, --description \<DESCRIPTION\>` - Human-readable description. When omitted, SecretSpec prompts for it.
 * `-P, --profile \<PROFILE\>` - Profile to edit. When omitted, SecretSpec uses the normal active-profile resolution, including `SECRETSPEC_PROFILE` and the user-global default.
+* `--optional` - Write `required = false` (0.22+).
+* `--required` - Write `required = true`, even when the profile defaults to optional (0.22+). Cannot be combined with `--optional` (0.22+).
 
 ```bash
 $ secretspec add API_KEY --description "API access token" # 0.18+
@@ -13630,7 +13917,7 @@ $ secretspec delete --all --profile production --yes
 
 Deletion is idempotent: an already-absent value is reported as such and does not fail the command. Without `--provider`, routing mirrors `set`: only the primary write provider is changed, never every provider in a fallback chain. Any cache entry declared for the secret is invalidated so it cannot continue to serve the deleted value.
 
-The providers that support deletion in 0.18 are keyring, dotenv, pass, gopass, Vault, OpenBao, and Keeper Secrets Manager; age supports it starting with 0.20. Other providers return an explicit unsupported-operation error. Vault, OpenBao, and Keeper refuse to delete native `ref` entries because their backends would have to destroy a whole externally managed path or record rather than only the referenced field.
+The providers that support deletion in 0.18 are keyring, dotenv, pass, gopass, Vault, OpenBao, and Keeper Secrets Manager; age supports it starting with 0.20, and SOPS starting with 0.22. Other providers return an explicit unsupported-operation error. Vault, OpenBao, and Keeper refuse to delete native `ref` entries because their backends would have to destroy a whole externally managed path or record rather than only the referenced field.
 
 ### run
 
@@ -13649,6 +13936,7 @@ $ secretspec run [OPTIONS] -- <COMMAND>
 * `-p, --provider \<PROVIDER\>` - Provider backend to use
 * `-P, --profile \<PROFILE\>` - Profile to use
 * `-S, --scope \<SCOPE\>` - Inject only a `[scopes]` subset of the profile (SecretSpec 0.17+)
+* `--config-env <inherit|clear>` - Preserve or remove the five configuration overrides from the child environment; defaults to `inherit` (SecretSpec 0.22+)
 
 **Examples:**
 
@@ -13657,9 +13945,9 @@ $ secretspec run [OPTIONS] -- <COMMAND>
 $ secretspec run --profile production -- npm run deploy
 
 
-# Verify secrets are injected
+# Verify secrets are injected (values are redacted in SecretSpec 0.22+)
 $ secretspec run -- env | grep DATABASE_URL
-DATABASE_URL=postgresql://localhost/mydb
+DATABASE_URL=[REDACTED]
 
 
 # Inject only the `api` scope's secrets (SecretSpec 0.17+); secrets the
@@ -13704,7 +13992,7 @@ $ secretspec run --provider dotenv:.env.fixtures -- cargo test
 >
 > # This works - variable expansion happens in the subprocess
 > $ secretspec run -- sh -c 'echo $DATABASE_URL'
-> # Output: postgresql://localhost/mydb
+> # Output in SecretSpec 0.22+: [REDACTED]
 > ```
 >
 > For most use cases, simply run your application and it will read secrets from its environment:
@@ -13713,7 +14001,34 @@ $ secretspec run --provider dotenv:.env.fixtures -- cargo test
 > $ secretspec run -- node app.js  # app.js reads process.env.DATABASE_URL
 > ```
 
+#### Child configuration environment
+
+**New in version 0.22**
+
+By default, `run` forwards ambient configuration variables to the child. It does not export configuration selected through CLI flags: for example, an inherited `SECRETSPEC_PROFILE=development` remains `development` in the child even when the outer command selects `--profile production`.
+
+Use `--config-env=clear` when launching an editor, shell, or other program whose nested SecretSpec invocations should discover their own project configuration:
+
+```bash
+$ secretspec run --config-env=clear -- zed . # 0.22+
+$ secretspec run --config-env=inherit -- make deploy # 0.22+
+```
+
+`clear` removes exactly `SECRETSPEC_FILE`, `SECRETSPEC_PROFILE`, `SECRETSPEC_PROVIDER`, `SECRETSPEC_SCOPE`, and `SECRETSPEC_REASON` from the spawned child’s environment, even if those names are declared as application secrets. It leaves other environment variables and injected application secrets available. Scope-excluded secrets continue to be removed in both modes.
+
+The outer invocation still honors its CLI flags and environment while resolving secrets, enforcing access-reason requirements, and contacting providers. This option changes only the spawned child’s environment; it does not clear the parent shell’s variables or change stored configuration. Nested invocations still apply user-global defaults and their own discovered project settings.
+
+#### Output redaction
+
+**Changed in version 0.22**
+
+Child stdout and stderr now automatically mask exact secret values; earlier versions passed output through unchanged. No configuration is required.
+
+Secret values are replaced with `[REDACTED]` in child stdout and stderr. File-backed secrets mask their contents. See [output redaction](/reference/configuration/#output-redaction) for details. This protects against accidental output disclosure; programs can still expose transformed values or use other output channels. Filtering uses pipes, which changes terminal detection and can affect buffering and interactive prompts. Terminal destinations use terminal-aware filtering (0.22+) to preserve ANSI control syntax while masking text and string payloads. See the configuration reference for limits and shutdown behavior. Other commands, including `get` and `export`, still return values.
+
 ### export
+
+`as_path` secrets use private temporary files. Printed paths persist for the caller to remove. See [file lifetimes](/reference/configuration/#as_path-option).
 
 Resolve every secret for the active profile and write it to stdout in a chosen format, without running a command. Unlike `run`, it never prompts and exits non-zero when a required secret is missing, so CI can gate on it.
 
@@ -14158,7 +14473,7 @@ Each secret variable is defined as a table with the following fields:
 | `providers`           | array\[string]                        | No              | List of provider aliases to use in fallback order                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `ref`                 | table                                 | No              | Coordinates naming an externally managed secret in the provider’s store (e.g. `ref = { item = "db", field = "password" }`)                                                                                                                                                                                                                                                                                                                         |
 | `refs` (0.19+)        | table                                 | No              | Provider-alias-scoped coordinates, keyed by leaf alias (e.g. `refs = { source = { item = "old" }, target = { item = "new" } }`); mutually exclusive with `ref`                                                                                                                                                                                                                                                                                     |
-| `as_path`             | boolean                               | No              | Write secret to temp file and return file path (default: false)                                                                                                                                                                                                                                                                                                                                                                                    |
+| `as_path`             | boolean                               | No              | Return a temporary file path (default: false)                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `encoding` (0.19+)    | `"base64"`, `"base64url"`, or `"hex"` | No              | Encode logical values before storage writes and decode stored values after reads                                                                                                                                                                                                                                                                                                                                                                   |
 | `extract` (0.19+)     | table                                 | No              | Select one field from stored JSON/INI text, or from the text of the secret named by `from` (0.22+)                                                                                                                                                                                                                                                                                                                                                 |
 | `type`                | string                                | No              | Secret type for generation: `password`, `hex`, `base64`, `uuid`, `command`, `rsa_private_key`, `passphrase` (0.22+), `mnemonic` (0.22+), `openpgp_private_key` (0.21+), `ssh_private_key` (0.21+), `wireguard_private_key` (0.22+), `jwk_private_key` (0.22+), `age_identity` (0.22+), `x509_identity` (0.22+). Typed conversion targets (0.22+): `pkcs12`, `pkcs8_private_key`, `x509_certificate`, `x509_certificate_chain`, `x509_issuer_chain` |
@@ -14212,7 +14527,7 @@ Composition intentionally does **not** implement dotenv or shell expansion:
 * a missing dependency makes a required composition missing, while a `required = false` composition is omitted;
 * empty values remain empty and are distinct from missing values.
 
-If a dependency uses `as_path = true`, its exported temporary-file path is the text inserted into the composed value. Applying `as_path = true` to the composed secret materializes the final combined value. In SecretSpec 0.21+, every other dependency must be valid UTF-8; binary declarations should use `as_path = true`.
+If a dependency uses `as_path = true`, its exported file path is the text inserted into the composed value. Applying `as_path = true` to the composed secret materializes the final combined value. In SecretSpec 0.21+, every other dependency must be valid UTF-8; binary declarations should use `as_path = true`.
 
 Composition is raw string concatenation. SecretSpec cannot know whether a component occupies a URL username, password, host, path, query, or structured document position, so it does not URL-encode or JSON-encode components. Store components in the form required by the target format; use `secretspec export --format json` when exporting the resolved secret map as JSON.
 
@@ -14265,7 +14580,7 @@ Behavior:
 * An **empty** scope (or a scope whose intersection with the profile is empty) resolves to nothing and contacts no provider.
 * **Diagnostics do not name what the scope hides.** A provider warning about a hidden composition input calls it `a hidden composition input` rather than naming it, matching the way prompting is filtered, so a failing provider cannot disclose the very name the output filter removed. A visible secret is still named. This covers secretspec’s own messages; a provider’s error text is written by that provider and may still mention the address it searched.
 * [Audit](#audit-logging) records what was **read**, not what was exposed: a scoped `check` logs the accessed set, including a composition input the scope hides, since the point of the log is to capture provider access. A `run` event logs what it injected — the visible set. Scoped `check`, `run`, and `export` events also carry the selected `scope` name (SecretSpec 0.17+).
-* An `as_path` secret’s resolved value is its temp-file path, so a visible composition built from a hidden `as_path` input embeds that path. The file stays alive for the duration of the command rather than being cleaned up with the hidden secret, so the path resolves. The hidden input is still absent from the environment; only its content, in the form the composition derived, is reachable — the same contract as a composed DSN that embeds a password.
+* An `as_path` secret’s resolved value is its file path, so a visible composition built from a hidden `as_path` input embeds that path. The file stays alive for the duration of the command rather than being cleaned up with the hidden secret, so the path resolves. The hidden input is still absent from the environment; only its content, in the form the composition derived, is reachable — the same contract as a composed DSN that embeds a password.
 * A secret the scope **admits** is never scrubbed from `run`, whether it fails to resolve (an optional secret with no stored value) or the selected profile does not declare it at all. A value the parent exported is inherited exactly as it would be without a scope; scoping changes which secrets are in play, never the semantics of one it admits. This is what lets a single scope be reused across profiles that declare different subsets.
 * Under project `extends`, a child `[scopes.\<name\>]` **replaces** the parent scope of the same name outright — the two `secrets` lists are not unioned (see [Configuration Inheritance](/concepts/inheritance/)).
 * Selecting an undefined scope, or a scope that lists a secret no profile declares, is a configuration error.
@@ -14533,13 +14848,31 @@ max_size_bytes = 1048576                          # default: 1 MiB
 
 Secret values are never written to the log, and credentials embedded in provider URIs are redacted. Audit failures never block secret access. See [Audit Logging](/concepts/audit/) for the record format and full details.
 
-### as\_path Option
+### Output redaction
+
+**New in version 0.22**
+
+Starting in 0.22, `secretspec run` automatically replaces exact secret bytes with `[REDACTED]` in child stdout and stderr. No configuration is required.
+
+Filtering uses the resolved value after decoding and extraction, including prompted, generated, and default values. For `as_path`, it masks file contents rather than the temporary path. Dependencies remain masked even when a scope injects only a composed or converted result. Missing optional values and empty values add no pattern. Overlapping matches are masked together; each output stream is filtered separately.
+
+This reduces accidental disclosure to logs and agent transcripts. It does not isolate untrusted programs: encoded, partial, or deliberately transformed values, direct terminal writes, files, and network traffic are outside its protection. `get`, `export`, SDK resolution, and SecretSpec’s own diagnostics retain their existing behavior.
+
+**Upgrading from 0.21:** output was previously passed through unchanged. In 0.22, commands that intentionally print secret values now print markers. When there are no nonempty resolved secret values, `run` inherits stdout and stderr directly.
+
+Filtering pipes the child’s stdout and stderr, so applications may change their terminal detection, colors, or buffering. For terminal destinations (0.22+), the filter preserves 7-bit ANSI control syntax and masks text, including window titles and hyperlink URLs. Control parameters, OSC color controls and command numbers, and DCS status queries are preserved even if they match a secret. Matching stops at escape boundaries; secrets split by styling and eight-bit C1 controls are not supported. Nonterminal destinations use exact byte matching instead. Only trailing bytes that could begin a secret are held back; a prompt ending in such a prefix can be delayed. The combined distinct nonempty patterns may contain at most 64 KiB; exceeding this limit fails before starting the child. Read and write failures never fall back to unfiltered output. After the direct child exits, output must finish draining within one second; otherwise `run` fails and closes its readers, even if a background descendant still holds a pipe open. The descendant is not terminated by this timeout.
+
+### as_path Option
+
+**Changed in version 0.22**
+
+Rust callers can select memory-backed file delivery with `Secrets::set_file_storage(FileStorageMode::FileLease)`. See [file lifetimes](/sdk/rust/#process-owned-file-lifetimes) for usage.
 
 **Changed in version 0.21**
 
 Temporary files now preserve arbitrary secret bytes exactly, including NULs and trailing newlines.
 
-When `as_path = true`, the secret value is written to a temporary file and the file path is returned instead of the value:
+When `as_path = true`, the secret is delivered as a file path instead of an inline value:
 
 ```toml
 [profiles.default]
@@ -14549,13 +14882,13 @@ GOOGLE_APPLICATION_CREDENTIALS = { description = "GCP service account", as_path 
 
 In SecretSpec 0.21+, the file always contains the exact logical bytes. When combined with `encoding` (0.19+), those are the decoded bytes rather than the stored representation. When combined with `extract` (0.19+), it contains only the selected logical value. In 0.21+, `get` and Rust’s `resolve_bytes()` and `resolve_named_bytes()` also return binary values inline. `run` preserves non-UTF-8 inline values on Unix, but environment values cannot contain NULs. Use `as_path` when an application needs a file. Text SDK responses and text exports require UTF-8.
 
-| Context             | Behavior                                                                                |
-| ------------------- | --------------------------------------------------------------------------------------- |
-| CLI `get`, `export` | Files are persisted (not deleted after command exits) because the path is printed       |
-| CLI `run`           | Files are deleted after the child process exits                                         |
-| CLI `check`         | Files are deleted when the command exits (0.22+; earlier versions left them behind)     |
-| Rust SDK            | Files cleaned up when `ValidatedSecrets` is dropped; use `keep_temp_files()` to persist |
-| Rust SDK types      | `PathBuf` or `Option\<PathBuf\>` instead of `String`                                      |
+| Context             | Behavior                                                                                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CLI `get`, `export` | Temporary paths persist for the caller to remove                                                                                                                                 |
+| CLI `run`           | Temporary files are removed when the command completes normally                                                                                                                  |
+| CLI `check`         | Files are deleted when the command exits (0.22+; earlier versions left them behind)                                                                                              |
+| Rust SDK (0.22+)    | Owned results and clones retain files. One-shot results support explicit `close()`. Persisted temporary files require explicit removal; leased paths are revoked on process exit |
+| Rust SDK types      | `PathBuf` or `Option\<PathBuf\>` instead of `String`                                                                                                                               |
 
 ### Secret Encoding
 
@@ -14767,7 +15100,7 @@ To rewrap an archive under a new password, derive a `pkcs12` from the imported i
 
 #### Delivery
 
-* `as_path = true` writes the raw bytes to an owner-only file with the type’s suffix: `.pfx`, `.pem`, or `.der`.
+* `as_path = true` writes the raw bytes to an owner-only file with the type’s suffix hint: `.pfx`, `.pem`, or `.der`.
 * Without `as_path`, a binary target is exposed inline as text in its `encoding` (`base64` by default; `base64url` and `hex` are accepted). This suits CI systems that take a Base64 PFX in an environment variable. A text target is exposed as is, and `encoding` is rejected on it.
 * Stored identities support RSA, P-256, P-384, P-521, and Ed25519 private keys. Certificate subjects may contain supplementary Unicode characters even though passwords currently require BMP characters. A self-issued leaf with matching subject and issuer names may be signed by a distinct issuer key when that issuer’s certificate is included in its chain. They are validated once: the archive must be between 1 byte and 10 MiB, hold one private key and one matching leaf, carry at most 16 issuer certificates that form one unambiguous leaf-to-root chain with verified signatures, and be within every validity period. Unordered certificate bags are put in order; unrelated, duplicate, or ambiguous bags are rejected.
 * Generated `pkcs12` output uses PBES2/PBKDF2 with HMAC-SHA-256, AES-256-CBC for key and certificate privacy, and HMAC-SHA-256 integrity, each with 100,000 iterations. RC2, 3DES, and SHA-1 are never emitted.
@@ -15139,7 +15472,7 @@ The existing `libsecretspec` remains the embedded resolver ABI used by current l
 [Varlink](https://varlink.org/) supplies an interface language, local service discovery conventions, framing, typed errors, streaming replies, and runtime introspection. The maintained [zlink](https://docs.rs/zlink/0.7.0/zlink/) implementation also provides async Rust clients and services, code generation, and Tokio and smol integrations. SecretSpec does not use it for these reasons:
 
 * **No multiplexing.** Varlink pipelines calls in order but has no request IDs. One blocked call delays later replies and cannot be cancelled independently. A pool of connections avoids this, but adds channel scheduling, descriptor limits, and replacement after cancellation.
-* **Portability.** Version 1 requires private stdio sessions on Linux, macOS, and Windows plus a pure-C client. zlink is Rust-only. systemd’s [`varlinkctl`](https://www.freedesktop.org/software/systemd/man/latest/varlinkctl.html) can launch a private endpoint over an AF\_UNIX socket pair passed as file descriptor 3, but that Linux-specific process contract does not supply the portable stdio and Windows behavior SecretSpec needs.
+* **Portability.** Version 1 requires private stdio sessions on Linux, macOS, and Windows plus a pure-C client. zlink is Rust-only. systemd’s [`varlinkctl`](https://www.freedesktop.org/software/systemd/man/latest/varlinkctl.html) can launch a private endpoint over an AF_UNIX socket pair passed as file descriptor 3, but that Linux-specific process contract does not supply the portable stdio and Windows behavior SecretSpec needs.
 * **No bidirectional calls.** Varlink streams replies from a service, but does not define a service issuing a new call to its client and awaiting the answer on that connection. SecretSpec needs exactly that for `client.prompt` and `client.credential` (0.21+); a second connection would add discovery, correlation, authentication, and lifecycle state.
 * **Missing lifecycle semantics.** SecretSpec would still have to define version and capability negotiation, deadlines, cancellation, message bounds, leases, shutdown, and the trust model.
 * **No net simplification.** Varlink’s direct-executable form avoids a named socket, but not the portability, lifecycle, or callback work above. Its persistent named-socket form additionally requires authentication, permissions, discovery, and stale-socket cleanup. Connection pools replace the current request-ID table with another security-sensitive state machine.
@@ -15655,6 +15988,7 @@ External providers negotiate their URI-specific semantic names through the provi
 | [`akv`](/providers/akv/)                 | `tenant_id`                 | `AZURE_TENANT_ID`                    | 0.15+           |
 | [`akv`](/providers/akv/)                 | `client_id`                 | `AZURE_CLIENT_ID`                    | 0.15+           |
 | [`akv`](/providers/akv/)                 | `client_secret`             | `AZURE_CLIENT_SECRET`                | 0.15+           |
+| [`bw`](/providers/bw/)                   | `session`                   | `BW_SESSION`                         | 0.22+           |
 | [`bws`](/providers/bws/)                 | `access_token`              | `BWS_ACCESS_TOKEN`                   | 0.15+           |
 | [`cloudflare`](/providers/cloudflare/)   | `api_token`                 | `CLOUDFLARE_API_TOKEN`               | 0.20+           |
 | [`dashlane`](/providers/dashlane/)       | `service_device_keys`       | `DASHLANE_SERVICE_DEVICE_KEYS`       | 0.18+           |
@@ -16809,7 +17143,7 @@ SecretSpec 0.20+ convention items use the title `secretspec/{project}/{profile}/
 
 `?server=` does not configure the CLI. The `bw` CLI takes its server only from `bw config server`, which must be run while logged out, so self-hosted users configure the CLI themselves and SecretSpec verifies the setting matches before each operation. See the [provider guide](/providers/bw/#self-hosted-servers).
 
-**Features**: Read/write, all vault item types (logins, cards, identities, SSH keys, secure notes), organization/collection addressing by name or ID, field selection, `ref = { item, field }` mapping in `secretspec.toml`, declaration discovery through `init --from` (0.18+) **Prerequisites**: Bitwarden CLI (`bw`), signed in and unlocked (`BW_SESSION` env var), self-hosted servers set with `bw config server` before login, build with `--features bw` **Storage**: One vault item per secret; convention title `secretspec/{project}/{profile}/{key}` (0.20+, customizable with `?folder=`), with per-type default fields unless `?field=` or a `ref` mapping selects one
+**Features**: Read/write, all vault item types (logins, cards, identities, SSH keys, secure notes), organization/collection addressing by name or ID, field selection, `ref = { item, field }` mapping in `secretspec.toml`, declaration discovery through `init --from` (0.18+) **Prerequisites**: Bitwarden CLI (`bw`), signed in and unlocked (`BW_SESSION` env var or a [`session` provider credential](/providers/bw/#provider-credentials) in 0.22+), self-hosted servers set with `bw config server` before login, build with `--features bw` **Storage**: One vault item per secret; convention title `secretspec/{project}/{profile}/{key}` (0.20+, customizable with `?folder=`), with per-type default fields unless `?field=` or a `ref` mapping selects one
 
 ## Bitwarden Secrets Manager Provider
 
@@ -16925,7 +17259,7 @@ sops://secrets/{project}/{profile}.enc.json
 sops://secrets/{project}/.env.{profile}.enc?format=dotenv
 ```
 
-**Features**: Read/write, YAML, JSON, dotenv, and INI files, SOPS key-service support, and profile-aware templated paths **Prerequisites**: The `sops` CLI and the required SOPS key configuration; build with `--features sops` (0.17+) **Authentication**: SOPS environment variables or the [supported provider credentials](/providers/sops/#provider-credentials) **Storage**: Single-file YAML and JSON convention writes use `[project][profile][key]`; single-file INI uses `[profile][key]`, and dotenv is flat. Templated paths use a root key (or `[DEFAULT][key]` for INI) in one file per project/profile. A single-file provider supports `ref = { item = "..." }` as a root key (or a key in `[DEFAULT]` for INI); extra coordinates and refs through templated paths are rejected.
+**Features**: Read/write, delete (0.22+), YAML, JSON, dotenv, and INI files, SOPS key-service support, and profile-aware templated paths **Prerequisites**: The `sops` CLI and the required SOPS key configuration; build with `--features sops` (0.17+) **Authentication**: SOPS environment variables or the [supported provider credentials](/providers/sops/#provider-credentials) **Storage**: Single-file YAML and JSON convention writes use `[project][profile][key]`; single-file INI uses `[profile][key]`, and dotenv is flat. Templated paths use a root key (or `[DEFAULT][key]` for INI) in one file per project/profile. A single-file provider supports `ref = { item = "..." }` as a root key (or a key in `[DEFAULT]` for INI); extra coordinates and refs through templated paths are rejected.
 
 ## Kubernetes Provider
 
@@ -17670,7 +18004,11 @@ The schema models successful resolution: required, defaulted, and generated secr
 
 ## Files (`as_path`)
 
-File-shaped secrets are materialized as mode-0400 temporary files. The returned path must remain valid after `Load()`, so the caller owns its lifetime. `Resolved` implements `IDisposable`; use a `using` declaration or call `Close()` to remove these files deterministically:
+**Changed in version 0.22**
+
+`as_path` uses private temporary files. SDK cleanup releases visible files and hidden composition dependencies (0.22+). Files must be explicitly cleaned up; they are not removed automatically on process exit. See [file delivery and lifetimes](/reference/configuration/#as_path-option).
+
+Files use mode 0400 on Unix. The returned path must remain valid after `Load()`, so the caller owns its lifetime. `Resolved` implements `IDisposable`; use a `using` declaration or call `Close()` to remove these files deterministically:
 
 ```
 using Cachix.SecretSpec;
@@ -18083,6 +18421,14 @@ $ PKG_CONFIG_PATH="$PREFIX/lib/pkgconfig" CGO_ENABLED=1 go build -tags pkgconfig
 
 Unlike staging, this also works for a `go get` dependency. A shared install in a non-system prefix also requires `PREFIX/lib` in the platform’s runtime library search path.
 
+## Files (`as_path`)
+
+**Changed in version 0.22**
+
+`as_path` uses private temporary files. SDK cleanup releases visible files and hidden composition dependencies (0.22+). Files must be explicitly cleaned up; they are not removed automatically on process exit. See [file delivery and lifetimes](/reference/configuration/#as_path-option).
+
+Keep the result alive while consuming its paths, and call the SDK’s cleanup method afterward. Temporary files remain until explicit cleanup.
+
 # Haskell SDK
 
 > Resolve SecretSpec secrets from Haskell
@@ -18122,7 +18468,11 @@ main = do
 
 A missing required secret throws `MissingRequiredError`; any other failure throws `SecretSpecError` (with a stable `errorKind`).
 
-`as_path` secrets are materialized to temp files that outlive the call; call `S.close resolved` when done so they do not accumulate in the temp dir.
+**Changed in version 0.22**
+
+`as_path` uses private temporary files. SDK cleanup releases visible files and hidden composition dependencies (0.22+). Files must be explicitly cleaned up; they are not removed automatically on process exit. See [file delivery and lifetimes](/reference/configuration/#as_path-option).
+
+`as_path` secrets are delivered through files that outlive the call; call `S.close resolved` when done so they do not accumulate in the temp dir.
 
 ## Caller context
 
@@ -18417,7 +18767,11 @@ The schema models successful resolution: required, defaulted, and generated secr
 
 ## Files (`as_path`)
 
-File-shaped secrets are materialized as mode-0400 temporary files. The returned path must remain valid after `load()`, so the caller owns its lifetime. `Resolved` implements `AutoCloseable`; use a `try-with-resources` declaration or call `close()` to remove these files deterministically:
+**Changed in version 0.22**
+
+`as_path` uses private temporary files. SDK cleanup releases visible files and hidden composition dependencies (0.22+). Files must be explicitly cleaned up; they are not removed automatically on process exit. See [file delivery and lifetimes](/reference/configuration/#as_path-option).
+
+Files use mode 0400 on Unix. The returned path must remain valid after `load()`, so the caller owns its lifetime. `Resolved` implements `AutoCloseable`; use a `try-with-resources` declaration or call `close()` to remove these files deterministically:
 
 ```
 package org.cachix.examples;
@@ -18547,6 +18901,14 @@ const typed = Convert.toSecretSpec(resolved.fieldsJson());
 console.log(typed.DATABASE_URL);
 ```
 
+## Files (`as_path`)
+
+**Changed in version 0.22**
+
+`as_path` uses private temporary files. SDK cleanup releases visible files and hidden composition dependencies (0.22+). Files must be explicitly cleaned up; they are not removed automatically on process exit. See [file delivery and lifetimes](/reference/configuration/#as_path-option).
+
+Keep the result alive while consuming its paths, and call the SDK’s cleanup method afterward. Temporary files remain until explicit cleanup.
+
 # SDK Overview
 
 > How the SecretSpec language SDKs work
@@ -18639,7 +19001,7 @@ Prebuilt packages cover the following platforms. Windows support for the Python 
 | JVM (0.20+)         | ✓         | ✓           | ✓           | ✓                   | ✓           | ✓             |
 | Elixir (0.22+)      | ✓         | ✓           | —           | ✓                   | ✓           | —             |
 
-Most Linux packages build against a manylinux\_2\_28 baseline (glibc 2.28 or newer); the C# and JVM packages additionally ship musl Linux assets. Hackage distributes the Haskell SDK as source, so its row records the platforms CI builds and tests. Contributors: the [SDK development](/development/sdks) page documents how these artifacts are built and how to add a platform.
+Most Linux packages build against a manylinux_2_28 baseline (glibc 2.28 or newer); the C# and JVM packages additionally ship musl Linux assets. Hackage distributes the Haskell SDK as source, so its row records the platforms CI builds and tests. Contributors: the [SDK development](/development/sdks) page documents how these artifacts are built and how to add a platform.
 
 # PHP SDK
 
@@ -18860,15 +19222,28 @@ echo $typed->getDatabaseURL();
 
 ## Files (`as_path`)
 
-Secrets declared `as_path` are materialized to a temporary file and come back as a readable path; `$secret->get()` returns the path. The SDK persists the file (mode 0400) so the path stays valid after `load()` returns — you own its lifetime. Call `$resolved->close()` when done to remove those temp files:
+**Changed in version 0.22**
+
+`as_path` uses private temporary files. SDK cleanup releases visible files and hidden composition dependencies (0.22+). Files must be explicitly cleaned up; they are not removed automatically on process exit. See [file delivery and lifetimes](/reference/configuration/#as_path-option).
+
+In **0.22+**, use `$secret->open()` to read a file secret in PHP. It returns a seekable `php://memory` stream containing a snapshot of the bytes. Use `fclose()` when finished with the stream.
+
+`$secret->get()` returns the path for external consumers. Call `$resolved->close()` after the last consumer to remove the result’s files. Already-open streams retain their contents until closed.
 
 ```
 <?php
 
 $resolved = SecretSpec::builder()->withReason('tls')->load();
 try {
-    $certPath = $resolved->secrets['TLS_CERT']->get();
-    // ... use the file ...
+    // PHP stream access (0.22+), including Linux memfd paths.
+    $stream = $resolved->secrets['TLS_CERT']->open();
+    try {
+        $certificate = stream_get_contents($stream);
+        // ... use the certificate bytes ...
+    } finally {
+        fclose($stream);
+    }
+    // get() still returns the original path for external programs.
 } finally {
     $resolved->close();
 }
@@ -18954,6 +19329,14 @@ typed = Secrets.from_dict(resolved.fields())
 print(typed.database_url)  # typed str
 ```
 
+## Files (`as_path`)
+
+**Changed in version 0.22**
+
+`as_path` uses private temporary files. SDK cleanup releases visible files and hidden composition dependencies (0.22+). Files must be explicitly cleaned up; they are not removed automatically on process exit. See [file delivery and lifetimes](/reference/configuration/#as_path-option).
+
+Keep the result alive while consuming its paths, and call the SDK’s cleanup method afterward. Temporary files remain until explicit cleanup.
+
 ## Native library
 
 The resolver is statically linked into a pyo3 extension (`secretspec._native`, built from the `secretspec-py-native` crate) using pyo3’s `abi3-py39` feature, so the published `cp39-abi3` wheel is self-contained — there is no separate `cdylib` to locate and no runtime dlopen.
@@ -19032,6 +19415,14 @@ $ secretspec schema | quicktype -s schema --top-level SecretSpec --lang ruby -o 
 typed = SecretSpec.from_dynamic!(resolved.fields) # typed, generated
 puts typed.database_url
 ```
+
+## Files (`as_path`)
+
+**Changed in version 0.22**
+
+`as_path` uses private temporary files. SDK cleanup releases visible files and hidden composition dependencies (0.22+). Files must be explicitly cleaned up; they are not removed automatically on process exit. See [file delivery and lifetimes](/reference/configuration/#as_path-option).
+
+Keep the result alive while consuming its paths, and call the SDK’s cleanup method afterward. Temporary files remain until explicit cleanup.
 
 ## Native library
 
@@ -19248,6 +19639,48 @@ consume_keystore(bytes.expose_secret());
 
 Use `as_path = true` when an application expects a filename. The existing `resolve()` and `resolve_named()` methods, generated `String` fields, JSON responses, and text exports validate UTF-8 at their text boundaries and fail with `SecretSpecError::SecretNotText`, which names the secret without exposing its bytes (0.21+). Composition and extraction also validate UTF-8, returning `CompositionFailed` and `DecodeFailed`, respectively. For a text value, use `SecretBytes::try_as_utf8()` or `try_as_utf8_for(name)`; for a process environment, `try_as_env_value()` or `try_as_env_value_for(name)` (0.21+) preserves non-UTF-8 bytes on Unix and rejects NUL bytes on every platform.
 
+## Redacting command output
+
+**New in version 0.22**
+
+When `Secrets` runs a command through `run`, exact secret values are masked automatically in child stdout and stderr. No configuration is required. Ordinary SDK resolution still returns the original values. See [output redaction](/reference/configuration/#output-redaction) for terminal behavior, resource limits, and the limits of accidental-disclosure protection.
+
+Shell supervisors such as devenv can own process and terminal handling while using the same filter. Keep the existing `validate()` call and error handling, then build a reusable `Redactor` from the successful `ValidatedSecrets`. Validation captures the logical bytes in the same resolution pass; constructing the filter does not resolve providers again or reread materialized files:
+
+```rust
+// SecretSpec 0.22+
+let validated = match secrets.validate()? {
+    Ok(validated) => validated,
+    Err(errors) => {
+        // Use errors.missing_required for your existing prompting workflow.
+        // Constraint violations remain available in errors.constraint_violations.
+        return handle_validation_errors(errors);
+    }
+};
+let redactor = validated.redactor()?;
+// Inject validated.resolved.secrets into your child environment.
+// Keep validated alive while the child needs its files, or transfer
+// ownership with validated.into_resolved(your_environment_map).
+
+
+let mut stdout = redactor.stream();
+let mut output = Vec::new();
+stdout.push(b"first chunk", &mut output);
+// Write only output to your destination, then clear it for the next read.
+output.clear();
+stdout.push(b"next chunk", &mut output);
+// At EOF, append any remaining filtered bytes before the final write.
+stdout.finish(&mut output);
+```
+
+For terminal output (0.22+), use `redactor.terminal_stream()` instead of `stream()`. It has the same `push` and `finish` interface and preserves 7-bit ANSI control syntax, such as color codes and bracketed-paste modes. Text payloads, including window titles and hyperlink URLs, are still redacted. Use it before feeding PTY output to a terminal parser or scrollback buffer. Escape boundaries interrupt matching; styled secrets and eight-bit C1 controls are not supported. Control parameters, OSC color controls and command numbers, and DCS status queries are preserved even if they coincide with a secret. Use `stream()` when every literal byte must be masked.
+
+For embedders that already own a terminal parser (0.22+), use `stream()` on parser-classified text and call `end_region(&mut output)` at semantic boundaries, such as before applying a terminal control. This emits the pending filtered suffix and resets matching without rebuilding the matcher or its buffers. Matches cannot cross regions. Filter title and hyperlink text in separate regions before storing or forwarding it. Do not end a region at ordinary read boundaries or when a parser divides continuous text into chunks: values split between those chunks must still match. This lets the embedder keep one terminal parser instead of using `terminal_stream()` alongside its own parser.
+
+Use independent streams for stdout and stderr, retaining each stream across reads. Candidate prefixes are buffered until more input or EOF; call `finish` only at EOF. Dropping a stream discards its pending suffix. The API accepts arbitrary bytes and chunk sizes and does not require an async runtime.
+
+The snapshot includes hidden scoped dependencies and original `as_path` file contents, even if the files later change. Validation still returns unredacted values and builds no matcher until `redactor()` is called. Its pattern size limit does not affect validation. If you already hold the logical secret bytes, construct `Redactor::new(values)` from `SecretBytes` instead. `redactor.redact(bytes)` filters a complete buffer; use streaming state for values that may span reads. Clones share immutable patterns, and construction fails if distinct nonempty patterns exceed 64 KiB combined. Empty patterns are ignored. These Rust APIs are available in 0.22+.
+
 ## Profile-specific types
 
 Use `load_profile()` when code should receive the exact shape of the selected profile. It returns a `SecretSpecProfile` enum whose variants contain that profile’s effective fields, including fields inherited from `[profiles.default]`:
@@ -19425,6 +19858,46 @@ let secrets = Secrets::load()?.with_retry_policy(RetryPolicy::new(3)?);
 The built-in default is three total attempts with exponential backoff. `RetryPolicy::new` accepts 1 to 10 total attempts. URI-based provider factories install shared retry handling automatically. Custom providers can opt in using `secretspec::provider::RetryingProvider::new(provider, policy)`; direct concrete constructors retain their provider-specific behavior.
 
 Providers supply structured transient errors and use the `Provider` retry hooks to declare native retry ownership and mutation replay safety. The default rejects mutation replay. Set the policy before first provider I/O and before sharing an `Arc` provider. See [transient failures](/concepts/providers/#transient-failures) for batching, authentication, and native SDK behavior.
+
+## Process-owned file lifetimes
+
+**New in version 0.22**
+
+`as_path` uses private temporary files by default. Retain `ValidatedSecrets` or a typed/cloned `Resolved` value while using its paths; dropping the last owner removes them. One-shot resolve results provide `close()` to release visible and hidden file dependencies. Persisted temporary files are not revoked on process exit, so callers must clean them up.
+
+To use process-owned, memory-backed files instead (0.22+):
+
+```rust
+let mut spec = secretspec::Secrets::load()?;
+spec.set_file_storage(secretspec::FileStorageMode::FileLease);
+let validated = spec.validate()??;
+// Keep validated alive while its paths are in use.
+```
+
+`Secrets::set_file_storage(FileStorageMode::Temp)` selects ordinary temporary files explicitly. The setter affects future resolutions; existing results keep their original backend. Storage selection is explicit through the Rust API.
+
+The backend uses [`file-lease`](https://crates.io/crates/file-lease) on Linux and macOS. Install the matching `secretspec` executable beside the application or on PATH, or select it with `SECRETSPEC_BIN` (0.22+).
+
+`Secrets::run` hands leased files to its child. One-shot results retain them until explicit cleanup or embedding-process exit.
+
+For an explicitly selected consuming process, install a custom lease before owned validation:
+
+```rust
+let mut spec = secretspec::Secrets::load()?;
+let lease = secretspec::FileLease::new(std::process::id());
+lease.install(&mut spec);
+let validated = spec.validate()??;
+```
+
+The custom materializer takes precedence over the selected backend. Keep its owner alive with the result. Use owned validation and call `lease.handoff()` before `exec`, or `lease.handoff_to(manager_pid)` for a detached consumer.
+
+## Custom file lifetimes
+
+**New in version 0.22**
+
+`Secrets::set_as_path_materializer` lets an embedding application deliver `as_path` values directly to its own storage, such as anonymous memory-backed files. The callback receives logical bytes after decoding and extraction and returns an absolute UTF-8 path. No temporary file is created first, and callback errors never fall back to filesystem storage. Composed secrets use the returned path too.
+
+Capture the resource owner in the callback. SecretSpec retains it with the validation result and with typed or cloned `Resolved` values. Resources must remain valid while any consumer uses their paths. Use `validate` for this owned flow; detached exports such as `resolve` and `export` cannot persist custom resources and return an error.
 
 # Swift SDK
 
@@ -19608,5 +20081,9 @@ The schema models successful resolution: required, defaulted, and generated secr
 
 ## Files (`as_path`)
 
-File-shaped secrets are materialized as mode-0400 temporary files. Call `resolved.close()` after the last consumer finishes with those paths. `Resolved` also performs best-effort cleanup when it is deinitialized, but explicit cleanup gives deterministic lifetime and reports filesystem errors.
+**Changed in version 0.22**
+
+`as_path` uses private temporary files. SDK cleanup releases visible files and hidden composition dependencies (0.22+). Files must be explicitly cleaned up; they are not removed automatically on process exit. See [file delivery and lifetimes](/reference/configuration/#as_path-option).
+
+Files use mode 0400 on Unix. Call `resolved.close()` after the last consumer finishes with those paths. `Resolved` also performs best-effort cleanup when it is deinitialized, but explicit cleanup gives deterministic lifetime and reports filesystem errors.
 

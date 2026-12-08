@@ -226,15 +226,28 @@ echo $typed->getDatabaseURL();
 
 ## Files (`as_path`)
 
-Secrets declared `as_path` are materialized to a temporary file and come back as a readable path; `$secret->get()` returns the path. The SDK persists the file (mode 0400) so the path stays valid after `load()` returns — you own its lifetime. Call `$resolved->close()` when done to remove those temp files:
+**Changed in version 0.22**
+
+`as_path` uses private temporary files. SDK cleanup releases visible files and hidden composition dependencies (0.22+). Files must be explicitly cleaned up; they are not removed automatically on process exit. See [file delivery and lifetimes](/reference/configuration/#as_path-option).
+
+In **0.22+**, use `$secret->open()` to read a file secret in PHP. It returns a seekable `php://memory` stream containing a snapshot of the bytes. Use `fclose()` when finished with the stream.
+
+`$secret->get()` returns the path for external consumers. Call `$resolved->close()` after the last consumer to remove the result’s files. Already-open streams retain their contents until closed.
 
 ```
 <?php
 
 $resolved = SecretSpec::builder()->withReason('tls')->load();
 try {
-    $certPath = $resolved->secrets['TLS_CERT']->get();
-    // ... use the file ...
+    // PHP stream access (0.22+), including Linux memfd paths.
+    $stream = $resolved->secrets['TLS_CERT']->open();
+    try {
+        $certificate = stream_get_contents($stream);
+        // ... use the certificate bytes ...
+    } finally {
+        fclose($stream);
+    }
+    // get() still returns the original path for external programs.
 } finally {
     $resolved->close();
 }

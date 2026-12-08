@@ -293,7 +293,7 @@ phpfpm.phpPackage
 
 ### languages.php.fpm.pools.\\<name\>.settings
 
-PHP-FPM pool directives. Refer to the “List of pool directives” section of [https://www.php.net/manual/en/install.fpm.configuration.php“](https://www.php.net/manual/en/install.fpm.configuration.php%22) the manual for details. Note that settings names must be enclosed in quotes (e.g. `"pm.max_children"` instead of `pm.max_children`).
+PHP-FPM pool directives. Refer to the “List of pool directives” section of [https://www.php.net/manual/en/install.fpm.configuration.php”](https://www.php.net/manual/en/install.fpm.configuration.php%22) the manual for details. Note that settings names must be enclosed in quotes (e.g. `"pm.max_children"` instead of `pm.max_children`).
 
 *Type:* attribute set of (string or signed integer or boolean)
 

@@ -51,7 +51,7 @@ All maintainers are expected to have a strong bias towards MCP's design philosop
 
 ### Communication Channels
 
-Technical governance is facilitated through a shared [Discord server](https://discord.gg/6CSzBmMkjX) for all maintainers. Each maintainer group can choose additional communication channels, but all decisions and their supporting discussions must be recorded and made transparently available on the Discord server.
+Technical governance is facilitated through a shared [Discord server](https://discord.gg/modelcontextprotocol) for all maintainers. Each maintainer group can choose additional communication channels, but all decisions and their supporting discussions must be recorded and made transparently available on the Discord server.
 
 ### Roles
 
@@ -70,6 +70,19 @@ The [Contributor Ladder](https://modelcontextprotocol.io/community/contributor-l
 The Core Maintainer group meets every two weeks to discuss and vote on proposals, as well as discuss any topics needed. The shared Discord server can be used to discuss and vote on smaller proposals if needed.
 
 The Lead Maintainer, Core Maintainer, and Maintainer group should attempt to meet in person every three to six months.
+
+### Amendments
+
+Only Lead Maintainers can propose amendments to this governance structure. An amendment takes effect when two-thirds of all Core Maintainers approve it.
+
+An amendment proposal must:
+
+1. Be submitted in writing, with a clear rationale for the change.
+2. Include the specific language that modifies the existing governance provisions.
+3. Allow a comment period of at least five days before the vote.
+4. Be decided by a recorded vote of the Core Maintainers.
+
+Approved amendments also need the approval of LF Projects, LLC, as described in [General Project Policies](#general-project-policies).
 
 ## Processes
 
@@ -106,7 +119,7 @@ The Core Maintainer group meets on a bi-weekly basis to discuss proposals and th
 
 ### Public Chat
 
-The MCP project maintains a [public Discord server](https://discord.gg/6CSzBmMkjX) with open chats for interest groups. The MCP project may have private channels for certain communications.
+The MCP project maintains a [public Discord server](https://discord.gg/modelcontextprotocol) with open chats for interest groups. The MCP project may have private channels for certain communications.
 
 ## Nominating, Confirming, and Removing Maintainers
 
@@ -140,3 +153,4 @@ The nomination process, sponsorship requirements, review timeline, and inactivit
 Refer to [the maintainer list](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/MAINTAINERS.md).
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

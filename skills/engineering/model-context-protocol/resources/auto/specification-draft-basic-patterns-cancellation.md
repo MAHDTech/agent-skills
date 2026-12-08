@@ -121,3 +121,5 @@ conditions in asynchronous communication.
 
 [subscriptions]: https://modelcontextprotocol.io/specification/draft/basic/patterns/subscriptions.md
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

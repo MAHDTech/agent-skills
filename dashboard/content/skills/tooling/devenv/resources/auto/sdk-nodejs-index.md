@@ -77,3 +77,11 @@ import { Convert } from './secrets_gen'; // typed, generated
 const typed = Convert.toSecretSpec(resolved.fieldsJson());
 console.log(typed.DATABASE_URL);
 ```
+
+## Files (`as_path`)
+
+**Changed in version 0.22**
+
+`as_path` uses private temporary files. SDK cleanup releases visible files and hidden composition dependencies (0.22+). Files must be explicitly cleaned up; they are not removed automatically on process exit. See [file delivery and lifetimes](/reference/configuration/#as_path-option).
+
+Keep the result alive while consuming its paths, and call the SDK’s cleanup method afterward. Temporary files remain until explicit cleanup.

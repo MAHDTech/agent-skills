@@ -322,3 +322,5 @@ Servers should handle each state appropriately:
 6. Clients **SHOULD** implement rate limiting
 7. Clients **SHOULD** present elicitation requests in a way that makes it clear what information is being requested and why
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

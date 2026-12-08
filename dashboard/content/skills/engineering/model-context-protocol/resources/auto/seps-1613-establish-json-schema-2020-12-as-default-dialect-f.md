@@ -205,3 +205,4 @@ Options:
 Personally I'd prefer (1) in the short term and then (2) as a follow-up.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

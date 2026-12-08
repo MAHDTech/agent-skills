@@ -28,11 +28,12 @@ repositories {
 }
 ```
 
-Add the dependency:
+Add the dependency, replacing `\<version\>` with the latest release on
+[Maven Central](https://central.sonatype.com/artifact/com.agentclientprotocol/acp):
 
 ```kotlin theme={null}
 dependencies {
-    implementation("com.agentclientprotocol:acp:0.1.0-SNAPSHOT")
+    implementation("com.agentclientprotocol:acp:<version>")
 }
 ```
 

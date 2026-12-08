@@ -212,3 +212,4 @@ Servers implementing the clarified behavior will provide better model self-recov
 * Related Issue: [https://github.com/modelcontextprotocol/typescript-sdk/pull/824](https://github.com/modelcontextprotocol/typescript-sdk/pull/824)
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

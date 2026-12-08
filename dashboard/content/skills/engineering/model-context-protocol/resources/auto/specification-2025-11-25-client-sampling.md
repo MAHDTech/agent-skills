@@ -642,3 +642,4 @@ When tools are used in sampling, additional security considerations apply:
 7. Both parties **SHOULD** implement iteration limits for tool loops
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

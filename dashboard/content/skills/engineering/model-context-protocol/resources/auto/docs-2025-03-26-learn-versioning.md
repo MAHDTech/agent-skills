@@ -58,3 +58,4 @@ clients to gracefully terminate connections when they cannot find a version comp
 with the server.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

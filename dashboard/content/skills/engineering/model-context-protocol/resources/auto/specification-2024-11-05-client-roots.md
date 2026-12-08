@@ -197,3 +197,4 @@ Example error:
    * Cache root information appropriately
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

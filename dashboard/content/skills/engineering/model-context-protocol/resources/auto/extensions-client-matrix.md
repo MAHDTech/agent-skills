@@ -29,29 +29,67 @@ This matrix shows which MCP clients support each [official extension](https://mo
 | [OAuth Client Credentials](https://modelcontextprotocol.io/extensions/auth/oauth-client-credentials.md) | `io.modelcontextprotocol/oauth-client-credentials` | Machine-to-machine auth without interactive user login |
 | [Enterprise-Managed Authorization](https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization.md) | `io.modelcontextprotocol/enterprise-managed-authorization` | Centralized access control via enterprise IdP |
 | [Skills over MCP](https://modelcontextprotocol.io/extensions/skills/overview.md) | `io.modelcontextprotocol/skills` | Discover skills and read their instructions and supporting files |
+| [Events](https://modelcontextprotocol.io/extensions/events/overview.md) | `io.modelcontextprotocol/events` | Subscribe to upstream events and receive them by poll, push or webhook |
 
 ## Support matrix
 
-| Client | [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview.md) | [OAuth Client Credentials](https://modelcontextprotocol.io/extensions/auth/oauth-client-credentials.md) | [Enterprise Auth](https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization.md) | [Skills](https://modelcontextprotocol.io/extensions/skills/overview.md) |
-| - | :-: | :-: | :-: | :-: |
-| [Claude (web)](https://claude.ai) | | | | |
-| [Claude Desktop](https://claude.ai/download) | | | | |
-| [VS Code GitHub Copilot](https://code.visualstudio.com/) | | | | |
-| [Microsoft 365 Copilot](https://www.microsoft.com/microsoft-365-copilot) | | | | |
-| [Goose](https://block.github.io/goose/) | | | | |
-| [Postman](https://postman.com) | | | | |
-| [MCPJam](https://www.mcpjam.com/) | | | | |
-| [ChatGPT](https://chatgpt.com/) | | | | [Partial](https://developers.openai.com/plugins/build/mcp-server#import-skills-from-the-mcp-server) |
-| [Cursor](https://cursor.com/) | | | | |
-| [Archestra.AI](https://www.archestra.ai/) | | | | |
-| [PostHog Code](https://posthog.com/code/) | | | | |
-| [fast-agent](https://github.com/evalstate/fast-agent) | | | | [Partial](https://github.com/evalstate/fast-agent/blob/main/docs/docs/mcp/skills-over-mcp.md) |
-| [MCP Inspector](https://github.com/modelcontextprotocol/inspector) | | | | [Partial](https://github.com/modelcontextprotocol/inspector/blob/main/clients/cli/README.md#skill-verification---verify) |
-| [mcpc MCP CLI](https://github.com/apify/mcpc) | | | | |
+### Host applications
+
+Apps where people use MCP servers directly, such as chat assistants, IDEs and coding agents.
+
+| Client | [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview.md) | [Client Credentials](https://modelcontextprotocol.io/extensions/auth/oauth-client-credentials.md) | [Enterprise Auth](https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization.md) | [Skills](https://modelcontextprotocol.io/extensions/skills/overview.md) | [Tasks](https://modelcontextprotocol.io/extensions/tasks/overview.md) | [Events](https://modelcontextprotocol.io/extensions/events/overview.md) |
+| - | :-: | :-: | :-: | :-: | :-: | :-: |
+| [Claude (web)](https://claude.ai) | | | | | | |
+| [Claude Desktop](https://claude.ai/download) | | | | | | |
+| [Claude Code](https://claude.com/claude-code) | | | | | | |
+| [VS Code GitHub Copilot](https://code.visualstudio.com/) | | | | | | |
+| [Microsoft 365 Copilot](https://www.microsoft.com/microsoft-365-copilot) | | | | | | |
+| [Goose](https://block.github.io/goose/) | | | | | | |
+| [ChatGPT](https://chatgpt.com/) | | | | [Partial](https://developers.openai.com/plugins/build/mcp-server#import-skills-from-the-mcp-server) | | [Webhook](https://developers.openai.com/plugins/build/mcp-events) |
+| [Cursor](https://cursor.com/) | | | | | | |
+| [Kiro Crew](https://kiro.dev/crew/) | | | | | | |
+| [Glean](https://www.glean.com/) | | | | | | |
+| [OpenCode](https://opencode.ai/) | | | | | | [Push](https://github.com/anomalyco/opencode/pull/65271) |
+| [Hermes Agent](https://github.com/NousResearch/hermes-agent) | | | | | | [Webhook](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp) |
+| [OpenClaw](https://github.com/openclaw/openclaw) | | | | | | [Webhook](https://docs.openclaw.ai/automation/mcp-events) |
+
+### Developer tools
+
+Tools for building, testing and debugging MCP servers.
+
+| Client | [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview.md) | [Client Credentials](https://modelcontextprotocol.io/extensions/auth/oauth-client-credentials.md) | [Enterprise Auth](https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization.md) | [Skills](https://modelcontextprotocol.io/extensions/skills/overview.md) | [Tasks](https://modelcontextprotocol.io/extensions/tasks/overview.md) | [Events](https://modelcontextprotocol.io/extensions/events/overview.md) |
+| - | :-: | :-: | :-: | :-: | :-: | :-: |
+| [Postman](https://postman.com) | | | | | | |
+| [MCPJam](https://www.mcpjam.com/) | | | | | | |
+| [MCP Inspector](https://github.com/modelcontextprotocol/inspector) | [Partial](https://github.com/modelcontextprotocol/inspector/blob/main/docs/mcp-app-review.md) | | | [Partial](https://github.com/modelcontextprotocol/inspector/blob/main/clients/cli/README.md#skill-verification---verify) | | |
+| [mcpc MCP CLI](https://github.com/apify/mcpc) | | | | | | |
+
+### Frameworks and SDKs
+
+Libraries for building your own MCP client or agent.
+
+| Client | [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview.md) | [Client Credentials](https://modelcontextprotocol.io/extensions/auth/oauth-client-credentials.md) | [Enterprise Auth](https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization.md) | [Skills](https://modelcontextprotocol.io/extensions/skills/overview.md) | [Tasks](https://modelcontextprotocol.io/extensions/tasks/overview.md) | [Events](https://modelcontextprotocol.io/extensions/events/overview.md) |
+| - | :-: | :-: | :-: | :-: | :-: | :-: |
+| [fast-agent](https://github.com/evalstate/fast-agent) | | | | [Partial](https://github.com/evalstate/fast-agent/blob/main/docs/docs/mcp/skills-over-mcp.md) | | [Poll, push](https://github.com/evalstate/fast-agent/blob/main/docs/docs/mcp/events.md) |
+| [mcp-use](https://github.com/mcp-use/mcp-use) | | | | | | |
+| [Eve](https://github.com/vercel/eve) | | | | | | [Webhook](https://github.com/vercel/eve/blob/main/docs/connections/mcp.mdx) |
+
+### Platforms and gateways
+
+Platforms that manage or route connections between MCP clients and servers.
+
+| Client | [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview.md) | [Client Credentials](https://modelcontextprotocol.io/extensions/auth/oauth-client-credentials.md) | [Enterprise Auth](https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization.md) | [Skills](https://modelcontextprotocol.io/extensions/skills/overview.md) | [Tasks](https://modelcontextprotocol.io/extensions/tasks/overview.md) | [Events](https://modelcontextprotocol.io/extensions/events/overview.md) |
+| - | :-: | :-: | :-: | :-: | :-: | :-: |
+| [Archestra.AI](https://www.archestra.ai/) | | | | | | |
+| [agentgateway](https://agentgateway.dev/) | | | | | | |
 
 > [!NOTE]
 >
-> Auth extension support (OAuth Client Credentials and Enterprise-Managed Authorization) is tracked separately from the core MCP authorization features (DCR, CIMD). Check each extension's specification and the [ext-auth repository](https://github.com/modelcontextprotocol/ext-auth) for the latest implementation status.
+> An Events entry that names delivery modes means the client supports only those modes out of poll, push and webhook. Clients marked with a check support all three. Most of these implementations predate SEP-3415 reaching Final and track the draft specification.
+
+> [!NOTE]
+>
+> Auth extension support (OAuth Client Credentials and Enterprise-Managed Authorization) is tracked separately from the core MCP authorization features. Check each extension's specification and the [ext-auth repository](https://github.com/modelcontextprotocol/ext-auth) for the latest implementation status.
 
 ## Adding extension support to your client
 
@@ -65,3 +103,4 @@ If you're building an MCP client and want to implement extension support:
 See [Extensions Overview](https://modelcontextprotocol.io/extensions/overview.md#negotiation) for details on the capability negotiation mechanism.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

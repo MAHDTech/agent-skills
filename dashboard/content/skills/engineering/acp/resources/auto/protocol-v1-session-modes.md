@@ -92,7 +92,7 @@ The current mode can be changed at any point during a session, whether the Agent
 
 ### From the Client
 
-Typically, Clients display the available modes to the user and allow them to change the current one, which they can do by calling the [`session/set_mode`](https://agentclientprotocol.com/protocol/v1/schema#session%2Fset-mode) method.
+Typically, Clients display the available modes to the user and allow them to change the current one, which they can do by calling the [`session/set_mode`](https://agentclientprotocol.com/protocol/v1/schema#session%2Fset_mode) method.
 
 ```json theme={null}
 {
@@ -184,6 +184,8 @@ This "switch mode" tool will usually request permission before running, which it
 
 When an option is chosen, the tool runs, setting the mode and sending the `current_mode_update` notification mentioned above.
 
+> [card]
+>
 > Learn more about permission requests
 >
 > [Open](https://agentclientprotocol.com/protocol/v1/tool-calls.md#requesting-permission)

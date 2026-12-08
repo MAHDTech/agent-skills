@@ -610,7 +610,6 @@ If `--from` options are given, bookmarks currently pointing to the specified rev
 * `-t`, `--to \<REVSET\>` — Move bookmarks to this revision
 
   Default value: `@`
-* `-B`, `--allow-backwards` — Allow moving bookmarks backwards or sideways
 
 
 
@@ -654,7 +653,6 @@ If you want to move bookmarks based on their current location rather than by nam
 * `-r`, `--revision \<REVSET\>` [alias: `to`] — The bookmark's target revision
 
   Default value: `@`
-* `-B`, `--allow-backwards` — Allow moving the bookmark backwards or sideways
 
 
 
@@ -1463,6 +1461,12 @@ that the fixes are not lost. This will never result in new conflicts. Files
 with existing conflicts will be updated on all sides of the conflict, which
 can potentially increase or decrease the number of conflict markers.
 
+Because formatting a single commit in isolation would cause its descendants
+to be rebased via 3-way merge (which frequently produces unnecessary
+conflicts on lines modified in descendant commits), `jj fix` always operates
+on a revision and all of its descendants (`--source`/`-s`) rather than a
+single revision (`--revision`/`-r`).
+
 ### Deduplication
 
 When fixing multiple commits, if the same file content appears at the same
@@ -2003,7 +2007,7 @@ Before the command actually moves, creates, or deletes a remote bookmark, it mak
 * `--allow-empty-description` — Allow pushing commits with empty descriptions
 * `--allow-private` — Allow pushing commits that are private
 
-   The set of private commits can be configured by the `git.private-commits` setting. The default is `none()`, meaning all commits are eligible to be pushed.
+   The set of private commits can be configured by the `revsets.private-commits` setting. The default is `none()`, meaning all commits are eligible to be pushed.
 * `--allow-conflicts` — Allow pushing commits that contain conflicts
 * `-r`, `--revision \<REVSETS\>` — Push bookmarks and tags pointing to these commits (can be repeated)
 * `-c`, `--change \<REVSETS\>` — Push this commit by creating a bookmark (can be repeated)
@@ -3212,9 +3216,12 @@ $ jj run -j 4 -- pre-commit run .github/pre-commit.yaml
    This option permits running on immutable commits without passing `--ignore-immutable`.
 * `--ignore-errors` — Continue with remaining revisions when a command's exit code indicates failure
 
-   Any changes made by a failed command will not be saved, but changes from successful commands are still applied atomically at the end.
+   Any changes made by a failed command will not be saved (unless --keep-changes is specified), but changes from successful commands are still applied atomically at the end.
 
-   The exit code from any failed command will not impact the exit code of `jj run` itself.
+   If a command fails, keep its changes and continue with the remaining revisions. `jj run` exits with an error if any command failed, unless --ignore-errors is also specified.
+* `--keep-changes` — Keep any changes made by the command, even on failure
+
+   Any changes made by a failed command will be kept as if the command succeeded. However, the exit code of the failed command will still impact the exit code of `jj run`.
 * `--sparse-patterns \<SPARSE_PATTERNS\>` — How to handle sparse patterns when running the command. This is controlled per `jj run` invocation.
 
    If sparse patterns were inherited in a run and a subsequent run is passed `--sparse-args full`, but no `--clean`, then the command will run in fully materialized workspace together with all artifacts left from the previous run.
@@ -3461,6 +3468,9 @@ achieved with `jj new`.
 * `--editor` — Open an editor to edit the change description(s)
 
    Forces an editor to open when using `--message` to allow the message to be edited afterward.
+* `--no-editor` — Do not open an editor for descriptions
+
+   The selected commit uses `--message` when supplied, or keeps the original description. The other split commit is left empty.
 * `-p`, `--parallel` — Split the revision into two parallel revisions instead of a parent and child
 
 
@@ -3788,13 +3798,13 @@ Commands relating to the backend used in the current repo
 
 ###### **Subcommands:**
 
-* `name` — Print the name of the backend used in the current repo
+* `name` — Print the name of the commit backend used in the current repo
 
 
 
 ## `jj util backend name`
 
-Print the name of the backend used in the current repo
+Print the name of the commit backend used in the current repo
 
 **Usage:** `jj util backend name`
 
@@ -4081,7 +4091,7 @@ By default, the new workspace inherits the sparse patterns of the current worksp
    To override the default, which is the basename of the destination directory.
 * `-r`, `--revision \<REVSETS\>` — A list of parent revisions for the working-copy commit of the newly created workspace. You may specify nothing, or any number of parents.
 
-   If no revisions are specified, the new workspace will be created, and its working-copy commit will exist on top of the parent(s) of the working-copy commit in the current workspace, i.e. they will share the same parent(s).
+   If no revisions are specified, this defaults to the `revsets.workspace-add` setting, or `heads(::@ & immutable())` if it is not set. The revset is evaluated in the current workspace, so with the default setting, the new working-copy commit will be created on top of the closest immutable ancestors of the current working-copy commit. That way, the workspaces don't share any mutable commits, which reduces the risk of making one of them stale or causing divergence when rewriting commits from the other.
 
    If any revisions are specified, the new workspace will be created, and the new working-copy commit will be created with all these revisions as parents, i.e. the working-copy commit will exist as if you had run `jj new r1 r2 r3 ...`.
 * `-m`, `--message \<MESSAGE\>` — The change description to use

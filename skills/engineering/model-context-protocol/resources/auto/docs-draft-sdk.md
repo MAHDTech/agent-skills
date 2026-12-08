@@ -27,7 +27,7 @@ See [SDK Tiering System](https://modelcontextprotocol.io/community/sdk-tiers.md)
 
 ## Getting Started
 
-Each SDK provides the same functionality but follows the idioms and best practices of its language. All SDKs support:
+Each SDK follows the idioms and best practices of its language. SDKs adopt new protocol revisions on their own schedules, so check each SDK's documentation for the revisions it supports. All SDKs support:
 
 * Creating MCP servers that expose tools, resources, and prompts
 * Building MCP clients that can connect to any MCP server
@@ -40,11 +40,13 @@ Visit the SDK page for your chosen language to find installation instructions, d
 
 Ready to start building with MCP? Choose your path:
 
-> **[Build a Server](https://modelcontextprotocol.io/docs/draft/develop/build-server.md)**
+> [card] [Build a Server](https://modelcontextprotocol.io/docs/draft/develop/build-server.md)
 >
 > Learn how to create your first MCP server
 
-> **[Build a Client](https://modelcontextprotocol.io/docs/draft/develop/build-client.md)**
+> [card] [Build a Client](https://modelcontextprotocol.io/docs/draft/develop/build-client.md)
 >
 > Create applications that connect to MCP servers
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

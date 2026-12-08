@@ -10,7 +10,7 @@
 > `2026-07-28`
 > ([SEP-2577](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2577)).
 > Under the [feature lifecycle policy](https://modelcontextprotocol.io/community/feature-lifecycle.md), it remains
-> in the specification for at least twelve months after this revision's release
+> in the specification for at least twelve months after that revision's release
 > before it becomes eligible for removal. New implementations **SHOULD NOT**
 > adopt it; existing implementations **SHOULD** migrate to integrating directly
 > with LLM provider APIs. See the [deprecated features
@@ -139,7 +139,6 @@ To request a language model generation during the processing of a client request
     },
     "temperature": 0.1,
     "systemPrompt": "You are a helpful assistant.",
-    "includeContext": "thisServer",
     "maxTokens": 100
   }
 }
@@ -511,7 +510,7 @@ sequenceDiagram
     User-->>Client: Review and approve/modify
 
     Note over Server,Client: Replay Request with approved response
-    Client-->>Server: tools/call(id:3, Return approved response)
+    Client-->>Server: tools/call(id:2, Return approved response)
 ```
 
 ## Data Types
@@ -524,7 +523,9 @@ a `content` field representing the message data.
 The list of messages in a sampling request **SHOULD NOT** be retained between
 separate requests.
 
-The `content` field can contain:
+The `content` field contains a single content block or an array of content blocks. Each
+block is one of the following types, subject to the
+[message content constraints](#message-content-constraints):
 
 #### Text Content
 
@@ -552,6 +553,32 @@ The `content` field can contain:
   "type": "audio",
   "data": "base64-encoded-audio-data",
   "mimeType": "audio/wav"
+}
+```
+
+#### Tool Use Content
+
+```json theme={null}
+{
+  "type": "tool_use",
+  "id": "call_abc123",
+  "name": "get_weather",
+  "input": { "city": "Paris" }
+}
+```
+
+#### Tool Result Content
+
+```json theme={null}
+{
+  "type": "tool_result",
+  "toolUseId": "call_abc123",
+  "content": [
+    {
+      "type": "text",
+      "text": "Weather in Paris: 18°C, partly cloudy"
+    }
+  ]
 }
 ```
 
@@ -609,8 +636,8 @@ The client **MAY** modify or ignore this field without communicating this to the
 
 ### Context Inclusion
 
-The `includeContext` parameter specifies what context information the client is expected
-to include in its response:
+The `includeContext` parameter requests that the client attach context information to
+the prompt:
 
 * `"none"`: No additional context.
 * `"thisServer"`: Include context from the requesting server.
@@ -678,3 +705,5 @@ When tools are used in sampling, additional security considerations apply:
 6. Servers **MUST** ensure that when replying to a `stopReason: "toolUse"`, each `ToolUseContent` item is responded to with a `ToolResultContent` item with a matching `toolUseId`, and that the user message contains only tool results (no other content types)
 7. Both parties **SHOULD** implement iteration limits for tool loops
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

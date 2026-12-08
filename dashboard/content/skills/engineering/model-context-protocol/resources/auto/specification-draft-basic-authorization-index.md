@@ -48,7 +48,7 @@ while maintaining simplicity:
   ([RFC8707](https://www.rfc-editor.org/rfc/rfc8707.html))
 * OAuth 2.0 Protected Resource Metadata ([RFC9728](https://datatracker.ietf.org/doc/html/rfc9728))
 * OAuth 2.0 Authorization Server Issuer Identification ([RFC9207](https://datatracker.ietf.org/doc/html/rfc9207))
-* OAuth Client ID Metadata Documents ([draft-ietf-oauth-client-id-metadata-document-00](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-client-id-metadata-document-00))
+* OAuth Client ID Metadata Documents ([draft-ietf-oauth-client-id-metadata-document-03](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-client-id-metadata-document-03))
 * [OpenID Connect Discovery 1.0](https://openid.net/specs/openid-connect-discovery-1_0.html)
 * OpenID Connect Dynamic Client Registration 1.0 ([OpenID Connect Registration](https://openid.net/specs/openid-connect-registration-1_0.html))
 
@@ -71,7 +71,7 @@ specifies how an MCP server indicates the location of its corresponding authoriz
    measures for both confidential and public clients.
 
 2. Authorization servers and MCP clients **SHOULD** support [OAuth Client ID Metadata Documents](https://modelcontextprotocol.io/specification/draft/basic/authorization/client-registration.md#client-id-metadata-documents)
-   ([draft-ietf-oauth-client-id-metadata-document-00](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-client-id-metadata-document-00)).
+   ([draft-ietf-oauth-client-id-metadata-document-03](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-client-id-metadata-document-03)).
 
 3. Authorization servers and MCP clients **MAY** support the OAuth 2.0 Dynamic Client Registration
    Protocol ([RFC7591](https://datatracker.ietf.org/doc/html/rfc7591)). Note that
@@ -282,9 +282,29 @@ Note that authorization **MUST** be included in every HTTP request from client t
 Example request:
 
 ```http theme={null}
-GET /mcp HTTP/1.1
+POST /mcp HTTP/1.1
 Host: mcp.example.com
 Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2026-07-28
+Mcp-Method: tools/list
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/list",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "ExampleClient",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}
 ```
 
 ### Token Handling
@@ -295,7 +315,7 @@ MCP servers **MUST** validate that access tokens were issued specifically for th
 according to [RFC 8707 Section 2](https://www.rfc-editor.org/rfc/rfc8707.html#section-2).
 If validation fails, servers **MUST** respond according to
 [OAuth 2.1 Section 5.3](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1-13#section-5.3)
-error handling requirements. Invalid or expired tokens **MUST** receive a HTTP 401
+error handling requirements. Invalid or expired tokens **MUST** receive an HTTP 401
 response.
 
 MCP clients **MUST NOT** send tokens to the MCP server other than ones issued by the MCP server's authorization server.
@@ -312,7 +332,7 @@ refresh tokens for both OAuth and OpenID Connect.
 
 **MCP Clients** that desire refresh tokens:
 
-* **MUST** keep refresh tokens confidential in transit and storage as specified in [OAuth 2.1 Section 4.3](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1-14#section-4.3)
+* **MUST** keep refresh tokens confidential in transit and storage as specified in [OAuth 2.1 Section 4.3](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1-13#section-4.3)
 * **SHOULD** include `refresh_token` in their `grant_types` client metadata
 * **MAY** add `offline_access` to the `scope` parameter of the authorization and token requests when the Authorization Server metadata contains it in `scopes_supported`
 * **MUST NOT** assume refresh tokens will be issued; the AS retains discretion
@@ -405,7 +425,7 @@ The flow is as follows:
    [Scope Selection Strategy](#scope-selection-strategy) for
    initial scope selection guidance.
 3. **Initiate (re-)authorization** with the determined scope set
-4. **Retry the original request** with the new authorization no more than a few times and treat this as a permanent authorization failure
+4. **Retry the original request** with the new authorization no more than a few times. If it still fails, treat this as a permanent authorization failure
 
 Clients **SHOULD** implement retry limits and **SHOULD** track scope upgrade attempts to avoid
 repeated failures for the same resource and operation combination.
@@ -433,3 +453,4 @@ There are several authorization extensions to the core protocol that define addi
 A list of supported extensions can be found in the [MCP Authorization Extensions](https://github.com/modelcontextprotocol/ext-auth) repository.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

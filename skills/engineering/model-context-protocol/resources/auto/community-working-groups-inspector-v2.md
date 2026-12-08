@@ -37,7 +37,7 @@ The Inspector V2 Working Group is building Inspector V2, a new web-based MCP ins
 
 * **SDK WG** — Inspector Core consumes the TypeScript SDK; coordination required for SDK V2 adoption.
 * **MCP Apps WG** — shared surface area around client/app ergonomics and inspection workflows.
-* **Auth WG** — authentication flows exercised by Inspector when connecting to protected servers.
+* **[Authorization IG](https://modelcontextprotocol.io/community/interest-groups/auth.md)** — authentication flows exercised by Inspector when connecting to protected servers.
 * **Registry WG** — discovery and metadata surfaces that Inspector presents to users.
 
 ## Leadership
@@ -113,3 +113,5 @@ Meetings are held at [meet.modelcontextprotocol.io/tag/inspector-v2-wg](https://
 | - | - | - |
 | 2026-04-11 | Initial charter adopted for SEP-2149 compliance. | Cliff Hall (Co-Lead) |
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -13,10 +13,81 @@
 
 ## Agent
 
-Defines the interface that all ACP-compliant agents must implement.
+Defines the requests and notifications that Clients send to Agents. Some are optional.
 
 Agents are programs that use generative AI to autonomously modify code. They handle
-requests from clients and execute tasks using language models and tools.
+requests from Clients and execute tasks using language models and tools.
+
+### auth/status
+
+Queries the Agent's current authentication status.
+
+This method is only available if the Agent advertises the `auth.status` capability.
+Agents MUST NOT change any state when they handle it, and MUST NOT reject it
+with `-32000` (Authentication required).
+
+See protocol docs: [Querying the status](https://agentclientprotocol.com/protocol/v1/authentication.md#querying-the-status)
+
+#### AuthStatusRequest
+
+Request parameters for the `auth/status` method.
+
+Asks the Agent for its current authentication status. The request has no
+parameters of its own.
+
+Clients MUST NOT call this method unless the Agent advertises the `auth.status`
+capability. Agents MUST NOT change any state when they handle it, and MUST NOT
+reject it with `-32000` (Authentication required), because Clients call it to
+learn whether authentication is required.
+
+See protocol docs: [Querying the status](https://agentclientprotocol.com/protocol/v1/authentication.md#querying-the-status)
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+#### AuthStatusResponse
+
+Response to the `auth/status` method.
+
+Reports whether the user needs to sign in and which accounts the Agent uses.
+
+See protocol docs: [Querying the status](https://agentclientprotocol.com/protocol/v1/authentication.md#querying-the-status)
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**accounts** `[AuthAccount\[\]](#authaccount)`
+
+The accounts and credentials the Agent has configured, for display only.
+
+Optional. Omitted and empty are equivalent and mean no accounts are reported.
+Agents that hold several accounts or credentials SHOULD list each of them and
+mark the ones in use with `active`.
+
+**state** `[AuthState](#authstate)` *required*
+
+Whether the Agent can start a session without the user signing in first.
+
+Clients use this field to decide whether to offer sign-in. Clients MUST treat
+a value they do not recognize as `unknown`.
 
 ### authenticate
 
@@ -27,7 +98,7 @@ The client provides an authentication method ID that was advertised during
 initialization and whose type defines the `authenticate` flow.
 
 After successful authentication, the client can proceed to create sessions with
-`new_session` without receiving an `auth_required` error.
+`session/new` without receiving an `auth_required` (`-32000`) error.
 
 See protocol docs: [Initialization](https://agentclientprotocol.com/protocol/v1/initialization.md)
 
@@ -49,7 +120,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**methodId** *required*
+**methodId** `[AuthMethodId](#authmethodid)` *required*
 
 The ID of the authentication method to use.
 Must be one of the methods advertised in the initialize response.
@@ -104,19 +175,19 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**clientCapabilities**
+**clientCapabilities** `[ClientCapabilities](#clientcapabilities)`
 
 Capabilities supported by the client.
 
 * Default: `{"fs":{"readTextFile":false,"writeTextFile":false},"terminal":false,"auth":{"terminal":false}}`
 
-**clientInfo**
+**clientInfo** `[Implementation](#implementation) | null`
 
 Information about the Client name and version sent to the Agent.
 
 Note: in future versions of the protocol, this will be required.
 
-**protocolVersion** *required*
+**protocolVersion** `[ProtocolVersion](#protocolversion)` *required*
 
 The latest protocol version supported by the client.
 
@@ -140,30 +211,30 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**agentCapabilities**
+**agentCapabilities** `[AgentCapabilities](#agentcapabilities)`
 
 Capabilities supported by the agent.
 
 * Default: `{"loadSession":false,"promptCapabilities":{"image":false,"audio":false,"embeddedContext":false},"mcpCapabilities":{"http":false,"sse":false},"sessionCapabilities":{},"auth":{}}`
 
-**agentInfo**
+**agentInfo** `[Implementation](#implementation) | null`
 
 Information about the Agent name and version sent to the Client.
 
 Note: in future versions of the protocol, this will be required.
 
-**authMethods**
+**authMethods** `[AuthMethod\[\]](#authmethod)`
 
 Authentication methods supported by the agent.
 
 * Default: `[]`
 
-**protocolVersion** *required*
+**protocolVersion** `[ProtocolVersion](#protocolversion)` *required*
 
 The protocol version the client specified if supported by the agent,
 or the latest protocol version supported by the agent.
 
-The client should disconnect, if it doesn't support this version.
+The client SHOULD disconnect, if it doesn't support this version.
 
 ### logout
 
@@ -217,7 +288,9 @@ Upon receiving this notification, the Agent SHOULD:
 * Stop all language model requests as soon as possible
 * Abort all tool call invocations in progress
 * Send any pending `session/update` notifications
-* Respond to the original `session/prompt` request with `StopReason::Cancelled`
+
+The Agent MUST then respond to the original `session/prompt` request with
+the `cancelled` stop reason.
 
 See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v1/prompt-turn.md#cancellation)
 
@@ -239,7 +312,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The ID of the session to cancel operations for.
 
@@ -249,7 +322,7 @@ Closes an active session and frees up any resources associated with it.
 
 This method is only available if the agent advertises the `sessionCapabilities.close` capability.
 
-The agent must cancel any ongoing work (as if `session/cancel` was called)
+The agent MUST cancel any ongoing work (as if `session/cancel` was called)
 and then free up any resources associated with the session.
 
 #### CloseSessionRequest
@@ -274,7 +347,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The ID of the session to close.
 
@@ -318,7 +391,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The ID of the session to delete.
 
@@ -393,7 +466,7 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 Opaque cursor token. If present, pass this in the next request's cursor parameter
 to fetch the next page. If absent, there are no more results.
 
-**sessions** *required*
+**sessions** `[SessionInfo\[\]](#sessioninfo)` *required*
 
 Array of session information objects
 
@@ -431,26 +504,36 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**additionalDirectories**
+**additionalDirectories** `"string"[]`
 
-Additional workspace roots to activate for this session. Each path must be absolute.
+Additional workspace roots to activate for this session. Each path MUST be absolute.
 
 When omitted or empty, no additional roots are activated. When non-empty,
 this is the complete resulting additional-root list for the loaded
-session. It may differ from any previously used or reported list as long as
+session. It MAY differ from any previously used or reported list as long as
 the request `cwd` matches the session's `cwd`.
 
 **cwd** `string` *required*
 
 The working directory for this session. Must be an absolute path.
 
-**mcpServers** *required*
+**mcpServers** `[McpServer\[\]](#mcpserver)` *required*
 
 List of MCP servers to connect to for this session.
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The ID of the session to load.
+
+**systemPrompt** `[SystemPrompt](#systemprompt) | null`
+
+System-level instructions for the loaded session.
+
+Optional. Omitted and `null` are equivalent. The Agent MAY then keep a
+system prompt it stored with the session or use its default instructions.
+Clients MUST only send this when the Agent advertises
+`sessionCapabilities.systemPrompt`, and SHOULD send the same value they used
+when the session was created.
 
 #### LoadSessionResponse
 
@@ -468,11 +551,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**configOptions**
+**configOptions** `[SessionConfigOption\[\]](#sessionconfigoption) | null`
 
 Initial session configuration options if supported by the Agent.
 
-**modes**
+**modes** `[SessionModeState](#sessionmodestate) | null`
 
 Initial mode state if supported by the Agent
 
@@ -490,7 +573,7 @@ The agent should:
 * Connect to any specified MCP servers
 * Return a unique session ID for future requests
 
-May return an `auth_required` error if the agent requires authentication.
+May return an `auth_required` (`-32000`) error if the agent requires authentication.
 
 See protocol docs: [Session Setup](https://agentclientprotocol.com/protocol/v1/session-setup.md)
 
@@ -512,9 +595,9 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**additionalDirectories**
+**additionalDirectories** `"string"[]`
 
-Additional workspace roots for this session. Each path must be absolute.
+Additional workspace roots for this session. Each path MUST be absolute.
 
 These expand the session's filesystem scope without changing `cwd`, which
 remains the base for relative paths. When omitted or empty, no
@@ -524,9 +607,17 @@ additional roots are activated for the new session.
 
 The working directory for this session. Must be an absolute path.
 
-**mcpServers** *required*
+**mcpServers** `[McpServer\[\]](#mcpserver)` *required*
 
 List of MCP (Model Context Protocol) servers the agent should connect to.
+
+**systemPrompt** `[SystemPrompt](#systemprompt) | null`
+
+System-level instructions for the new session.
+
+Optional. Omitted and `null` are equivalent and mean the Agent uses its
+own default instructions. Clients MUST only send this when the Agent
+advertises `sessionCapabilities.systemPrompt`.
 
 #### NewSessionResponse
 
@@ -546,17 +637,17 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**configOptions**
+**configOptions** `[SessionConfigOption\[\]](#sessionconfigoption) | null`
 
 Initial session configuration options if supported by the Agent.
 
-**modes**
+**modes** `[SessionModeState](#sessionmodestate) | null`
 
 Initial mode state if supported by the Agent
 
 See protocol docs: [Session Modes](https://agentclientprotocol.com/protocol/v1/session-modes.md)
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 Unique identifier for the created session.
 
@@ -597,23 +688,23 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**prompt** *required*
+**prompt** `[ContentBlock\[\]](#contentblock)` *required*
 
 The blocks of content that compose the user's message.
 
-As a baseline, the Agent MUST support `ContentBlock::Text` and `ContentBlock::ResourceLink`,
+As a baseline, the Agent MUST support `text` and `resource_link` content blocks,
 while other variants are optionally enabled via `PromptCapabilities`.
 
 The Client MUST adapt its interface according to `PromptCapabilities`.
 
 The client MAY include referenced pieces of context as either
-`ContentBlock::Resource` or `ContentBlock::ResourceLink`.
+`resource` or `resource_link` content blocks.
 
-When available, `ContentBlock::Resource` is preferred
+When available, `resource` is preferred
 as it avoids extra round-trips and allows the message to include
 pieces of context from sources the agent may not have access to.
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The ID of the session to send this user message to
 
@@ -635,7 +726,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**stopReason** *required*
+**stopReason** `[StopReason](#stopreason)` *required*
 
 Indicates why the agent stopped processing the turn.
 
@@ -669,26 +760,36 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**additionalDirectories**
+**additionalDirectories** `"string"[]`
 
-Additional workspace roots to activate for this session. Each path must be absolute.
+Additional workspace roots to activate for this session. Each path MUST be absolute.
 
 When omitted or empty, no additional roots are activated. When non-empty,
 this is the complete resulting additional-root list for the resumed
-session. It may differ from any previously used or reported list as long as
+session. It MAY differ from any previously used or reported list as long as
 the request `cwd` matches the session's `cwd`.
 
 **cwd** `string` *required*
 
 The working directory for this session. Must be an absolute path.
 
-**mcpServers**
+**mcpServers** `[McpServer\[\]](#mcpserver)`
 
 List of MCP servers to connect to for this session.
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The ID of the session to resume.
+
+**systemPrompt** `[SystemPrompt](#systemprompt) | null`
+
+System-level instructions for the resumed session.
+
+Optional. Omitted and `null` are equivalent. The Agent MAY then keep a
+system prompt it stored with the session or use its default instructions.
+Clients MUST only send this when the Agent advertises
+`sessionCapabilities.systemPrompt`, and SHOULD send the same value they used
+when the session was created.
 
 #### ResumeSessionResponse
 
@@ -706,11 +807,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**configOptions**
+**configOptions** `[SessionConfigOption\[\]](#sessionconfigoption) | null`
 
 Initial session configuration options if supported by the Agent.
 
-**modes**
+**modes** `[SessionModeState](#sessionmodestate) | null`
 
 Initial mode state if supported by the Agent
 
@@ -736,11 +837,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**configId** *required*
+**configId** `[SessionConfigId](#sessionconfigid)` *required*
 
 The ID of the configuration option to set.
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The ID of the session to set the configuration option for.
 
@@ -770,7 +871,7 @@ variant.
 
 **Properties**
 
-**value** *required*
+**value** `[SessionConfigValueId](#sessionconfigvalueid)` *required*
 
 The value ID.
 
@@ -790,7 +891,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**configOptions** *required*
+**configOptions** `[SessionConfigOption\[\]](#sessionconfigoption)` *required*
 
 The full set of configuration options and their current values.
 
@@ -801,7 +902,7 @@ Sets the current mode for a session.
 Allows switching between different agent modes (e.g., "ask", "architect", "code")
 that affect system prompts, tool availability, and permission behaviors.
 
-The mode must be one of the modes advertised in `availableModes` during session
+The mode MUST be one of the modes advertised in `availableModes` during session
 creation or loading. Agents may also change modes autonomously and notify the
 client via `current_mode_update` notifications.
 
@@ -826,11 +927,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**modeId** *required*
+**modeId** `[SessionModeId](#sessionmodeid)` *required*
 
 The ID of the mode to set.
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The ID of the session to set the mode for.
 
@@ -852,11 +953,60 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 
 ## Client
 
-Defines the interface that ACP-compliant clients must implement.
+Defines the requests and notifications that Agents send to Clients. Some are optional.
 
 Clients are typically code editors (IDEs, text editors) that provide the interface
 between users and AI agents. They manage the environment, handle user interactions,
 and control access to resources.
+
+### auth/status\_update
+
+Notification that the Agent's authentication status changed.
+
+Only sent by Agents that advertise the `auth.status` capability.
+
+See protocol docs: [Status updates](https://agentclientprotocol.com/protocol/v1/authentication.md#status-updates)
+
+#### AuthStatusUpdateNotification
+
+Notification the Agent sends when its authentication status changes.
+
+Carries the same fields as the `auth/status` response. Each notification is a
+complete snapshot that replaces the status the Client holds. It applies to the
+whole connection, not to one session.
+
+Agents that advertise the `auth.status` capability MAY send it at any time after
+`initialize`, and SHOULD only send it when the reported status differs from the
+last one sent on the connection.
+
+See protocol docs: [Status updates](https://agentclientprotocol.com/protocol/v1/authentication.md#status-updates)
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**accounts** `[AuthAccount\[\]](#authaccount)`
+
+The accounts and credentials the Agent has configured, for display only.
+
+Optional. Omitted and empty are equivalent and mean no accounts are reported.
+Agents that hold several accounts or credentials SHOULD list each of them and
+mark the ones in use with `active`.
+
+**state** `[AuthState](#authstate)` *required*
+
+Whether the Agent can start a session without the user signing in first.
+
+Clients use this field to decide whether to offer sign-in. Clients MUST treat
+a value they do not recognize as `unknown`.
 
 ### elicitation/complete
 
@@ -882,7 +1032,7 @@ Optional. Omitted and `null` are equivalent and mean no metadata.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**elicitationId** *required*
+**elicitationId** `[ElicitationId](#elicitationid)` *required*
 
 The ID of the elicitation that completed.
 
@@ -930,7 +1080,7 @@ Form-based elicitation where the client renders a form from the provided schema.
 
 The discriminator value. Must be `"form"`.
 
-**requestedSchema** *required*
+**requestedSchema** `[ElicitationSchema](#elicitationschema)` *required*
 
 A JSON Schema describing the form fields to present to the user.
 
@@ -942,11 +1092,11 @@ Tied to a session, optionally to a specific tool call within that session.
 
 **Properties**
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The session this elicitation is tied to.
 
-**toolCallId**
+**toolCallId** `[ToolCallId](#toolcallid) | null`
 
 Optional tool call within the session.
 
@@ -960,7 +1110,7 @@ Tied to a specific JSON-RPC request outside of a session
 
 **Properties**
 
-**requestId** *required*
+**requestId** `[RequestId](#requestid)` *required*
 
 The request this elicitation is tied to.
 
@@ -970,7 +1120,7 @@ URL-based elicitation where the client directs the user to a URL.
 
 **Properties**
 
-**elicitationId** *required*
+**elicitationId** `[ElicitationId](#elicitationid)` *required*
 
 The unique identifier for this elicitation.
 
@@ -992,11 +1142,11 @@ Tied to a session, optionally to a specific tool call within that session.
 
 **Properties**
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The session this elicitation is tied to.
 
-**toolCallId**
+**toolCallId** `[ToolCallId](#toolcallid) | null`
 
 Optional tool call within the session.
 
@@ -1010,7 +1160,7 @@ Tied to a specific JSON-RPC request outside of a session
 
 **Properties**
 
-**requestId** *required*
+**requestId** `[RequestId](#requestid)` *required*
 
 The request this elicitation is tied to.
 
@@ -1022,7 +1172,7 @@ Values beginning with `_` are reserved for implementation-specific
 extensions. Unknown values that do not begin with `_` are reserved for
 future ACP variants.
 
-Clients that do not understand this mode should preserve the raw payload
+Clients that do not understand this mode SHOULD preserve the raw payload
 when storing, replaying, proxying, or forwarding elicitation requests.
 They MUST NOT render it as a known elicitation mode.
 
@@ -1044,11 +1194,11 @@ Tied to a session, optionally to a specific tool call within that session.
 
 **Properties**
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The session this elicitation is tied to.
 
-**toolCallId**
+**toolCallId** `[ToolCallId](#toolcallid) | null`
 
 Optional tool call within the session.
 
@@ -1062,7 +1212,7 @@ Tied to a specific JSON-RPC request outside of a session
 
 **Properties**
 
-**requestId** *required*
+**requestId** `[RequestId](#requestid)` *required*
 
 The request this elicitation is tied to.
 
@@ -1128,7 +1278,7 @@ Values beginning with `_` are reserved for implementation-specific
 extensions. Unknown values that do not begin with `_` are reserved for
 future ACP variants.
 
-Agents that do not understand this action should preserve the raw
+Agents that do not understand this action SHOULD preserve the raw
 payload when storing, replaying, proxying, or forwarding elicitation
 responses. They MUST NOT treat it as a known elicitation action.
 
@@ -1185,7 +1335,7 @@ Line number to start reading from (1-based).
 
 Absolute path to the file to read.
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The session ID for this request.
 
@@ -1244,7 +1394,7 @@ The text content to write to the file.
 
 Absolute path to the file to write.
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The session ID for this request.
 
@@ -1273,7 +1423,7 @@ a potentially sensitive operation. The client should present the options
 to the user and return their decision.
 
 If the client cancels the prompt turn via `session/cancel`, it MUST
-respond to this request with `RequestPermissionOutcome::Cancelled`.
+respond to this request with the `cancelled` outcome.
 
 See protocol docs: [Requesting Permission](https://agentclientprotocol.com/protocol/v1/tool-calls.md#requesting-permission)
 
@@ -1297,15 +1447,15 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**options** *required*
+**options** `[PermissionOption\[\]](#permissionoption)` *required*
 
 Available permission options for the user to choose from.
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The session ID for this request.
 
-**toolCall** *required*
+**toolCall** `[ToolCallUpdate](#toolcallupdate)` *required*
 
 Details about the tool call requiring permission.
 
@@ -1325,7 +1475,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**outcome** *required*
+**outcome** `[RequestPermissionOutcome](#requestpermissionoutcome)` *required*
 
 The user's decision on the permission request.
 
@@ -1363,11 +1513,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The ID of the session this update pertains to.
 
-**update** *required*
+**update** `[SessionUpdate](#sessionupdate)` *required*
 
 The actual update content.
 
@@ -1381,7 +1531,7 @@ Returns a `TerminalId` that can be used with other terminal methods
 to get the current output, wait for exit, and kill the command.
 
 The `TerminalId` can also be used to embed the terminal in a tool call
-by using the `ToolCallContent::Terminal` variant.
+by using `terminal` tool call content.
 
 The Agent is responsible for releasing the terminal by using the `terminal/release`
 method.
@@ -1404,7 +1554,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**args**
+**args** `"string"[]`
 
 Array of command arguments.
 
@@ -1416,7 +1566,7 @@ The command to execute.
 
 Working directory for the command. Must be an absolute path.
 
-**env**
+**env** `[EnvVariable\[\]](#envvariable)`
 
 Environment variables for the command.
 
@@ -1433,7 +1583,7 @@ specified limit.
 
 * Minimum: `0`
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The session ID for this request.
 
@@ -1453,7 +1603,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**terminalId** *required*
+**terminalId** `[TerminalId](#terminalid)` *required*
 
 The unique identifier for the created terminal.
 
@@ -1488,11 +1638,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The session ID for this request.
 
-**terminalId** *required*
+**terminalId** `[TerminalId](#terminalid)` *required*
 
 The ID of the terminal to kill.
 
@@ -1537,11 +1687,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The session ID for this request.
 
-**terminalId** *required*
+**terminalId** `[TerminalId](#terminalid)` *required*
 
 The ID of the terminal to get output from.
 
@@ -1561,7 +1711,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**exitStatus**
+**exitStatus** `[TerminalExitStatus](#terminalexitstatus) | null`
 
 Exit status if the command has completed.
 
@@ -1604,11 +1754,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The session ID for this request.
 
-**terminalId** *required*
+**terminalId** `[TerminalId](#terminalid)` *required*
 
 The ID of the terminal to release.
 
@@ -1650,11 +1800,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The session ID for this request.
 
-**terminalId** *required*
+**terminalId** `[TerminalId](#terminalid)` *required*
 
 The ID of the terminal to wait for.
 
@@ -1684,9 +1834,9 @@ The process exit code (may be null if terminated by signal).
 
 The signal that terminated the process (may be null if exited normally).
 
-## Protocol Level
+## Protocol level
 
-Defines the interface that ACP-compliant agents and clients must both implement.
+Defines the notifications that both agents and clients can send.
 
 Notifications whose methods start with '$/' are messages which are protocol
 implementation dependent and might not be implementable in all clients or
@@ -1709,13 +1859,13 @@ Upon receiving this notification, the receiver:
 * Valid response with appropriate data (partial results or cancellation marker)
 * Error response with code `-32800` (Cancelled)
 
-See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v1/cancellation.md)
+See protocol docs: [Request Cancellation](https://agentclientprotocol.com/protocol/v1/cancellation.md)
 
 #### CancelRequestNotification
 
 Notification to cancel an ongoing request.
 
-See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v1/cancellation.md)
+See protocol docs: [Request Cancellation](https://agentclientprotocol.com/protocol/v1/cancellation.md)
 
 **Type:** Object
 
@@ -1729,7 +1879,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**requestId** *required*
+**requestId** `[RequestId](#requestid)` *required*
 
 The ID of the request to cancel.
 
@@ -1749,12 +1899,20 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**logout**
+**logout** `[LogoutCapabilities](#logoutcapabilities) | null`
 
 Whether the agent supports the logout method.
 
 Optional. Omitted or `null` both mean the agent does not advertise support.
-Supplying `\{\}` means the agent supports the logout method.
+Supplying `{}` means the agent supports the logout method.
+
+**status** `[AuthStatusCapabilities](#authstatuscapabilities) | null`
+
+Whether the Agent supports the `auth/status` method.
+
+Optional. Omitted and `null` are equivalent and mean the Agent does not advertise support.
+Supplying `{}` means the Agent supports the `auth/status` method and can send
+`auth/status_update` notifications.
 
 ## AgentCapabilities
 
@@ -1777,7 +1935,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**auth**
+**auth** `[AgentAuthCapabilities](#agentauthcapabilities)`
 
 Authentication-related capabilities supported by the agent.
 
@@ -1789,19 +1947,19 @@ Whether the agent supports `session/load`.
 
 * Default: `false`
 
-**mcpCapabilities**
+**mcpCapabilities** `[McpCapabilities](#mcpcapabilities)`
 
 MCP capabilities supported by the agent.
 
 * Default: `{"http":false,"sse":false}`
 
-**promptCapabilities**
+**promptCapabilities** `[PromptCapabilities](#promptcapabilities)`
 
 Prompt capabilities supported by the agent.
 
 * Default: `{"image":false,"audio":false,"embeddedContext":false}`
 
-**sessionCapabilities**
+**sessionCapabilities** `[SessionCapabilities](#sessioncapabilities)`
 
 Session lifecycle and prompt capabilities advertised by the agent.
 
@@ -1823,7 +1981,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**audience**
+**audience** `[Role\[\]](#role) | null`
 
 Intended recipients for this content, such as the user or assistant.
 
@@ -1851,7 +2009,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**annotations**
+**annotations** `[Annotations](#annotations) | null`
 
 Optional annotations that help clients decide how to display or route this content.
 
@@ -1862,6 +2020,68 @@ Base64-encoded media payload.
 **mimeType** `string` *required*
 
 MIME type describing the encoded media payload.
+
+## AuthAccount
+
+An account or credential the Agent has configured, such as a signed-in user
+account or an API key.
+
+All fields are for display only. Agents MUST NOT put secrets in any field.
+Clients MUST NOT use the fields as stable account identifiers.
+Clients SHOULD NOT log `name`, `email`, or `organization`, or send them
+elsewhere, such as to telemetry.
+
+See protocol docs: [Accounts](https://agentclientprotocol.com/protocol/v1/authentication.md#accounts)
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**active** `boolean | null`
+
+Whether the Agent currently uses this account by default.
+
+Several accounts can be active, for example one per provider.
+
+Optional. Omitted and `null` are equivalent and mean the Agent does not say whether it uses this account.
+
+**description** `string | null`
+
+Short description shown with the label, such as the credential source
+`API key helper`. Agents MUST NOT put credentials in this field.
+
+Optional. Omitted and `null` are equivalent and mean no description is reported.
+
+**email** `string | null`
+
+Email address of the user.
+
+Optional. Omitted and `null` are equivalent and mean no email is reported.
+
+**label** `string` *required*
+
+Human-readable name for the account, for example `Claude Max`,
+`OpenAI API key`, or `Vertex AI`. Clients can show it on its own.
+
+**name** `string | null`
+
+Display name of the user, such as a username or full name.
+
+Optional. Omitted and `null` are equivalent and mean no name is reported.
+
+**organization** `string | null`
+
+Display name of the organization, team, or workspace the account is using.
+
+Optional. Omitted and `null` are equivalent and mean no organization is reported.
 
 ## AuthCapabilities
 
@@ -1887,9 +2107,9 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 
 Whether the client supports `terminal` authentication methods.
 
-The client should set this to `true` only when it can reproduce the
+The client SHOULD set this to `true` only when it can reproduce the
 configured agent invocation in an interactive terminal. When `true`, the
-agent may include `terminal` entries in its authentication methods.
+agent MAY include `terminal` entries in its authentication methods.
 
 * Default: `false`
 
@@ -1917,20 +2137,20 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**args**
+**args** `"string"[]`
 
 Additional arguments to append to the configured agent invocation for terminal auth.
 
 **description** `string | null`
 
-Optional description providing more details about this authentication method.
+Optional human-readable description of this authentication method.
 
 **env** `object`
 
 Additional environment variables to set on the configured agent invocation for terminal auth.
 These values override same-named variables in the base launch configuration.
 
-**id** *required*
+**id** `[AuthMethodId](#authmethodid)` *required*
 
 Unique identifier for this authentication method.
 
@@ -1960,9 +2180,9 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 
 **description** `string | null`
 
-Optional description providing more details about this authentication method.
+Optional human-readable description of this authentication method.
 
-**id** *required*
+**id** `[AuthMethodId](#authmethodid)` *required*
 
 Unique identifier for this authentication method.
 
@@ -1990,9 +2210,9 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 
 **description** `string | null`
 
-Optional description providing more details about this authentication method.
+Optional human-readable description of this authentication method.
 
-**id** *required*
+**id** `[AuthMethodId](#authmethodid)` *required*
 
 Unique identifier for this authentication method.
 
@@ -2013,7 +2233,7 @@ Terminal-based authentication method.
 The client runs the configured agent program as a separate interactive
 process for the user to authenticate via a TUI. Agents MUST advertise this
 method only when the client enabled its terminal authentication capability.
-A zero exit status signals success; any other termination signals failure.
+A zero exit status signals success. Any other termination signals failure.
 The client MUST NOT pass this method to `authenticate`.
 
 **Type:** Object
@@ -2028,26 +2248,82 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**args**
+**args** `"string"[]`
 
 Additional arguments to append to the configured agent invocation for terminal auth.
 
 **description** `string | null`
 
-Optional description providing more details about this authentication method.
+Optional human-readable description of this authentication method.
 
 **env** `object`
 
 Additional environment variables to set on the configured agent invocation for terminal auth.
 These values override same-named variables in the base launch configuration.
 
-**id** *required*
+**id** `[AuthMethodId](#authmethodid)` *required*
 
 Unique identifier for this authentication method.
 
 **name** `string` *required*
 
 Human-readable name of the authentication method.
+
+## AuthState
+
+The Agent's authentication state.
+
+It says whether the user needs to sign in before the Agent can start a session.
+
+See protocol docs: [States](https://agentclientprotocol.com/protocol/v1/authentication.md#states)
+
+**Type:** Union
+
+**authenticated** `string`
+
+Credentials are configured. This does not guarantee that they are valid.
+
+**unauthenticated** `string`
+
+The user needs to sign in. This includes credentials that are missing,
+expired, or known to be invalid.
+
+**not\_required** `string`
+
+No authentication is needed, for example because the Agent uses a local model.
+
+**unknown** `string`
+
+The Agent cannot currently determine the state.
+
+**other** `string`
+
+Custom or future authentication state.
+
+Values beginning with `_` are reserved for implementation-specific
+extensions. Unknown values that do not begin with `_` are reserved for
+future ACP variants.
+
+## AuthStatusCapabilities
+
+Authentication status capabilities supported by the Agent.
+
+Supplying `{}` means the Agent supports the `auth/status` method and can send
+`auth/status_update` notifications.
+
+See protocol docs: [Authentication status](https://agentclientprotocol.com/protocol/v1/authentication.md#authentication-status)
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
 ## AvailableCommand
 
@@ -2069,7 +2345,7 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 
 Human-readable description of what the command does.
 
-**input**
+**input** `[AvailableCommandInput](#availablecommandinput) | null`
 
 Input for the command if required
 
@@ -2115,7 +2391,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**availableCommands** *required*
+**availableCommands** `[AvailableCommand\[\]](#availablecommand)` *required*
 
 Commands the agent can execute
 
@@ -2151,7 +2427,7 @@ URI associated with this resource or media payload.
 
 Capabilities for boolean session configuration options.
 
-Supplying `\{\}` means the client supports boolean session configuration options.
+Supplying `{}` means the client supports boolean session configuration options.
 
 **Type:** Object
 
@@ -2222,7 +2498,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**auth**
+**auth** `[AuthCapabilities](#authcapabilities)`
 
 Authentication capabilities supported by the client.
 Determines which authentication method types the agent may include
@@ -2230,7 +2506,7 @@ in its `InitializeResponse`.
 
 * Default: `{"terminal":false}`
 
-**elicitation**
+**elicitation** `[ElicitationCapabilities](#elicitationcapabilities) | null`
 
 Elicitation capabilities supported by the client.
 Determines which elicitation modes the agent may use.
@@ -2238,19 +2514,37 @@ Determines which elicitation modes the agent may use.
 Optional. Omitted or `null` both mean the client does not advertise
 elicitation support.
 
-**fs**
+**fs** `[FileSystemCapabilities](#filesystemcapabilities)`
 
 File system capabilities supported by the client.
 Determines which file operations the agent can request.
 
 * Default: `{"readTextFile":false,"writeTextFile":false}`
 
-**session**
+**plan** `[PlanCapabilities](#plancapabilities) | null`
+
+Whether the Client supports `plan_update` and `plan_removed` session updates.
+
+Optional. Omitted or `null` both mean the Client does not advertise support.
+Supplying `{}` means the Client can receive both update types.
+
+**session** `[ClientSessionCapabilities](#clientsessioncapabilities) | null`
 
 Session-related capabilities supported by the client.
 
 Optional. Omitted or `null` both mean the client does not advertise any
 session-related extensions.
+
+**subagents** `[SubagentCapabilities](#subagentcapabilities) | null`
+
+Whether the client understands exposed subagent sessions.
+
+Optional and nullable. Omitted or `null` both mean the client does not
+advertise support.
+Supplying `{}` means the client understands child associations, work-state
+snapshots, session-directed messages, and restricted-session semantics.
+
+See protocol docs: [Subagents](https://agentclientprotocol.com/protocol/v1/subagents.md)
 
 **terminal** `boolean`
 
@@ -2274,24 +2568,24 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**compaction**
+**compaction** `[CompactionCapabilities](#compactioncapabilities) | null`
 
 Support for ID-addressed context compaction updates. Omitted or `null`
-means unsupported; `\{\}` advertises the complete compaction contract.
+means unsupported. `{}` advertises the complete compaction contract.
 
-**configOptions**
+**configOptions** `[SessionConfigOptionsCapabilities](#sessionconfigoptionscapabilities) | null`
 
 Config option capabilities supported by the client.
 
 Omitted or `null` both mean the client does not advertise support for any
 config option extensions.
 
-**notices**
+**notices** `[NoticeCapabilities](#noticecapabilities) | null`
 
 Support for live user-facing `notice` session updates.
 
 Optional. Omitted or `null` both mean the client does not advertise support.
-Supplying `\{\}` means the client can present notices to the user.
+Supplying `{}` means the client can present notices to the user.
 
 ## CompactionCapabilities
 
@@ -2339,7 +2633,7 @@ extensions. Other unknown values are reserved for future ACP statuses.
 A content block appended to a compaction's summary. A first-seen ID creates
 an in-progress compaction. Chunks append in receive order.
 Agents MUST only send this update when the Client advertised
-`ClientSessionCapabilities::compaction`.
+the `session.compaction` Client capability.
 
 **Type:** Object
 
@@ -2349,11 +2643,11 @@ Agents MUST only send this update when the Client advertised
 
 Metadata scoped to this chunk. Omission and `null` both mean absent.
 
-**compactionId** *required*
+**compactionId** `[CompactionId](#compactionid)` *required*
 
 ID of the compaction whose summary receives this content.
 
-**content** *required*
+**content** `[ContentBlock](#contentblock)` *required*
 
 One content block to append.
 
@@ -2362,7 +2656,7 @@ One content block to append.
 A context compaction upsert. The first notification fixes the compaction's
 timeline position. Later updates with the same ID patch that entity in place.
 Agents MUST only send this update when the Client advertised
-`ClientSessionCapabilities::compaction`.
+the `session.compaction` Client capability.
 
 `summary`, `error`, and `_meta` have patch semantics: omission leaves the
 stored value unchanged, `null` clears it, and a concrete value replaces it.
@@ -2376,7 +2670,7 @@ stored value unchanged, `null` clears it, and a concrete value replaces it.
 
 Extensible metadata patch for this compaction.
 
-**compactionId** *required*
+**compactionId** `[CompactionId](#compactionid)` *required*
 
 The Agent-owned ID of this compaction, unique within the session.
 
@@ -2384,11 +2678,13 @@ The Agent-owned ID of this compaction, unique within the session.
 
 Human-readable error details for the compaction.
 
-**status** *required*
+**status** `[CompactionStatus](#compactionstatus)` *required*
 
 Current lifecycle status.
 
-**summary**
+**summary** \`[ContentBlock\[\]](#contentblock)
+
+\| null\`
 
 Complete replacement user-displayable summary content for the compaction.
 
@@ -2408,7 +2704,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**configOptions** *required*
+**configOptions** `[SessionConfigOption\[\]](#sessionconfigoption)` *required*
 
 The full set of configuration options and their current values.
 
@@ -2428,7 +2724,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**content** *required*
+**content** `[ContentBlock](#contentblock)` *required*
 
 The actual content block.
 
@@ -2436,17 +2732,14 @@ The actual content block.
 
 Content blocks represent displayable information in the Agent Client Protocol.
 
-They provide a structured way to handle various types of user-facing content—whether
-it's text from language models, images for analysis, or embedded resources for context.
-
 Content blocks appear in:
 
 * User prompts sent via `session/prompt`
 * Language model output streamed through `session/update` notifications
 * Progress updates and results from tool calls
 
-This structure is compatible with the Model Context Protocol (MCP), enabling
-agents to seamlessly forward content from MCP tool outputs without transformation.
+This structure is compatible with the Model Context Protocol (MCP), so agents can
+forward content from MCP tool outputs without transformation.
 
 See protocol docs: [Content](https://agentclientprotocol.com/protocol/v1/content.md)
 
@@ -2469,7 +2762,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**annotations**
+**annotations** `[Annotations](#annotations) | null`
 
 Optional annotations that help clients decide how to display or route this content.
 
@@ -2497,7 +2790,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**annotations**
+**annotations** `[Annotations](#annotations) | null`
 
 Optional annotations that help clients decide how to display or route this content.
 
@@ -2533,7 +2826,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**annotations**
+**annotations** `[Annotations](#annotations) | null`
 
 Optional annotations that help clients decide how to display or route this content.
 
@@ -2565,7 +2858,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**annotations**
+**annotations** `[Annotations](#annotations) | null`
 
 Optional annotations that help clients decide how to display or route this content.
 
@@ -2615,11 +2908,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**annotations**
+**annotations** `[Annotations](#annotations) | null`
 
 Optional annotations that help clients decide how to display or route this content.
 
-**resource** *required*
+**resource** `[EmbeddedResourceResource](#embeddedresourceresource)` *required*
 
 Embedded resource payload, either text or binary data.
 
@@ -2643,11 +2936,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**content** *required*
+**content** `[ContentBlock](#contentblock)` *required*
 
 A single item of content
 
-**messageId**
+**messageId** `[MessageId](#messageid) | null`
 
 A unique identifier for the message this chunk belongs to.
 
@@ -2676,7 +2969,8 @@ Total cumulative cost for session.
 
 **currency** `string` *required*
 
-ISO 4217 currency code (e.g., "USD", "EUR").
+Unit of `amount`: an ISO 4217 currency code (e.g., "USD", "EUR") for money, or another
+unit such as "credits".
 
 ## CurrentModeUpdate
 
@@ -2696,7 +2990,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**currentModeId** *required*
+**currentModeId** `[SessionModeId](#sessionmodeid)` *required*
 
 The ID of the current mode
 
@@ -2726,7 +3020,7 @@ The new content after modification.
 
 **oldText** `string | null`
 
-The original content (None for new files).
+The original content (omitted or `null` for new files).
 
 **path** `string` *required*
 
@@ -2762,19 +3056,19 @@ Optional. Omitted and `null` are equivalent and mean no metadata.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**form**
+**form** `[ElicitationFormCapabilities](#elicitationformcapabilities) | null`
 
 Whether the client supports form-based elicitation.
 
 Optional. Omitted and `null` are equivalent and mean form support is not advertised.
-Supplying `\{\}` explicitly advertises form support.
+Supplying `{}` explicitly advertises form support.
 
-**url**
+**url** `[ElicitationUrlCapabilities](#elicitationurlcapabilities) | null`
 
 Whether the client supports URL-based elicitation.
 
 Optional. Omitted or `null` both mean the client does not advertise support.
-Supplying `\{\}` means the client supports URL-based elicitation.
+Supplying `{}` means the client supports URL-based elicitation.
 
 ## ElicitationContentValue
 
@@ -2806,7 +3100,7 @@ String array value accepted in elicitation response content.
 
 Form-based elicitation capabilities.
 
-Supplying `\{\}` means the client supports form-based elicitation.
+Supplying `{}` means the client supports form-based elicitation.
 
 **Type:** Object
 
@@ -2830,7 +3124,7 @@ Form-based elicitation mode where the client renders a form from the provided sc
 
 **Shared properties:**
 
-**requestedSchema** *required*
+**requestedSchema** `[ElicitationSchema](#elicitationschema)` *required*
 
 A JSON Schema describing the form fields to present to the user.
 
@@ -2842,11 +3136,11 @@ Tied to a session, optionally to a specific tool call within that session.
 
 **Properties**
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The session this elicitation is tied to.
 
-**toolCallId**
+**toolCallId** `[ToolCallId](#toolcallid) | null`
 
 Optional tool call within the session.
 
@@ -2860,7 +3154,7 @@ Tied to a specific JSON-RPC request outside of a session
 
 **Properties**
 
-**requestId** *required*
+**requestId** `[RequestId](#requestid)` *required*
 
 The request this elicitation is tied to.
 
@@ -2875,8 +3169,8 @@ Unique identifier for an elicitation.
 Property schema for elicitation form fields.
 
 Each variant corresponds to a JSON Schema `"type"` value.
-Single-select enums use the `String` variant with `enum` or `oneOf` set.
-Multi-select enums use the `Array` variant.
+Single-select enums use `type: "string"` with `enum` or `oneOf` set.
+Multi-select enums use `type: "array"`.
 
 **Type:** Union
 
@@ -2908,13 +3202,13 @@ Human-readable description.
 
 Optional. Omitted and `null` are equivalent and mean no description is provided.
 
-**enum**
+**enum** `"string"[] | null`
 
 Enum values for untitled single-select enums.
 Optional. Omitted and `null` are equivalent and mean no untitled single-select choices are
 declared by `enum`.
 
-**format**
+**format** `[StringFormat](#stringformat) | null`
 
 String format.
 
@@ -2936,7 +3230,7 @@ Optional. Omitted and `null` are equivalent and mean there is no minimum length 
 
 * Minimum: `0`
 
-**oneOf**
+**oneOf** `[EnumOption\[\]](#enumoption) | null`
 
 Titled enum options for titled single-select enums.
 Optional. Omitted and `null` are equivalent and mean no titled single-select choices are
@@ -3112,7 +3406,7 @@ Optional. Omitted and `null` are equivalent and mean no metadata.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**default**
+**default** `"string"[] | null`
 
 Default selected values.
 
@@ -3124,7 +3418,7 @@ Human-readable description.
 
 Optional. Omitted and `null` are equivalent and mean no description is provided.
 
-**items** *required*
+**items** `[MultiSelectItems](#multiselectitems)` *required*
 
 The items definition describing allowed values.
 
@@ -3162,7 +3456,7 @@ Values beginning with `_` are reserved for implementation-specific
 extensions. Unknown values that do not begin with `_` are reserved for
 future ACP variants.
 
-Clients that do not understand this property schema type should preserve
+Clients that do not understand this property schema type SHOULD preserve
 the raw schema when storing, replaying, proxying, or forwarding
 elicitation requests. They MUST NOT render it as a known input control.
 
@@ -3185,7 +3479,7 @@ Request-scoped elicitation, tied to a specific JSON-RPC request outside of a ses
 
 **Properties:**
 
-**requestId** *required*
+**requestId** `[RequestId](#requestid)` *required*
 
 The request this elicitation is tied to.
 
@@ -3218,11 +3512,11 @@ Optional. Omitted and `null` are equivalent and mean no schema description is pr
 
 **properties** `object`
 
-Property definitions (must be primitive types).
+Property definitions (MUST be primitive types).
 
 * Default: `{}`
 
-**required**
+**required** `"string"[] | null`
 
 List of required property names.
 
@@ -3234,7 +3528,7 @@ Optional title for the schema.
 
 Optional. Omitted and `null` are equivalent and mean no title is provided.
 
-**type**
+**type** `[ElicitationSchemaType](#elicitationschematype)`
 
 Type discriminator. Always `"object"`.
 
@@ -3254,7 +3548,7 @@ Object schema type.
 
 Session-scoped elicitation, optionally tied to a specific tool call.
 
-When `tool_call_id` is set, the elicitation is tied to a specific tool call.
+When `toolCallId` is set, the elicitation is tied to a specific tool call.
 This is useful when an agent receives an elicitation from an MCP server
 during a tool call and needs to redirect it to the user.
 
@@ -3262,11 +3556,11 @@ during a tool call and needs to redirect it to the user.
 
 **Properties:**
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The session this elicitation is tied to.
 
-**toolCallId**
+**toolCallId** `[ToolCallId](#toolcallid) | null`
 
 Optional tool call within the session.
 
@@ -3277,7 +3571,7 @@ session without a specific tool call.
 
 URL-based elicitation capabilities.
 
-Supplying `\{\}` means the client supports URL-based elicitation.
+Supplying `{}` means the client supports URL-based elicitation.
 
 **Type:** Object
 
@@ -3301,7 +3595,7 @@ URL-based elicitation mode where the client directs the user to a URL.
 
 **Shared properties:**
 
-**elicitationId** *required*
+**elicitationId** `[ElicitationId](#elicitationid)` *required*
 
 The unique identifier for this elicitation.
 
@@ -3319,11 +3613,11 @@ Tied to a session, optionally to a specific tool call within that session.
 
 **Properties**
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 The session this elicitation is tied to.
 
-**toolCallId**
+**toolCallId** `[ToolCallId](#toolcallid) | null`
 
 Optional tool call within the session.
 
@@ -3337,7 +3631,7 @@ Tied to a specific JSON-RPC request outside of a session
 
 **Properties**
 
-**requestId** *required*
+**requestId** `[RequestId](#requestid)` *required*
 
 The request this elicitation is tied to.
 
@@ -3357,11 +3651,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**annotations**
+**annotations** `[Annotations](#annotations) | null`
 
 Optional annotations that help clients decide how to display or route this content.
 
-**resource** *required*
+**resource** `[EmbeddedResourceResource](#embeddedresourceresource)` *required*
 
 Embedded resource payload, either text or binary data.
 
@@ -3492,12 +3786,12 @@ See protocol docs: [JSON-RPC Error Object](https://www.jsonrpc.org/specification
 
 **Properties:**
 
-**code** *required*
+**code** `[ErrorCode](#errorcode)` *required*
 
-A number indicating the error type that occurred. This must be an integer as
+A number indicating the error type that occurred. This MUST be an integer as
 defined in the JSON-RPC specification.
 
-**data** `object`
+**data** `any`
 
 Optional primitive or structured value that contains additional information
 about the error. This may include debugging information or context-specific
@@ -3505,15 +3799,16 @@ details.
 
 **message** `string` *required*
 
-A string providing a short description of the error. The message should be
+A string providing a short description of the error. The message SHOULD be
 limited to a concise single sentence.
 
 ## ErrorCode
 
 Predefined error codes for common JSON-RPC and ACP-specific errors.
 
-These codes follow the JSON-RPC 2.0 specification for standard errors
-and use the reserved range (-32000 to -32099) for protocol-specific errors.
+Standard errors use the JSON-RPC 2.0 codes. ACP-specific errors use the JSON-RPC
+server-error range (-32000 to -32099), and request cancellation uses -32800 from the
+range LSP reserves (-32899 to -32800).
 
 **Type:** Union
 
@@ -3536,8 +3831,7 @@ the server while parsing the JSON text.
 
 **-32603** `int32`
 
-**Internal error**: Internal JSON-RPC error. Reserved for
-implementation-defined server errors.
+**Internal error**: Internal JSON-RPC error.
 
 **-32800** `int32`
 
@@ -3552,15 +3846,31 @@ can be performed.
 
 **-32002** `int32`
 
-**Resource not found**: A given resource, such as a file, was not found.
+**Resource not found**: A given resource, such as a session or file, was not
+found.
 
 **Other** `int32`
 
 Other undefined error code.
 
+## ErrorStopReason
+
+Details of a failure that ended a child's foreground work.
+
+**Type:** Object
+
+**Properties:**
+
+**error** `[Error](#error) | null`
+
+The failure, as a JSON-RPC error object.
+
+Optional. Omitted or `null` both mean the agent is not reporting failure details.
+Agents SHOULD include it.
+
 ## ExtNotification
 
-Allows the Agent to send an arbitrary notification that is not part of the ACP spec.
+Allows either side to send an arbitrary notification that is not part of the ACP spec.
 Extension notifications provide a way to send one-way messages for custom functionality
 while maintaining protocol compatibility.
 
@@ -3576,7 +3886,7 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 
 ## ExtResponse
 
-Allows for sending an arbitrary response to an `ExtRequest` that is not part of the ACP spec.
+Allows for sending an arbitrary response to an extension request that is not part of the ACP spec.
 Extension methods provide a way to add custom functionality while maintaining
 protocol compatibility.
 
@@ -3586,7 +3896,7 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 
 File system capabilities that a client may support.
 
-See protocol docs: [FileSystem](https://agentclientprotocol.com/protocol/v1/initialization.md#filesystem)
+See protocol docs: [FileSystem](https://agentclientprotocol.com/protocol/v1/initialization.md#file-system)
 
 **Type:** Object
 
@@ -3636,6 +3946,121 @@ The name of the HTTP header.
 
 The value to set for the HTTP header.
 
+## IdleStateUpdate
+
+Foreground work is not in progress. The parent can give the child more work.
+
+An omitted or `null` `stopReason` means not reported.
+
+**Type:** Union
+
+**Shared properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP for additional metadata.
+Implementations MUST NOT make assumptions about values at these keys.
+Optional. Omitted and `null` mean no metadata for this state snapshot.
+
+**stopReason** `string | null`
+
+Why foreground work stopped. The value selects one of this type's variants, which may add fields of their own.
+
+Optional. Omitted or `null` both mean the agent is not reporting a stop reason.
+
+See protocol docs: [Work state](https://agentclientprotocol.com/protocol/v1/subagents.md#work-state)
+
+**Variants:**
+
+**end\_turn** `object`
+
+The work ended successfully.
+
+**Properties**
+
+**stopReason** `string` *required*
+
+The discriminator value. Must be `"end_turn"`.
+
+**max\_tokens** `object`
+
+The work ended because the agent reached the maximum number of tokens.
+
+**Properties**
+
+**stopReason** `string` *required*
+
+The discriminator value. Must be `"max_tokens"`.
+
+**max\_turn\_requests** `object`
+
+The work ended because the agent reached the maximum number of allowed
+agent requests.
+
+**Properties**
+
+**stopReason** `string` *required*
+
+The discriminator value. Must be `"max_turn_requests"`.
+
+**refusal** `object`
+
+The work ended because the agent refused to continue.
+
+**Properties**
+
+**stopReason** `string` *required*
+
+The discriminator value. Must be `"refusal"`.
+
+**cancelled** `object`
+
+The work was cancelled.
+
+**Properties**
+
+**stopReason** `string` *required*
+
+The discriminator value. Must be `"cancelled"`.
+
+**error** `object`
+
+The work ended because something failed.
+
+**Properties**
+
+**error** `[Error](#error) | null`
+
+The failure, as a JSON-RPC error object.
+
+Optional. Omitted or `null` both mean the agent is not reporting failure details.
+Agents SHOULD include it.
+
+**stopReason** `string` *required*
+
+The discriminator value. Must be `"error"`.
+
+**other** `object`
+
+Custom or future stop reason.
+
+Values beginning with `_` are reserved for implementation-specific
+extensions. Other unknown values are reserved for future ACP variants.
+
+**Properties**
+
+**stopReason** `string` *required*
+
+Unrecognized stop reason.
+
+**none** `object`
+
+No stop reason: `stopReason` is omitted or `null`.
+
+**Properties**
+
+**stopReason** `null`
+
 ## ImageContent
 
 An image provided to or from an LLM.
@@ -3652,7 +4077,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**annotations**
+**annotations** `[Annotations](#annotations) | null`
 
 Optional annotations that help clients decide how to display or route this content.
 
@@ -3689,14 +4114,14 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 **name** `string` *required*
 
 Intended for programmatic or logical use, but can be used as a display
-name fallback if title isn’t present.
+name fallback if title isn't present.
 
 **title** `string | null`
 
-Intended for UI and end-user contexts — optimized to be human-readable
+Intended for UI and end-user contexts and optimized to be human-readable
 and easily understood.
 
-If not provided, the name should be used for display.
+If not provided, the name SHOULD be used for display.
 
 **version** `string` *required*
 
@@ -3755,7 +4180,7 @@ Optional. Omitted and `null` are equivalent and mean no title is provided.
 
 Logout capabilities supported by the agent.
 
-Supplying `\{\}` means the agent supports the logout method.
+Supplying `{}` means the agent supports the logout method.
 
 **Type:** Object
 
@@ -3787,13 +4212,13 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 
 **http** `boolean`
 
-Agent supports `McpServer::Http`.
+Agent supports `http` MCP servers.
 
 * Default: `false`
 
 **sse** `boolean`
 
-Agent supports `McpServer::Sse`.
+Agent supports `sse` MCP servers.
 
 * Default: `false`
 
@@ -3812,7 +4237,7 @@ See protocol docs: [MCP Servers](https://agentclientprotocol.com/protocol/v1/ses
 
 HTTP transport configuration
 
-Only available when the Agent capabilities indicate `mcp_capabilities.http` is `true`.
+Only available when the Agent capabilities indicate `mcpCapabilities.http` is `true`.
 
 **Properties**
 
@@ -3824,7 +4249,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**headers** *required*
+**headers** `[HttpHeader\[\]](#httpheader)` *required*
 
 HTTP headers to set when making requests to the MCP server.
 
@@ -3844,7 +4269,7 @@ URL to the MCP server.
 
 SSE transport configuration
 
-Only available when the Agent capabilities indicate `mcp_capabilities.sse` is `true`.
+Only available when the Agent capabilities indicate `mcpCapabilities.sse` is `true`.
 
 **Properties**
 
@@ -3856,7 +4281,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**headers** *required*
+**headers** `[HttpHeader\[\]](#httpheader)` *required*
 
 HTTP headers to set when making requests to the MCP server.
 
@@ -3888,7 +4313,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**args** *required*
+**args** `"string"[]` *required*
 
 Command-line arguments to pass to the MCP server.
 
@@ -3896,7 +4321,7 @@ Command-line arguments to pass to the MCP server.
 
 Absolute path to the MCP server executable.
 
-**env** *required*
+**env** `[EnvVariable\[\]](#envvariable)` *required*
 
 Environment variables to set when launching the MCP server.
 
@@ -3920,7 +4345,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**headers** *required*
+**headers** `[HttpHeader\[\]](#httpheader)` *required*
 
 HTTP headers to set when making requests to the MCP server.
 
@@ -3948,7 +4373,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**headers** *required*
+**headers** `[HttpHeader\[\]](#httpheader)` *required*
 
 HTTP headers to set when making requests to the MCP server.
 
@@ -3976,7 +4401,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**args** *required*
+**args** `"string"[]` *required*
 
 Command-line arguments to pass to the MCP server.
 
@@ -3984,7 +4409,7 @@ Command-line arguments to pass to the MCP server.
 
 Absolute path to the MCP server executable.
 
-**env** *required*
+**env** `[EnvVariable\[\]](#envvariable)` *required*
 
 Environment variables to set when launching the MCP server.
 
@@ -4020,7 +4445,7 @@ Optional. Omitted and `null` are equivalent and mean no metadata.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**enum** *required*
+**enum** `"string"[]` *required*
 
 Allowed enum values.
 
@@ -4046,6 +4471,8 @@ future ACP variants.
 
 Titled multi-select items with human-readable labels.
 
+As in MCP, titled items omit `type` and are identified by `anyOf`.
+
 **Properties**
 
 **\_meta** `object | null`
@@ -4058,7 +4485,7 @@ Optional. Omitted and `null` are equivalent and mean no metadata.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**anyOf** *required*
+**anyOf** `[EnumOption\[\]](#enumoption)` *required*
 
 Titled enum options.
 
@@ -4080,7 +4507,7 @@ Optional. Omitted and `null` are equivalent and mean no metadata.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**default**
+**default** `"string"[] | null`
 
 Default selected values.
 
@@ -4092,7 +4519,7 @@ Human-readable description.
 
 Optional. Omitted and `null` are equivalent and mean no description is provided.
 
-**items** *required*
+**items** `[MultiSelectItems](#multiselectitems)` *required*
 
 The items definition describing allowed values.
 
@@ -4125,7 +4552,7 @@ Fire-and-forget information for the user.
 Notices are live events rather than session history. Agents must not rely on
 a notice being received, displayed, or seen by the user.
 Agents MUST only send notices when the Client advertised
-`ClientSessionCapabilities::notices`. Otherwise, Agents may use an agent
+the `session.notices` Client capability. Otherwise, Agents may use an agent
 message when the information should still be surfaced to the user.
 
 See RFD: [Session Notices](https://agentclientprotocol.com/rfds/session-notices.md)
@@ -4146,7 +4573,7 @@ Optional plain-text detail or guidance.
 
 Omitted and `null` are equivalent and mean no description was supplied.
 
-**severity** *required*
+**severity** `[NoticeSeverity](#noticeseverity)` *required*
 
 Presentation severity hint.
 
@@ -4251,7 +4678,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**kind** *required*
+**kind** `[PermissionOptionKind](#permissionoptionkind)` *required*
 
 Hint about the nature of this permission option.
 
@@ -4259,7 +4686,7 @@ Hint about the nature of this permission option.
 
 Human-readable label to display to the user.
 
-**optionId** *required*
+**optionId** `[PermissionOptionId](#permissionoptionid)` *required*
 
 Unique identifier for this permission option.
 
@@ -4295,11 +4722,7 @@ Reject this operation and remember the choice.
 
 ## Plan
 
-An execution plan for accomplishing complex tasks.
-
-Plans consist of multiple entries representing individual tasks or goals.
-Agents report plans to clients to provide visibility into their execution strategy.
-Plans can evolve during execution as the agent discovers new requirements or completes tasks.
+A checklist sent with the `plan` session update.
 
 See protocol docs: [Agent Plan](https://agentclientprotocol.com/protocol/v1/agent-plan.md)
 
@@ -4315,12 +4738,28 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**entries** *required*
+**entries** `[PlanEntry\[\]](#planentry)` *required*
 
 The list of tasks to be accomplished.
 
-When updating a plan, the agent must send a complete list of all entries
-with their current status. The client replaces the entire plan with each update.
+The Agent MUST send all entries with their current status.
+The Client MUST replace the entire checklist with each update.
+
+## PlanCapabilities
+
+Capabilities for receiving `plan_update` and `plan_removed` session updates.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
 ## PlanEntry
 
@@ -4346,12 +4785,12 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 
 Human-readable description of what this task aims to accomplish.
 
-**priority** *required*
+**priority** `[PlanEntryPriority](#planentrypriority)` *required*
 
 The relative importance of this task.
 Used to indicate which tasks are most critical to the overall goal.
 
-**status** *required*
+**status** `[PlanEntryStatus](#planentrystatus)` *required*
 
 Current execution status of this task.
 
@@ -4398,12 +4837,186 @@ The task is currently being worked on.
 
 The task has been successfully completed.
 
+## PlanId
+
+Unique identifier for a plan within a session.
+
+**Type:** `string`
+
+## PlanItems
+
+A plan represented as structured entries.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**entries** `[PlanEntry\[\]](#planentry)` *required*
+
+The list of tasks to be accomplished.
+
+The Agent MUST send all entries with their current status.
+The Client MUST replace the checklist with this `planId` on each update.
+
+**planId** `[PlanId](#planid)` *required*
+
+The plan ID to update.
+
+## PlanMarkdown
+
+A plan represented as Markdown.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**content** `string` *required*
+
+The complete plan as Markdown, not just the text that changed.
+
+**path** `string | null`
+
+The absolute path of the file that holds this plan.
+
+Omitted and `null` both mean the plan has no file. A supplied path MUST
+be absolute. `content` is the plan to display whether or not `path` is set.
+Clients can use `path` to open the file.
+
+**planId** `[PlanId](#planid)` *required*
+
+The plan ID to update.
+
+## PlanRemoved
+
+Removal notice for a plan identified by ID.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**planId** `[PlanId](#planid)` *required*
+
+The plan ID to remove. Clients MUST ignore a removal for an unknown ID.
+
+## PlanUpdate
+
+A content update for a plan identified by ID.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**plan** `[PlanUpdateContent](#planupdatecontent)` *required*
+
+Replaces the whole plan with this `planId`, even if its `type` changes.
+
+## PlanUpdateContent
+
+Updated content for a plan.
+
+**Type:** Union
+
+**items** `object`
+
+Structured plan entries.
+
+**Properties**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**entries** `[PlanEntry\[\]](#planentry)` *required*
+
+The list of tasks to be accomplished.
+
+The Agent MUST send all entries with their current status.
+The Client MUST replace the checklist with this `planId` on each update.
+
+**planId** `[PlanId](#planid)` *required*
+
+The plan ID to update.
+
+**type** `string` *required*
+
+The discriminator value. Must be `"items"`.
+
+**markdown** `object`
+
+The complete plan as Markdown.
+
+**Properties**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**content** `string` *required*
+
+The complete plan as Markdown, not just the text that changed.
+
+**path** `string | null`
+
+The absolute path of the file that holds this plan.
+
+Omitted and `null` both mean the plan has no file. A supplied path MUST
+be absolute. `content` is the plan to display whether or not `path` is set.
+Clients can use `path` to open the file.
+
+**planId** `[PlanId](#planid)` *required*
+
+The plan ID to update.
+
+**type** `string` *required*
+
+The discriminator value. Must be `"markdown"`.
+
 ## PromptCapabilities
 
 Prompt capabilities supported by the agent in `session/prompt` requests.
 
-Baseline agent functionality requires support for `ContentBlock::Text`
-and `ContentBlock::ResourceLink` in prompt requests.
+Baseline agent functionality requires support for `text`
+and `resource_link` content blocks in prompt requests.
 
 Other variants must be explicitly opted in to.
 Capabilities for different types of content in prompt requests.
@@ -4427,7 +5040,7 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 
 **audio** `boolean`
 
-Agent supports `ContentBlock::Audio`.
+Agent supports `audio` content blocks.
 
 * Default: `false`
 
@@ -4435,14 +5048,14 @@ Agent supports `ContentBlock::Audio`.
 
 Agent supports embedded context in `session/prompt` requests.
 
-When enabled, the Client is allowed to include `ContentBlock::Resource`
+When enabled, the Client is allowed to include `resource` content blocks
 in prompt requests for pieces of context that are referenced in the message.
 
 * Default: `false`
 
 **image** `boolean`
 
-Agent supports `ContentBlock::Image`.
+Agent supports `image` content blocks.
 
 * Default: `false`
 
@@ -4498,7 +5111,7 @@ The prompt turn was cancelled before the user responded.
 
 When a client sends a `session/cancel` notification to cancel an ongoing
 prompt turn, it MUST respond to all pending `session/request_permission`
-requests with this `Cancelled` outcome.
+requests with this `cancelled` outcome.
 
 See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v1/prompt-turn.md#cancellation)
 
@@ -4522,13 +5135,27 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**optionId** *required*
+**optionId** `[PermissionOptionId](#permissionoptionid)` *required*
 
 The ID of the option the user selected.
 
 **outcome** `string` *required*
 
 The discriminator value. Must be `"selected"`.
+
+## RequiresActionStateUpdate
+
+Foreground work is blocked on user action.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP for additional metadata. Implementations
+MUST NOT make assumptions about values at these keys. Optional. Omitted and
+`null` mean no metadata for this state snapshot.
 
 ## ResourceLink
 
@@ -4546,7 +5173,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**annotations**
+**annotations** `[Annotations](#annotations) | null`
 
 Optional annotations that help clients decide how to display or route this content.
 
@@ -4588,6 +5215,20 @@ The assistant side of a conversation.
 
 The user side of a conversation.
 
+## RunningStateUpdate
+
+Foreground work is in progress.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP for additional metadata. Implementations
+MUST NOT make assumptions about values at these keys. Optional. Omitted and
+`null` mean no metadata for this state snapshot.
+
 ## SelectedPermissionOutcome
 
 The user selected one of the provided options.
@@ -4604,7 +5245,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**optionId** *required*
+**optionId** `[PermissionOptionId](#permissionoptionid)` *required*
 
 The ID of the option the user selected.
 
@@ -4612,10 +5253,28 @@ The ID of the option the user selected.
 
 Capabilities for additional session directories support.
 
-Supplying `\{\}` means the agent supports the `additionalDirectories` field on
+Supplying `{}` means the agent supports the `additionalDirectories` field on
 supported session lifecycle requests. Agents that also support
 `session/list` may return `SessionInfo.additionalDirectories` to report the
 complete ordered additional-root list associated with a listed session.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+## SessionCancelCapabilities
+
+Capability to cancel work in a subagent session without ending that session.
+
+Supplying `{}` advertises support. An omitted or `null` `cancel` does not.
 
 **Type:** Object
 
@@ -4637,7 +5296,7 @@ As a baseline, all Agents **MUST** support `session/new`, `session/prompt`, `ses
 
 Optionally, they **MAY** support other session methods and notifications by specifying additional capabilities.
 
-Note: `session/load` is still handled by the top-level `load_session` capability. This will be unified in future versions of the protocol.
+Note: `session/load` is still handled by the top-level `loadSession` capability. This will be unified in future versions of the protocol.
 
 See protocol docs: [Session Capabilities](https://agentclientprotocol.com/protocol/v1/initialization.md#session-capabilities)
 
@@ -4653,51 +5312,58 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**additionalDirectories**
+**additionalDirectories** `[SessionAdditionalDirectoriesCapabilities](#sessionadditionaldirectoriescapabilities) | null`
 
 Whether the agent supports `additionalDirectories` on supported session lifecycle requests.
 
 Optional. Omitted or `null` both mean the agent does not advertise support.
-Supplying `\{\}` means the agent supports `additionalDirectories` on
+Supplying `{}` means the agent supports `additionalDirectories` on
 supported session lifecycle requests.
 
 Agents that also support `session/list` may return
 `SessionInfo.additionalDirectories` to report the complete ordered
 additional-root list associated with a listed session.
 
-**close**
+**close** `[SessionCloseCapabilities](#sessionclosecapabilities) | null`
 
 Whether the agent supports `session/close`.
 
 Optional. Omitted or `null` both mean the agent does not advertise support.
-Supplying `\{\}` means the agent supports closing sessions.
+Supplying `{}` means the agent supports closing sessions.
 
-**delete**
+**delete** `[SessionDeleteCapabilities](#sessiondeletecapabilities) | null`
 
 Whether the agent supports `session/delete`.
 
 Optional. Omitted or `null` both mean the agent does not advertise support.
-Supplying `\{\}` means the agent supports deleting sessions from `session/list`.
+Supplying `{}` means the agent supports deleting sessions from `session/list`.
 
-**list**
+**list** `[SessionListCapabilities](#sessionlistcapabilities) | null`
 
 Whether the agent supports `session/list`.
 
 Optional. Omitted or `null` both mean the agent does not advertise support.
-Supplying `\{\}` means the agent supports listing sessions.
+Supplying `{}` means the agent supports listing sessions.
 
-**resume**
+**resume** `[SessionResumeCapabilities](#sessionresumecapabilities) | null`
 
 Whether the agent supports `session/resume`.
 
 Optional. Omitted or `null` both mean the agent does not advertise support.
-Supplying `\{\}` means the agent supports resuming sessions.
+Supplying `{}` means the agent supports resuming sessions.
+
+**systemPrompt** `[SessionSystemPromptCapabilities](#sessionsystempromptcapabilities) | null`
+
+Whether the agent supports `systemPrompt` on session lifecycle requests.
+
+Optional. Omitted or `null` both mean the agent does not advertise support.
+Supplying `{}` means the agent supports `systemPrompt` in `append` mode.
 
 ## SessionCloseCapabilities
 
 Capabilities for the `session/close` method.
 
-Supplying `\{\}` means the agent supports closing sessions.
+Supplying `{}` means the agent supports closing sessions.
 
 **Type:** Object
 
@@ -4751,7 +5417,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**category**
+**category** `[SessionConfigOptionCategory](#sessionconfigoptioncategory) | null`
 
 Optional semantic category for this option (UX only).
 
@@ -4759,7 +5425,7 @@ Optional semantic category for this option (UX only).
 
 Optional description for the Client to display to the user.
 
-**id** *required*
+**id** `[SessionConfigId](#sessionconfigid)` *required*
 
 Unique identifier for the configuration option.
 
@@ -4775,11 +5441,11 @@ Single-value selector (dropdown).
 
 **Properties**
 
-**currentValue** *required*
+**currentValue** `[SessionConfigValueId](#sessionconfigvalueid)` *required*
 
 The currently selected value.
 
-**options** *required*
+**options** `[SessionConfigSelectOptions](#sessionconfigselectoptions)` *required*
 
 The set of selectable options.
 
@@ -4827,6 +5493,10 @@ Model selector.
 
 Model-related configuration parameter.
 
+**speed** `string`
+
+Response speed selector, such as a fast mode toggle.
+
 **thought\_level** `string`
 
 Thought/reasoning level selector.
@@ -4851,12 +5521,12 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**boolean**
+**boolean** `[BooleanConfigOptionCapabilities](#booleanconfigoptioncapabilities) | null`
 
 Whether the client supports boolean session configuration options.
 
 Optional. Omitted or `null` both mean the client does not advertise support.
-Supplying `\{\}` means agents may include `type: "boolean"` entries in
+Supplying `{}` means agents may include `type: "boolean"` entries in
 `configOptions`, and the client may send `session/set_config_option`
 requests with `type: "boolean"` and a boolean `value`.
 
@@ -4868,11 +5538,11 @@ A single-value selector (dropdown) session configuration option payload.
 
 **Properties:**
 
-**currentValue** *required*
+**currentValue** `[SessionConfigValueId](#sessionconfigvalueid)` *required*
 
 The currently selected value.
 
-**options** *required*
+**options** `[SessionConfigSelectOptions](#sessionconfigselectoptions)` *required*
 
 The set of selectable options.
 
@@ -4892,7 +5562,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**group** *required*
+**group** `[SessionConfigGroupId](#sessionconfiggroupid)` *required*
 
 Unique identifier for this group.
 
@@ -4900,7 +5570,7 @@ Unique identifier for this group.
 
 Human-readable label for this group.
 
-**options** *required*
+**options** `[SessionConfigSelectOption\[\]](#sessionconfigselectoption)` *required*
 
 The set of option values in this group.
 
@@ -4928,7 +5598,7 @@ Optional description for this option value.
 
 Human-readable label for this option value.
 
-**value** *required*
+**value** `[SessionConfigValueId](#sessionconfigvalueid)` *required*
 
 Unique identifier for this option value.
 
@@ -4956,7 +5626,7 @@ Unique identifier for a session configuration option value.
 
 Capabilities for the `session/delete` method.
 
-Supplying `\{\}` means the agent supports deleting sessions from `session/list`.
+Supplying `{}` means the agent supports deleting sessions from `session/list`.
 
 **Type:** Object
 
@@ -4974,8 +5644,8 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 
 A unique identifier for a conversation session between a client and agent.
 
-Sessions maintain their own context, conversation history, and state,
-allowing multiple independent interactions with the same agent.
+Each session has its own context, conversation history, and state, so one
+agent can run several independent sessions.
 
 See protocol docs: [Session ID](https://agentclientprotocol.com/protocol/v1/session-setup.md#session-id)
 
@@ -4997,9 +5667,9 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**additionalDirectories**
+**additionalDirectories** `"string"[]`
 
-Additional workspace roots reported for this session. Each path must be absolute.
+Additional workspace roots reported for this session. Each path MUST be absolute.
 
 When present, this is the complete ordered additional-root list reported
 by the Agent. Omitted and empty values are equivalent: the response
@@ -5009,7 +5679,7 @@ reports no additional roots.
 
 The working directory for this session. Must be an absolute path.
 
-**sessionId** *required*
+**sessionId** `[SessionId](#sessionid)` *required*
 
 Unique identifier for the session
 
@@ -5026,7 +5696,7 @@ ISO 8601 timestamp of last activity
 Update to session metadata. All fields are optional to support partial updates.
 
 Agents send this notification to update session information like title or custom metadata.
-This allows clients to display dynamic session names and track session state changes.
+Clients can use it to keep session titles and state current.
 
 **Type:** Object
 
@@ -5052,7 +5722,7 @@ ISO 8601 timestamp of last activity. Set to null to clear.
 
 Capabilities for the `session/list` method.
 
-Supplying `\{\}` means the agent supports listing sessions.
+Supplying `{}` means the agent supports listing sessions.
 
 **Type:** Object
 
@@ -5065,6 +5735,82 @@ metadata to their interactions. Implementations MUST NOT make assumptions about 
 these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+## SessionMessage
+
+An upsert for an inter-session message.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+Omitted leaves metadata unchanged. `null` removes it.
+
+Implementations MUST NOT make assumptions about values in `_meta`.
+
+**content** `[ContentBlock\[\]](#contentblock) | null`
+
+Omitted leaves content unchanged. `null` or `[]` clears it.
+A non-empty array replaces all content.
+
+**messageId** `[MessageId](#messageid)` *required*
+
+Identifier of this message within the enclosing session's transcript.
+
+**recipientMessageId** `[MessageId](#messageid) | null`
+
+On an outgoing view, the `messageId` of the same message's incoming view in the
+recipient's transcript.
+
+Omitted leaves the stored value unchanged. `null` clears it. A value replaces it. It can arrive
+after the message starts streaming.
+
+**recipientSessionId** `[SessionId](#sessionid) | null`
+
+The receiving session.
+
+Omitted leaves the stored value unchanged. `null` clears it. A value replaces it.
+
+**senderMessageId** `[MessageId](#messageid) | null`
+
+On an incoming view, the `messageId` of the same message's outgoing view in the
+sender's transcript.
+
+Omitted leaves the stored value unchanged. `null` clears it. A value replaces it. It can arrive
+after the message starts streaming.
+
+**senderSessionId** `[SessionId](#sessionid) | null`
+
+The sending session.
+
+Omitted leaves the stored value unchanged. `null` clears it. A value replaces it.
+
+## SessionMessageChunk
+
+A streamed content block of an inter-session message.
+
+A chunk carries only content. The message's participants and references come from
+`session_message` upserts, which can arrive before, between, or after its chunks.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+Optional and nullable chunk-scoped metadata. Omitted or `null` means none.
+
+Implementations MUST NOT make assumptions about values in `_meta`.
+
+**content** `[ContentBlock](#contentblock)` *required*
+
+A single content block appended to the message.
+
+**messageId** `[MessageId](#messageid)` *required*
+
+Identifier of this message within the enclosing session's transcript.
 
 ## SessionMode
 
@@ -5088,7 +5834,7 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 
 Optional human-readable details shown with this protocol object.
 
-**id** *required*
+**id** `[SessionModeId](#sessionmodeid)` *required*
 
 Stable identifier used to refer to this protocol object in later messages.
 
@@ -5118,19 +5864,116 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**availableModes** *required*
+**availableModes** `[SessionMode\[\]](#sessionmode)` *required*
 
 The set of modes that the Agent can operate in
 
-**currentModeId** *required*
+**currentModeId** `[SessionModeId](#sessionmodeid)` *required*
 
 The current mode the Agent is in.
+
+## SessionReference
+
+A display-only reference to another session that this tool call operates on,
+such as a subagent it created, delegated to, or is waiting on.
+
+The referenced session must already be known to the Client through ordinary
+session setup or a `subagent_update` announcement. The reference does not
+establish ownership, grant any Client-initiated controls, or report that the
+referenced session received or finished any work.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**sessionId** `[SessionId](#sessionid)` *required*
+
+The referenced session.
 
 ## SessionResumeCapabilities
 
 Capabilities for the `session/resume` method.
 
-Supplying `\{\}` means the agent supports resuming sessions.
+Supplying `{}` means the agent supports resuming sessions.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+## SessionSystemPromptCapabilities
+
+Capabilities for client-provided system prompts.
+
+Supplying `{}` means the agent supports `systemPrompt` on session lifecycle
+requests in `append` mode.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**mode** `[SessionSystemPromptModeCapabilities](#sessionsystempromptmodecapabilities) | null`
+
+Delivery modes the agent supports in addition to `append`.
+
+Optional. Omitted or `null` both mean the agent supports only `append`.
+
+## SessionSystemPromptModeCapabilities
+
+System prompt delivery modes the agent supports in addition to `append`.
+
+`append` has no entry because every agent advertising
+`sessionCapabilities.systemPrompt` supports it.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**override** `[SessionSystemPromptOverrideCapabilities](#sessionsystempromptoverridecapabilities) | null`
+
+Whether the agent supports `override` mode.
+
+Optional. Omitted or `null` both mean the agent does not advertise support.
+Supplying `{}` means the agent supports replacing its built-in default
+instructions with the client-provided system prompt.
+
+## SessionSystemPromptOverrideCapabilities
+
+Capabilities for the `override` system prompt mode.
+
+Supplying `{}` means the agent supports replacing its built-in default
+instructions with the client-provided system prompt.
 
 **Type:** Object
 
@@ -5168,11 +6011,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**content** *required*
+**content** `[ContentBlock](#contentblock)` *required*
 
 A single item of content
 
-**messageId**
+**messageId** `[MessageId](#messageid) | null`
 
 A unique identifier for the message this chunk belongs to.
 
@@ -5197,11 +6040,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**content** *required*
+**content** `[ContentBlock](#contentblock)` *required*
 
 A single item of content
 
-**messageId**
+**messageId** `[MessageId](#messageid) | null`
 
 A unique identifier for the message this chunk belongs to.
 
@@ -5226,11 +6069,11 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**content** *required*
+**content** `[ContentBlock](#contentblock)` *required*
 
 A single item of content
 
-**messageId**
+**messageId** `[MessageId](#messageid) | null`
 
 A unique identifier for the message this chunk belongs to.
 
@@ -5255,16 +6098,16 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**content**
+**content** `[ToolCallContent\[\]](#toolcallcontent)`
 
 Content produced by the tool call.
 
-**kind**
+**kind** `[ToolKind](#toolkind)`
 
 The category of tool being invoked.
 Helps clients choose appropriate icons and UI treatment.
 
-**locations**
+**locations** `[ToolCallLocation\[\]](#toolcalllocation)`
 
 File locations affected by this tool call.
 Enables "follow-along" features in clients.
@@ -5276,11 +6119,11 @@ Programmatic name of the tool being invoked.
 This field is optional. Omitting it or sending `null` both mean that no
 tool name is available.
 
-**rawInput** `object`
+**rawInput** `any`
 
 Raw input parameters sent to the tool.
 
-**rawOutput** `object`
+**rawOutput** `any`
 
 Raw output returned by the tool.
 
@@ -5288,7 +6131,7 @@ Raw output returned by the tool.
 
 The discriminator value. Must be `"tool_call"`.
 
-**status**
+**status** `[ToolCallStatus](#toolcallstatus)`
 
 Current execution status of the tool call.
 
@@ -5296,7 +6139,7 @@ Current execution status of the tool call.
 
 Human-readable title describing what the tool is doing.
 
-**toolCallId** *required*
+**toolCallId** `[ToolCallId](#toolcallid)` *required*
 
 Unique identifier for this tool call within the session.
 
@@ -5314,15 +6157,15 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**content**
+**content** `[ToolCallContent\[\]](#toolcallcontent) | null`
 
 Replace the content collection.
 
-**kind**
+**kind** `[ToolKind](#toolkind) | null`
 
 Update the tool kind.
 
-**locations**
+**locations** `[ToolCallLocation\[\]](#toolcalllocation) | null`
 
 Replace the locations collection.
 
@@ -5333,11 +6176,11 @@ Update the programmatic name of the tool being invoked.
 This field is optional. Omitting it or sending `null` both mean that
 the existing name is left unchanged.
 
-**rawInput** `object`
+**rawInput** `any`
 
 Update the raw input.
 
-**rawOutput** `object`
+**rawOutput** `any`
 
 Update the raw output.
 
@@ -5345,7 +6188,7 @@ Update the raw output.
 
 The discriminator value. Must be `"tool_call_update"`.
 
-**status**
+**status** `[ToolCallStatus](#toolcallstatus) | null`
 
 Update the execution status.
 
@@ -5353,7 +6196,7 @@ Update the execution status.
 
 Update the human-readable title.
 
-**toolCallId** *required*
+**toolCallId** `[ToolCallId](#toolcallid)` *required*
 
 The ID of the tool call being updated.
 
@@ -5372,16 +6215,62 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**entries** *required*
+**entries** `[PlanEntry\[\]](#planentry)` *required*
 
 The list of tasks to be accomplished.
 
-When updating a plan, the agent must send a complete list of all entries
-with their current status. The client replaces the entire plan with each update.
+The Agent MUST send all entries with their current status.
+The Client MUST replace the entire checklist with each update.
 
 **sessionUpdate** `string` *required*
 
 The discriminator value. Must be `"plan"`.
+
+**plan\_update** `object`
+
+Replaces the plan with this ID. Agents MUST NOT send this update unless
+the Client advertised `plan`.
+
+**Properties**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**plan** `[PlanUpdateContent](#planupdatecontent)` *required*
+
+Replaces the whole plan with this `planId`, even if its `type` changes.
+
+**sessionUpdate** `string` *required*
+
+The discriminator value. Must be `"plan_update"`.
+
+**plan\_removed** `object`
+
+Removes the plan with this ID. Agents MUST NOT send this update unless
+the Client advertised `plan`.
+
+**Properties**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**planId** `[PlanId](#planid)` *required*
+
+The plan ID to remove. Clients MUST ignore a removal for an unknown ID.
+
+**sessionUpdate** `string` *required*
+
+The discriminator value. Must be `"plan_removed"`.
 
 **available\_commands\_update** `object`
 
@@ -5397,7 +6286,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**availableCommands** *required*
+**availableCommands** `[AvailableCommand\[\]](#availablecommand)` *required*
 
 Commands the agent can execute
 
@@ -5421,7 +6310,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**currentModeId** *required*
+**currentModeId** `[SessionModeId](#sessionmodeid)` *required*
 
 The ID of the current mode
 
@@ -5443,7 +6332,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**configOptions** *required*
+**configOptions** `[SessionConfigOption\[\]](#sessionconfigoption)` *required*
 
 The full set of configuration options and their current values.
 
@@ -5491,7 +6380,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**cost**
+**cost** `[Cost](#cost) | null`
 
 Cumulative session cost (optional).
 
@@ -5516,7 +6405,7 @@ Tokens currently in context.
 Information for the user that is not part of session history.
 
 Agents MUST only send this update when the Client advertised
-`ClientSessionCapabilities::notices`.
+the `session.notices` Client capability.
 
 **Properties**
 
@@ -5536,7 +6425,7 @@ Omitted and `null` are equivalent and mean no description was supplied.
 
 The discriminator value. Must be `"notice"`.
 
-**severity** *required*
+**severity** `[NoticeSeverity](#noticeseverity)` *required*
 
 Presentation severity hint.
 
@@ -5551,7 +6440,7 @@ Required non-empty plain-text title that can stand alone.
 A context compaction has been created or updated.
 
 Agents MUST only send this update when the Client advertised
-`ClientSessionCapabilities::compaction`.
+the `session.compaction` Client capability.
 
 **Properties**
 
@@ -5559,7 +6448,7 @@ Agents MUST only send this update when the Client advertised
 
 Extensible metadata patch for this compaction.
 
-**compactionId** *required*
+**compactionId** `[CompactionId](#compactionid)` *required*
 
 The Agent-owned ID of this compaction, unique within the session.
 
@@ -5571,11 +6460,13 @@ Human-readable error details for the compaction.
 
 The discriminator value. Must be `"compaction_update"`.
 
-**status** *required*
+**status** `[CompactionStatus](#compactionstatus)` *required*
 
 Current lifecycle status.
 
-**summary**
+**summary** \`[ContentBlock\[\]](#contentblock)
+
+\| null\`
 
 Complete replacement user-displayable summary content for the compaction.
 
@@ -5584,7 +6475,7 @@ Complete replacement user-displayable summary content for the compaction.
 A content block appended to a context compaction's retained summary.
 
 Agents MUST only send this update when the Client advertised
-`ClientSessionCapabilities::compaction`.
+the `session.compaction` Client capability.
 
 **Properties**
 
@@ -5592,17 +6483,374 @@ Agents MUST only send this update when the Client advertised
 
 Metadata scoped to this chunk. Omission and `null` both mean absent.
 
-**compactionId** *required*
+**compactionId** `[CompactionId](#compactionid)` *required*
 
 ID of the compaction whose summary receives this content.
 
-**content** *required*
+**content** `[ContentBlock](#contentblock)` *required*
 
 One content block to append.
 
 **sessionUpdate** `string` *required*
 
 The discriminator value. Must be `"compaction_summary_chunk"`.
+
+**subagent\_update** `object`
+
+Announces a child session created and owned by this session, or updates
+that ownership association's metadata.
+
+Agents MUST only send this update when the Client advertised
+the `subagents` Client capability.
+
+See protocol docs: [Subagents](https://agentclientprotocol.com/protocol/v1/subagents.md)
+
+**Properties**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+Omitted means unchanged. `null` removes the metadata.
+
+**additionalDirectories** `"string"[] | null`
+
+Additional workspace roots for the child. Each path MUST be absolute.
+
+Optional and nullable. Omitted means unchanged. `null` clears the
+reported value. While unset, the child inherits its immediate parent's
+effective additional directories, independently of `cwd`. A concrete
+array replaces the whole list. `[]` reports no additional directories.
+Clients use these values for the child's root set.
+
+**capabilities** `[SubagentSessionCapabilities](#subagentsessioncapabilities) | null`
+
+Client-initiated session mutations permitted for this subagent session.
+
+Omitted means unchanged. `null` clears the capability set and disables
+child mutations. If never supplied, no session mutations are permitted.
+Read-only operations retain their normal protocol semantics and capability
+requirements. A concrete object replaces the whole capability set.
+
+**cwd** `string | null`
+
+The child's working directory. Must be an absolute path.
+
+Optional and nullable. Omitted means unchanged. `null` clears the
+reported value. While unset, the child inherits its immediate parent's
+effective working directory. Clients use this value for the child's
+root set and as the default terminal working directory.
+
+**description** `string | null`
+
+The parent's human-readable description of the child's role or purpose.
+
+Omitted means unchanged. `null` clears it. If unset, the Client chooses
+a fallback presentation. This is current display metadata, not the
+history of instructions sent to the child.
+
+**sessionId** `[SessionId](#sessionid)` *required*
+
+The opaque session ID identifying the child in all ACP messages.
+
+**sessionUpdate** `string` *required*
+
+The discriminator value. Must be `"subagent_update"`.
+
+**state** `[StateUpdate](#stateupdate) | null`
+
+Current state snapshot for the child session.
+
+Omitted means unchanged. `null` clears the current activity without
+asserting idle or sending an `unknown` snapshot. A concrete state
+replaces the previous state object wholesale. If never supplied, the
+current activity is unset/unconfirmed.
+
+**title** `string | null`
+
+The parent's human-readable display title for this child. It need not be unique.
+
+Omitted means unchanged. `null` clears it. If unset, the Client chooses
+a fallback presentation.
+
+**session\_message** `object`
+
+A message upsert observed in this session's transcript, sent to or
+received from another session.
+
+Agents MUST only send this update when the Client advertised
+the `subagents` Client capability.
+
+See protocol docs: [Session-directed messages](https://agentclientprotocol.com/protocol/v1/prompt-turn.md#session-directed-messages)
+
+**Properties**
+
+**\_meta** `object | null`
+
+Omitted leaves metadata unchanged. `null` removes it.
+
+Implementations MUST NOT make assumptions about values in `_meta`.
+
+**content** `[ContentBlock\[\]](#contentblock) | null`
+
+Omitted leaves content unchanged. `null` or `[]` clears it.
+A non-empty array replaces all content.
+
+**messageId** `[MessageId](#messageid)` *required*
+
+Identifier of this message within the enclosing session's transcript.
+
+**recipientMessageId** `[MessageId](#messageid) | null`
+
+On an outgoing view, the `messageId` of the same message's incoming view in the
+recipient's transcript.
+
+Omitted leaves the stored value unchanged. `null` clears it. A value replaces it. It can arrive
+after the message starts streaming.
+
+**recipientSessionId** `[SessionId](#sessionid) | null`
+
+The receiving session.
+
+Omitted leaves the stored value unchanged. `null` clears it. A value replaces it.
+
+**senderMessageId** `[MessageId](#messageid) | null`
+
+On an incoming view, the `messageId` of the same message's outgoing view in the
+sender's transcript.
+
+Omitted leaves the stored value unchanged. `null` clears it. A value replaces it. It can arrive
+after the message starts streaming.
+
+**senderSessionId** `[SessionId](#sessionid) | null`
+
+The sending session.
+
+Omitted leaves the stored value unchanged. `null` clears it. A value replaces it.
+
+**sessionUpdate** `string` *required*
+
+The discriminator value. Must be `"session_message"`.
+
+**session\_message\_chunk** `object`
+
+One content block appended to a sent or received session message.
+
+Agents MUST only send this update when the Client advertised
+the `subagents` Client capability.
+
+See protocol docs: [Session-directed messages](https://agentclientprotocol.com/protocol/v1/prompt-turn.md#session-directed-messages)
+
+**Properties**
+
+**\_meta** `object | null`
+
+Optional and nullable chunk-scoped metadata. Omitted or `null` means none.
+
+Implementations MUST NOT make assumptions about values in `_meta`.
+
+**content** `[ContentBlock](#contentblock)` *required*
+
+A single content block appended to the message.
+
+**messageId** `[MessageId](#messageid)` *required*
+
+Identifier of this message within the enclosing session's transcript.
+
+**sessionUpdate** `string` *required*
+
+The discriminator value. Must be `"session_message_chunk"`.
+
+## StateUpdate
+
+Current foreground-work state of a reusable child session.
+
+Each update is a whole-object snapshot. Idle does not terminate the child.
+The parent can message it again, transitioning it back to running.
+Background activity may still emit other session updates while idle.
+
+**Type:** Union
+
+**running** `object`
+
+Foreground work is in progress.
+
+**Properties**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP for additional metadata. Implementations
+MUST NOT make assumptions about values at these keys. Optional. Omitted and
+`null` mean no metadata for this state snapshot.
+
+**state** `string` *required*
+
+The discriminator value. Must be `"running"`.
+
+**idle** `object`
+
+Foreground work is not in progress. The parent can give the child more work.
+
+**Properties**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP for additional metadata.
+Implementations MUST NOT make assumptions about values at these keys.
+Optional. Omitted and `null` mean no metadata for this state snapshot.
+
+**state** `string` *required*
+
+The discriminator value. Must be `"idle"`.
+
+**stopReason** `string | null`
+
+Why foreground work stopped. The value selects one of this type's variants, which may add fields of their own.
+
+Optional. Omitted or `null` both mean the agent is not reporting a stop reason.
+
+See protocol docs: [Work state](https://agentclientprotocol.com/protocol/v1/subagents.md#work-state)
+
+**Alternatives (`anyOf`):**
+
+**end\_turn** `object`
+
+The work ended successfully.
+
+**Properties**
+
+**stopReason** `string` *required*
+
+The discriminator value. Must be `"end_turn"`.
+
+**max\_tokens** `object`
+
+The work ended because the agent reached the maximum number of tokens.
+
+**Properties**
+
+**stopReason** `string` *required*
+
+The discriminator value. Must be `"max_tokens"`.
+
+**max\_turn\_requests** `object`
+
+The work ended because the agent reached the maximum number of allowed
+agent requests.
+
+**Properties**
+
+**stopReason** `string` *required*
+
+The discriminator value. Must be `"max_turn_requests"`.
+
+**refusal** `object`
+
+The work ended because the agent refused to continue.
+
+**Properties**
+
+**stopReason** `string` *required*
+
+The discriminator value. Must be `"refusal"`.
+
+**cancelled** `object`
+
+The work was cancelled.
+
+**Properties**
+
+**stopReason** `string` *required*
+
+The discriminator value. Must be `"cancelled"`.
+
+**error** `object`
+
+The work ended because something failed.
+
+**Properties**
+
+**error** `[Error](#error) | null`
+
+The failure, as a JSON-RPC error object.
+
+Optional. Omitted or `null` both mean the agent is not reporting failure details.
+Agents SHOULD include it.
+
+**stopReason** `string` *required*
+
+The discriminator value. Must be `"error"`.
+
+**other** `object`
+
+Custom or future stop reason.
+
+Values beginning with `_` are reserved for implementation-specific
+extensions. Other unknown values are reserved for future ACP variants.
+
+**Properties**
+
+**stopReason** `string` *required*
+
+Unrecognized stop reason.
+
+**none** `object`
+
+No stop reason: `stopReason` is omitted or `null`.
+
+**Properties**
+
+**stopReason** `null`
+
+**requires\_action** `object`
+
+Foreground work is blocked on user action.
+
+**Properties**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP for additional metadata. Implementations
+MUST NOT make assumptions about values at these keys. Optional. Omitted and
+`null` mean no metadata for this state snapshot.
+
+**state** `string` *required*
+
+The discriminator value. Must be `"requires_action"`.
+
+**unknown** `object`
+
+The Agent cannot currently determine foreground activity.
+
+This replaces previously confirmed activity without ending the work or session.
+
+**Properties**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP for additional metadata. Implementations
+MUST NOT make assumptions about values at these keys. Optional. Omitted and
+`null` mean no metadata for this state snapshot.
+
+**state** `string` *required*
+
+The discriminator value. Must be `"unknown"`.
+
+**other** `object`
+
+Custom or future state.
+
+Values beginning with `_` are reserved for implementation-specific
+extensions. Other unknown values are reserved for future ACP variants.
+
+**Properties**
+
+**state** `string` *required*
+
+Unrecognized state discriminator.
 
 ## StopReason
 
@@ -5637,7 +6885,7 @@ The turn was cancelled by the client via `session/cancel`.
 
 This stop reason MUST be returned when the client sends a `session/cancel`
 notification, even if the cancellation causes exceptions in underlying operations.
-Agents should catch these exceptions and return this semantically meaningful
+Agents MUST catch these exceptions and return this semantically meaningful
 response to confirm successful cancellation.
 
 ## StringFormat
@@ -5680,7 +6928,7 @@ Optional. Omitted and `null` are equivalent and mean no metadata.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**enum** *required*
+**enum** `"string"[]` *required*
 
 Allowed enum values.
 
@@ -5717,13 +6965,13 @@ Human-readable description.
 
 Optional. Omitted and `null` are equivalent and mean no description is provided.
 
-**enum**
+**enum** `"string"[] | null`
 
 Enum values for untitled single-select enums.
 Optional. Omitted and `null` are equivalent and mean no untitled single-select choices are
 declared by `enum`.
 
-**format**
+**format** `[StringFormat](#stringformat) | null`
 
 String format.
 
@@ -5745,7 +6993,7 @@ Optional. Omitted and `null` are equivalent and mean there is no minimum length 
 
 * Minimum: `0`
 
-**oneOf**
+**oneOf** `[EnumOption\[\]](#enumoption) | null`
 
 Titled enum options for titled single-select enums.
 Optional. Omitted and `null` are equivalent and mean no titled single-select choices are
@@ -5763,11 +7011,226 @@ Optional title for the property.
 
 Optional. Omitted and `null` are equivalent and mean no title is provided.
 
+## SubagentCapabilities
+
+Capability marker for exposing reusable child sessions as restricted ACP sessions.
+
+Supplying `{}` advertises support for child association and state updates,
+session-directed messages, and restricted-session semantics. The client
+must advertise this capability before the agent sends subagent updates or
+session-directed messages.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach
+additional metadata to their interactions. Implementations MUST NOT make
+assumptions about values at these keys.
+
+## SubagentSessionCapabilities
+
+Client-initiated session mutations permitted for a specific subagent session.
+
+A mutation requires an explicit per-child capability. Support for the method
+on ordinary sessions does not grant support on a child.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach
+additional metadata to their interactions. Implementations MUST NOT make
+assumptions about values at these keys.
+
+**cancel** \`[SessionCancelCapabilities](#sessioncancelcapabilities)
+
+\| null\`
+
+Permits the client to cancel this child's current work without ending the
+session. Omitted or `null` means unsupported. An object (including `{}`) means
+supported.
+
+## SubagentUpdate
+
+Notification that the enclosing parent session created and owns a child session.
+
+Later updates modify the existing association's metadata, not its ownership.
+
+Sent on the immediate parent session. The first update for an unknown
+`sessionId` announces the child and MUST be sent
+before any live child traffic or live message naming the child as sender
+or recipient. Parents may message and reuse an announced child across
+multiple operations.
+Child events are delivered automatically on the same connection. No child
+load, resume, or subscription is needed.
+
+Only the subagent session ID is required. Omitted patch fields keep their
+previous values. `null` clears them. Clearing capabilities disables child
+mutations. Clearing state leaves current activity unset/unconfirmed: it does
+not imply idle, stop work, or create an `unknown` state snapshot. A concrete
+state replaces the entire previous state object, not the session.
+The title and description provide the parent's display metadata for the
+child. They do not replace the content of individual messages or operations.
+`cwd` and `additionalDirectories` report where the Agent placed the child.
+While unset, each inherits the immediate parent's effective value.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+Omitted means unchanged. `null` removes the metadata.
+
+**additionalDirectories** `"string"[] | null`
+
+Additional workspace roots for the child. Each path MUST be absolute.
+
+Optional and nullable. Omitted means unchanged. `null` clears the
+reported value. While unset, the child inherits its immediate parent's
+effective additional directories, independently of `cwd`. A concrete
+array replaces the whole list. `[]` reports no additional directories.
+Clients use these values for the child's root set.
+
+**capabilities** `[SubagentSessionCapabilities](#subagentsessioncapabilities) | null`
+
+Client-initiated session mutations permitted for this subagent session.
+
+Omitted means unchanged. `null` clears the capability set and disables
+child mutations. If never supplied, no session mutations are permitted.
+Read-only operations retain their normal protocol semantics and capability
+requirements. A concrete object replaces the whole capability set.
+
+**cwd** `string | null`
+
+The child's working directory. Must be an absolute path.
+
+Optional and nullable. Omitted means unchanged. `null` clears the
+reported value. While unset, the child inherits its immediate parent's
+effective working directory. Clients use this value for the child's
+root set and as the default terminal working directory.
+
+**description** `string | null`
+
+The parent's human-readable description of the child's role or purpose.
+
+Omitted means unchanged. `null` clears it. If unset, the Client chooses
+a fallback presentation. This is current display metadata, not the
+history of instructions sent to the child.
+
+**sessionId** `[SessionId](#sessionid)` *required*
+
+The opaque session ID identifying the child in all ACP messages.
+
+**state** `[StateUpdate](#stateupdate) | null`
+
+Current state snapshot for the child session.
+
+Omitted means unchanged. `null` clears the current activity without
+asserting idle or sending an `unknown` snapshot. A concrete state
+replaces the previous state object wholesale. If never supplied, the
+current activity is unset/unconfirmed.
+
+**title** `string | null`
+
+The parent's human-readable display title for this child. It need not be unique.
+
+Omitted means unchanged. `null` clears it. If unset, the Client chooses
+a fallback presentation.
+
+## SystemPrompt
+
+Client-provided system-level instructions for a session.
+
+Clients MUST only send this when the Agent advertises
+`sessionCapabilities.systemPrompt`. Agents that cannot apply it, for example
+because of an unadvertised mode or an unsupported content block type, MUST
+return an error instead of creating, loading, or resuming the session.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**content** `[ContentBlock\[\]](#contentblock)` *required*
+
+The system prompt content.
+
+Agents advertising the capability MUST accept `text` content blocks.
+Clients MUST NOT send other content block types until a future
+capability allows them, and Agents MUST return an error for content
+blocks they do not support.
+
+Clients MUST NOT send an empty array. Agents MAY reject one with
+`-32602` without creating, loading, or resuming the session.
+
+**mode** `[SystemPromptMode](#systempromptmode)` *required*
+
+How the Agent combines `content` with its own instructions.
+
+Required. Agents MUST return an error for a mode they do not support rather than
+treating it as `append` or `override`.
+
+## SystemPromptMode
+
+How the Agent combines a client-provided system prompt with its own instructions.
+
+Unknown modes are preserved so they can be stored,
+proxied, or forwarded. An Agent MUST return an error for a mode it does not
+support rather than treating it as `append` or `override`.
+
+**Type:** Union
+
+**append** `string`
+
+Add the content to the Agent's own instructions rather than replacing them.
+
+Every Agent that advertises `sessionCapabilities.systemPrompt` supports this mode.
+Agents SHOULD give the content system-level precedence, for example in the
+model's system prompt or developer instructions rather than in user-turn
+content. Where it is placed and how it is formatted is implementation-defined.
+
+**override** `string`
+
+Replace the Agent's built-in default instructions with the content.
+
+This does not change tool availability, MCP servers, permissions, or session
+configuration. Context the Agent supplies from the workspace or environment
+MAY still be included. Clients that use this mode take responsibility for any
+tool guidance or safety instructions the Agent's default instructions
+provided, and MUST only use it when the Agent advertises
+`sessionCapabilities.systemPrompt.mode.override`.
+
+**other** `string`
+
+Custom or future system prompt mode.
+
+Values beginning with `_` are reserved for implementation-specific
+extensions. Unknown values that do not begin with `_` are reserved for
+future ACP variants.
+
 ## Terminal
 
 Embed a terminal created with `terminal/create` by its id.
 
-The terminal must be added before calling `terminal/release`.
+The terminal MUST be added before calling `terminal/release`.
 
 See protocol docs: [Terminal](https://agentclientprotocol.com/protocol/v1/terminals.md)
 
@@ -5783,7 +7246,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**terminalId** *required*
+**terminalId** `[TerminalId](#terminalid)` *required*
 
 Identifier of the terminal instance to embed in the content stream.
 
@@ -5835,7 +7298,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**annotations**
+**annotations** `[Annotations](#annotations) | null`
 
 Optional annotations that help clients decide how to display or route this content.
 
@@ -5889,7 +7352,7 @@ Optional. Omitted and `null` are equivalent and mean no metadata.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**anyOf** *required*
+**anyOf** `[EnumOption\[\]](#enumoption)` *required*
 
 Titled enum options.
 
@@ -5914,16 +7377,16 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**content**
+**content** `[ToolCallContent\[\]](#toolcallcontent)`
 
 Content produced by the tool call.
 
-**kind**
+**kind** `[ToolKind](#toolkind)`
 
 The category of tool being invoked.
 Helps clients choose appropriate icons and UI treatment.
 
-**locations**
+**locations** `[ToolCallLocation\[\]](#toolcalllocation)`
 
 File locations affected by this tool call.
 Enables "follow-along" features in clients.
@@ -5935,15 +7398,15 @@ Programmatic name of the tool being invoked.
 This field is optional. Omitting it or sending `null` both mean that no
 tool name is available.
 
-**rawInput** `object`
+**rawInput** `any`
 
 Raw input parameters sent to the tool.
 
-**rawOutput** `object`
+**rawOutput** `any`
 
 Raw output returned by the tool.
 
-**status**
+**status** `[ToolCallStatus](#toolcallstatus)`
 
 Current execution status of the tool call.
 
@@ -5951,7 +7414,7 @@ Current execution status of the tool call.
 
 Human-readable title describing what the tool is doing.
 
-**toolCallId** *required*
+**toolCallId** `[ToolCallId](#toolcallid)` *required*
 
 Unique identifier for this tool call within the session.
 
@@ -5980,7 +7443,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**content** *required*
+**content** `[ContentBlock](#contentblock)` *required*
 
 The actual content block.
 
@@ -6008,7 +7471,7 @@ The new content after modification.
 
 **oldText** `string | null`
 
-The original content (None for new files).
+The original content (omitted or `null` for new files).
 
 **path** `string` *required*
 
@@ -6022,7 +7485,7 @@ The discriminator value. Must be `"diff"`.
 
 Embed a terminal created with `terminal/create` by its id.
 
-The terminal must be added before calling `terminal/release`.
+The terminal MUST be added before calling `terminal/release`.
 
 See protocol docs: [Terminal](https://agentclientprotocol.com/protocol/v1/terminals.md)
 
@@ -6036,13 +7499,40 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**terminalId** *required*
+**terminalId** `[TerminalId](#terminalid)` *required*
 
 Identifier of the terminal instance to embed in the content stream.
 
 **type** `string` *required*
 
 The discriminator value. Must be `"terminal"`.
+
+**session** `object`
+
+A display-only reference to another session, such as a subagent.
+
+Agents send it only when the Client advertised the `subagents` Client
+capability.
+
+See protocol docs: [Sessions](https://agentclientprotocol.com/protocol/v1/tool-calls.md#sessions)
+
+**Properties**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow clients and agents to attach additional
+metadata to their interactions. Implementations MUST NOT make assumptions about values at
+these keys.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
+
+**sessionId** `[SessionId](#sessionid)` *required*
+
+The referenced session.
+
+**type** `string` *required*
+
+The discriminator value. Must be `"session"`.
 
 ## ToolCallId
 
@@ -6073,7 +7563,7 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/e
 
 **line** `integer | null`
 
-Optional line number within the file.
+Optional 1-based line number within the file.
 
 * Minimum: `0`
 
@@ -6129,15 +7619,15 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**content**
+**content** `[ToolCallContent\[\]](#toolcallcontent) | null`
 
 Replace the content collection.
 
-**kind**
+**kind** `[ToolKind](#toolkind) | null`
 
 Update the tool kind.
 
-**locations**
+**locations** `[ToolCallLocation\[\]](#toolcalllocation) | null`
 
 Replace the locations collection.
 
@@ -6148,15 +7638,15 @@ Update the programmatic name of the tool being invoked.
 This field is optional. Omitting it or sending `null` both mean that
 the existing name is left unchanged.
 
-**rawInput** `object`
+**rawInput** `any`
 
 Update the raw input.
 
-**rawOutput** `object`
+**rawOutput** `any`
 
 Update the raw output.
 
-**status**
+**status** `[ToolCallStatus](#toolcallstatus) | null`
 
 Update the execution status.
 
@@ -6164,7 +7654,7 @@ Update the execution status.
 
 Update the human-readable title.
 
-**toolCallId** *required*
+**toolCallId** `[ToolCallId](#toolcallid)` *required*
 
 The ID of the tool call being updated.
 
@@ -6219,6 +7709,31 @@ Switching the current session mode.
 
 Other tool types (default).
 
+## UnknownStateUpdate
+
+The Agent cannot currently determine foreground activity.
+
+Report this when activity becomes unobservable, not merely because the child
+has been quiet. The Client MUST stop presenting the previous state as confirmed
+current activity, but may retain it as last known. A later state replaces this
+snapshot normally.
+
+This is not a task outcome or session closure. It does not cancel work, resolve
+pending requests, or revoke capabilities. If a control is no longer available,
+the Agent updates the capabilities explicitly. Unfinished tool calls and
+terminals stay as last reported. The Agent does not invent a final status
+for them, and Clients do not present them as confirmed live activity.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP for additional metadata. Implementations
+MUST NOT make assumptions about values at these keys. Optional. Omitted and
+`null` mean no metadata for this state snapshot.
+
 ## UnstructuredCommandInput
 
 All text that was typed after the command name is provided as input.
@@ -6255,7 +7770,7 @@ these keys.
 
 See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility.md)
 
-**cost**
+**cost** `[Cost](#cost) | null`
 
 Cumulative session cost (optional).
 

@@ -235,3 +235,4 @@ Example error:
 5. Both parties **MUST** handle sensitive data appropriately
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

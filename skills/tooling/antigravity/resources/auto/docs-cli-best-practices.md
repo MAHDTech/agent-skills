@@ -1,5 +1,7 @@
 # CLI best practices
 
+Available on: Antigravity CLI
+
 Master the workflows, prompt architectures, and local configuration choices to maximize agent velocity while maintaining robust control.
 
 ## Establish verification loops
@@ -76,6 +78,10 @@ If you watch an agent execute an incorrect search pattern or write code that dev
 
 If an agent has made several successive changes that introduce build errors, you don’t need to discard the session. Type `/rewind` (or `/undo`) to roll back your conversation thread to a previous stable checkout.
 
+### Compact between milestones with `/compact`
+
+After finishing an exploration phase or completing a subtask in a long session, run [`/compact`](/docs/commands/compact) (or `/compact <next-step>`) to summarize earlier turns into a checkpoint so subsequent turns run with a leaner context window.
+
 ### Branch experiments with `/fork`
 
 If you’re unsure of the best implementation path, follow these steps:
@@ -103,8 +109,11 @@ For large-scale sweeps or multi-file refactoring, direct the primary agent to sp
 
 ## Related resources
 
-Learn how to configure settings and customize visual layouts:
+Learn how to build durable agent habits, configure settings, and customize visual layouts:
 
+*   **[Prompting and instructions](/docs/learn/prompting)**: Structure goals, constraints, rules, and skills across any Antigravity surface.
+*   **[Context windows and tokens](/docs/learn/context-and-tokens)**: Keep active context focused and compact long sessions cleanly.
+*   **[Verification and guardrails](/docs/learn/verification-and-guardrails)**: Combine unit tests, browser checks, permissions, and sandboxing.
 *   **[Settings, rendering, and keybindings](/docs/cli/settings)**: Customize keyboard hotkeys and buffers.
 *   **[Permissions and sandbox](/docs/cli/sandbox)**: Enforce filesystem containment.
 *   **[Plugins and skills](/docs/cli/plugins)**: Create your own custom slash commands.

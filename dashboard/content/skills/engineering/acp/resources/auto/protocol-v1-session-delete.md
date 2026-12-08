@@ -15,7 +15,7 @@ skill_name = "acp"
 
 > Removing sessions from session history
 
-The `session/delete` method allows Clients to remove sessions from an Agent's `session/list` results. This gives users a standard way to manage session history across ACP Clients and Agents.
+The `session/delete` method lets Clients remove sessions from an Agent's `session/list` results, so users can clean up session history from any ACP Client.
 
 Before deleting sessions, Clients **MUST** first complete the [initialization](https://agentclientprotocol.com/protocol/v1/initialization.md) phase and verify the Agent supports this capability.
 
@@ -38,7 +38,7 @@ sequenceDiagram
     Agent-->>Client: session/list response (without deleted session)
 ```
 
-## Checking Support
+## Checking support
 
 Before attempting to delete a session, Clients **MUST** verify that the Agent supports this capability by checking the `sessionCapabilities.delete` field in the `initialize` response:
 
@@ -59,7 +59,7 @@ Before attempting to delete a session, Clients **MUST** verify that the Agent su
 
 If `sessionCapabilities.delete` is omitted or `null`, the Agent does not support deleting sessions and Clients **MUST NOT** attempt to call `session/delete`. Supplying `{}` means the Agent supports the method.
 
-## Deleting a Session
+## Deleting a session
 
 Clients delete a session by calling `session/delete` with the session ID to remove from session history:
 
@@ -92,7 +92,8 @@ On success, the Agent returns an empty result:
 
 * Deleted sessions no longer appear in future `session/list` results.
 * Deleting an already-deleted session, or a session that never existed, **SHOULD** succeed silently.
-* Agents may implement soft delete or hard delete. ACP only specifies the user-facing session-list behavior.
+* Clients **SHOULD** treat a `-32002` response to `session/delete` as a successful delete.
+* Agents **MAY** implement soft delete or hard delete. ACP only specifies the user-facing session-list behavior.
 * Behavior for `session/load` on a deleted session is implementation-defined.
 * Behavior for deleting an active session is implementation-defined.
 

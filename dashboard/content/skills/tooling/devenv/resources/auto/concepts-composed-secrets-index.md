@@ -116,7 +116,7 @@ Profile-level storage defaults do not apply to composed secrets, because their s
 
 Inline composition inputs now require UTF-8. An `as_path` dependency contributes its path instead of its binary contents.
 
-When a dependency uses `as_path = true`, its exported temporary-file path is inserted. Setting `as_path = true` on the composed secret instead writes the final rendered value to a temporary file. In SecretSpec 0.21+, any other input must be valid UTF-8; declare binary inputs with `as_path = true`.
+When a dependency uses `as_path = true`, its exported file path is inserted. Setting `as_path = true` on the composed secret instead writes the final rendered value to a file. In SecretSpec 0.21+, any other input must be valid UTF-8; declare binary inputs with `as_path = true`.
 
 Composition performs raw string concatenation. It does not URL-encode or JSON-encode values: SecretSpec cannot infer whether a component is a username, password, host, path, query parameter, or structured value. Store each component in the representation required by the destination format. To export the resolved secret map as safely encoded JSON, use `secretspec export --format json`.
 

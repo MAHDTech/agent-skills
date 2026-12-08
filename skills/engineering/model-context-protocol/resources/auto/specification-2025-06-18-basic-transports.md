@@ -293,3 +293,5 @@ JSON-RPC message format and lifecycle requirements defined by MCP. Custom transp
 **SHOULD** document their specific connection establishment and message exchange patterns
 to aid interoperability.
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

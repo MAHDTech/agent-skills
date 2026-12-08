@@ -18,6 +18,7 @@ External providers negotiate their URI-specific semantic names through the provi
 | [`akv`](/providers/akv/)                 | `tenant_id`                 | `AZURE_TENANT_ID`                    | 0.15+           |
 | [`akv`](/providers/akv/)                 | `client_id`                 | `AZURE_CLIENT_ID`                    | 0.15+           |
 | [`akv`](/providers/akv/)                 | `client_secret`             | `AZURE_CLIENT_SECRET`                | 0.15+           |
+| [`bw`](/providers/bw/)                   | `session`                   | `BW_SESSION`                         | 0.22+           |
 | [`bws`](/providers/bws/)                 | `access_token`              | `BWS_ACCESS_TOKEN`                   | 0.15+           |
 | [`cloudflare`](/providers/cloudflare/)   | `api_token`                 | `CLOUDFLARE_API_TOKEN`               | 0.20+           |
 | [`dashlane`](/providers/dashlane/)       | `service_device_keys`       | `DASHLANE_SERVICE_DEVICE_KEYS`       | 0.18+           |

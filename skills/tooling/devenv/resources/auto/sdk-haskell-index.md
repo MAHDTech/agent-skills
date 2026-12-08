@@ -37,7 +37,11 @@ main = do
 
 A missing required secret throws `MissingRequiredError`; any other failure throws `SecretSpecError` (with a stable `errorKind`).
 
-`as_path` secrets are materialized to temp files that outlive the call; call `S.close resolved` when done so they do not accumulate in the temp dir.
+**Changed in version 0.22**
+
+`as_path` uses private temporary files. SDK cleanup releases visible files and hidden composition dependencies (0.22+). Files must be explicitly cleaned up; they are not removed automatically on process exit. See [file delivery and lifetimes](/reference/configuration/#as_path-option).
+
+`as_path` secrets are delivered through files that outlive the call; call `S.close resolved` when done so they do not accumulate in the temp dir.
 
 ## Caller context
 
