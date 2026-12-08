@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Set Up Project
-        uses: tars-cloud/actions/composite/setup-project@e237e0ca8fbf31df927e9418d6b94dd81a462a35 # v4.0.0
+        uses: tars-cloud/actions/composite/setup-project@27cdc4752833575b5e7fb5248969a3f05dc219ed # v4.2.0
         with:
           fetch-depth: 0
           s3-endpoint: ${{ vars.TARS_CLOUD_S3_ENDPOINT }}
@@ -39,7 +39,7 @@ jobs:
           permission-pull-requests: write
 
       - name: Refresh Vendor Snapshots and Documentation
-        uses: tars-cloud/actions/composite/run-devenv@e237e0ca8fbf31df927e9418d6b94dd81a462a35 # v4.0.0
+        uses: tars-cloud/actions/composite/run-devenv@27cdc4752833575b5e7fb5248969a3f05dc219ed # v4.2.0
         with:
           run: |
             ask skills download-resources \
@@ -49,7 +49,7 @@ jobs:
             ask dashboard build
 
       - name: Validate Catalog
-        uses: tars-cloud/actions/composite/run-devenv@e237e0ca8fbf31df927e9418d6b94dd81a462a35 # v4.0.0
+        uses: tars-cloud/actions/composite/run-devenv@27cdc4752833575b5e7fb5248969a3f05dc219ed # v4.2.0
         with:
           run: |
             prek run --all-files

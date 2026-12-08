@@ -80,6 +80,7 @@ let
 
   trufflehogExcludePaths = pkgs.writeText "trufflehog-exclude-paths" ''
     (^|/)resources/auto/
+    ^skills/vendor/
   '';
 
   trufflehogHook = pkgs.writeShellScript "precommit-trufflehog" ''
@@ -171,8 +172,9 @@ in
 
   git-hooks = lib.mkIf isNative {
     # Global exclusions written to `.pre-commit-config.yaml` and applied to
-    # every file-matching hook. Third-party docs under `resources/auto/` are
-    # fetched from upstream and outside repository control.
+    # every file-matching hook. Vendor snapshots under `skills/vendor/` and
+    # third-party docs under `resources/auto/` are fetched from upstream and
+    # outside repository control.
     excludes = [
       ".agents/"
       ".devenv/"
@@ -184,17 +186,16 @@ in
       "^dashboard/static/pagefind/"
       "(^|/)resources/auto/"
       "/resources/"
+      "^skills/vendor/"
       "^\\.cache/"
       "CHANGELOG.md"
     ];
     hooks = {
       action-validator = {
         enable = true;
-        excludes = [ "^skills/vendor/" ];
       };
       actionlint = {
         enable = true;
-        excludes = [ "^skills/vendor/" ];
       };
       cargo-check = {
         enable = true;
@@ -208,16 +209,13 @@ in
       };
       check-json = {
         enable = true;
-        excludes = [ "^skills/vendor/" ];
       };
       check-merge-conflicts = {
         enable = true;
-        excludes = [ "^skills/vendor/" ];
       };
       check-shebang-scripts-are-executable = {
         enable = true;
         excludes = [
-          "^skills/vendor/"
           "\\.rs$"
         ];
       };
@@ -226,7 +224,6 @@ in
       };
       check-yaml = {
         enable = true;
-        excludes = [ "^skills/vendor/" ];
       };
       clippy = {
         enable = true;
@@ -245,7 +242,6 @@ in
       cspell = {
         enable = true;
         excludes = [
-          "^skills/vendor/"
           "skills(-archive)?/tooling/opencode-acp/.*\\.md$"
           "^README\\.md$"
           "^agents/AGENTS\\.md$"
@@ -287,7 +283,6 @@ in
         enable = true;
         excludes = [
           "\\.lock$"
-          "^skills/vendor/"
         ];
       };
       lychee = {
@@ -296,14 +291,12 @@ in
           "\\.lock$"
           "^\\.out-of-scope/"
           "^dashboard/"
-          "^skills/vendor/"
           "^skills(-archive)?/tooling/opencode-acp/"
         ];
       };
       markdownlint = {
         enable = true;
         excludes = [
-          "^skills/vendor/"
           "^README\\.md$"
           "^agents/AGENTS\\.md$"
         ];
@@ -348,11 +341,9 @@ in
       };
       mixed-line-endings = {
         enable = true;
-        excludes = [ "^skills/vendor/" ];
       };
       nixfmt = {
         enable = true;
-        excludes = [ "^skills/vendor/" ];
       };
       prettier = {
         enable = true;
@@ -362,15 +353,12 @@ in
       };
       rustfmt = {
         enable = true;
-        excludes = [ "^skills/vendor/" ];
       };
       shellcheck = {
         enable = true;
-        excludes = [ "^skills/vendor/" ];
       };
       shfmt = {
         enable = true;
-        excludes = [ "^skills/vendor/" ];
       };
       skills-test = {
         enable = true;
@@ -389,9 +377,6 @@ in
       };
       trim-trailing-whitespace = {
         enable = true;
-        excludes = [
-          "^skills/vendor/"
-        ];
       };
       trufflehog = {
         enable = true;
@@ -399,7 +384,6 @@ in
       };
       yamllint = {
         enable = true;
-        excludes = [ "^skills/vendor/" ];
         settings = {
           configuration = ''
             extends: relaxed
