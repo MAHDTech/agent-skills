@@ -15,7 +15,7 @@ skill_name = "acp"
 
 > Removing sessions from session history
 
-The `session/delete` method allows Clients to remove sessions from an Agent's `session/list` results. This gives users a standard way to manage session history across ACP Clients and Agents.
+The `session/delete` method lets Clients remove sessions from an Agent's `session/list` results, so users can clean up session history from any ACP Client.
 
 Before deleting sessions, Clients **MUST** first complete the [initialization](https://agentclientprotocol.com/protocol/v2/initialization.md) phase and verify the Agent supports this capability.
 
@@ -38,7 +38,7 @@ sequenceDiagram
     Agent-->>Client: session/list response (without deleted session)
 ```
 
-## Checking Support
+## Checking support
 
 Before attempting to delete a session, Clients **MUST** verify that the Agent supports this capability by checking the `session.delete` field in the `initialize` response:
 
@@ -64,7 +64,7 @@ Before attempting to delete a session, Clients **MUST** verify that the Agent su
 
 If `session.delete` is omitted or `null`, the Agent does not support deleting sessions and Clients **MUST NOT** attempt to call `session/delete`. Supplying `{}` means the Agent supports the method.
 
-## Deleting a Session
+## Deleting a session
 
 Clients delete a session by calling `session/delete` with the session ID to remove from session history:
 
@@ -97,9 +97,11 @@ On success, the Agent returns an empty result:
 
 * Deleted sessions no longer appear in future `session/list` results.
 * Deleting an already-deleted session, or a session that never existed, **SHOULD** succeed silently.
-* Agents may implement soft delete or hard delete. ACP only specifies the user-facing session-list behavior.
-* Behavior for `session/resume` on a deleted session is implementation-defined.
-* Behavior for deleting an active session is implementation-defined.
+* Clients **SHOULD** treat a `-32002` response to `session/delete` as a successful delete.
+* Agents **MAY** implement soft delete or hard delete.
+* Later requests for a deleted session, including `session/resume`, fail with `-32002`, apart from `session/delete` and `session/close`. See [Unknown Sessions](https://agentclientprotocol.com/protocol/v2/error.md#unknown-sessions).
+* The Agent **MUST** cancel the session's ongoing work and free its resources before it deletes the session. If the session is active on any connection, it does so as if [`session/close`](https://agentclientprotocol.com/protocol/v2/session-setup#closing-active-sessions) had been called.
+* A [child session](https://agentclientprotocol.com/protocol/v2/subagents.md#restricted-methods) cannot be deleted on its own. Agents **SHOULD** reject a `session/delete` that names one with `-32602`.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

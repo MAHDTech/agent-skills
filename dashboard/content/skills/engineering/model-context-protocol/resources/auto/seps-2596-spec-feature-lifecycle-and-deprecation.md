@@ -430,3 +430,4 @@ land directly in `draft/` when this SEP reaches Final.
 [rfc-8996]: https://www.rfc-editor.org/rfc/rfc8996
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

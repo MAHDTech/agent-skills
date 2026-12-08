@@ -210,7 +210,7 @@ Each secret variable is defined as a table with the following fields:
 | `providers`           | array\[string]                        | No              | List of provider aliases to use in fallback order                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `ref`                 | table                                 | No              | Coordinates naming an externally managed secret in the provider’s store (e.g. `ref = { item = "db", field = "password" }`)                                                                                                                                                                                                                                                                                                                         |
 | `refs` (0.19+)        | table                                 | No              | Provider-alias-scoped coordinates, keyed by leaf alias (e.g. `refs = { source = { item = "old" }, target = { item = "new" } }`); mutually exclusive with `ref`                                                                                                                                                                                                                                                                                     |
-| `as_path`             | boolean                               | No              | Write secret to temp file and return file path (default: false)                                                                                                                                                                                                                                                                                                                                                                                    |
+| `as_path`             | boolean                               | No              | Return a temporary file path (default: false)                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `encoding` (0.19+)    | `"base64"`, `"base64url"`, or `"hex"` | No              | Encode logical values before storage writes and decode stored values after reads                                                                                                                                                                                                                                                                                                                                                                   |
 | `extract` (0.19+)     | table                                 | No              | Select one field from stored JSON/INI text, or from the text of the secret named by `from` (0.22+)                                                                                                                                                                                                                                                                                                                                                 |
 | `type`                | string                                | No              | Secret type for generation: `password`, `hex`, `base64`, `uuid`, `command`, `rsa_private_key`, `passphrase` (0.22+), `mnemonic` (0.22+), `openpgp_private_key` (0.21+), `ssh_private_key` (0.21+), `wireguard_private_key` (0.22+), `jwk_private_key` (0.22+), `age_identity` (0.22+), `x509_identity` (0.22+). Typed conversion targets (0.22+): `pkcs12`, `pkcs8_private_key`, `x509_certificate`, `x509_certificate_chain`, `x509_issuer_chain` |
@@ -264,7 +264,7 @@ Composition intentionally does **not** implement dotenv or shell expansion:
 * a missing dependency makes a required composition missing, while a `required = false` composition is omitted;
 * empty values remain empty and are distinct from missing values.
 
-If a dependency uses `as_path = true`, its exported temporary-file path is the text inserted into the composed value. Applying `as_path = true` to the composed secret materializes the final combined value. In SecretSpec 0.21+, every other dependency must be valid UTF-8; binary declarations should use `as_path = true`.
+If a dependency uses `as_path = true`, its exported file path is the text inserted into the composed value. Applying `as_path = true` to the composed secret materializes the final combined value. In SecretSpec 0.21+, every other dependency must be valid UTF-8; binary declarations should use `as_path = true`.
 
 Composition is raw string concatenation. SecretSpec cannot know whether a component occupies a URL username, password, host, path, query, or structured document position, so it does not URL-encode or JSON-encode components. Store components in the form required by the target format; use `secretspec export --format json` when exporting the resolved secret map as JSON.
 
@@ -317,7 +317,7 @@ Behavior:
 * An **empty** scope (or a scope whose intersection with the profile is empty) resolves to nothing and contacts no provider.
 * **Diagnostics do not name what the scope hides.** A provider warning about a hidden composition input calls it `a hidden composition input` rather than naming it, matching the way prompting is filtered, so a failing provider cannot disclose the very name the output filter removed. A visible secret is still named. This covers secretspec’s own messages; a provider’s error text is written by that provider and may still mention the address it searched.
 * [Audit](#audit-logging) records what was **read**, not what was exposed: a scoped `check` logs the accessed set, including a composition input the scope hides, since the point of the log is to capture provider access. A `run` event logs what it injected — the visible set. Scoped `check`, `run`, and `export` events also carry the selected `scope` name (SecretSpec 0.17+).
-* An `as_path` secret’s resolved value is its temp-file path, so a visible composition built from a hidden `as_path` input embeds that path. The file stays alive for the duration of the command rather than being cleaned up with the hidden secret, so the path resolves. The hidden input is still absent from the environment; only its content, in the form the composition derived, is reachable — the same contract as a composed DSN that embeds a password.
+* An `as_path` secret’s resolved value is its file path, so a visible composition built from a hidden `as_path` input embeds that path. The file stays alive for the duration of the command rather than being cleaned up with the hidden secret, so the path resolves. The hidden input is still absent from the environment; only its content, in the form the composition derived, is reachable — the same contract as a composed DSN that embeds a password.
 * A secret the scope **admits** is never scrubbed from `run`, whether it fails to resolve (an optional secret with no stored value) or the selected profile does not declare it at all. A value the parent exported is inherited exactly as it would be without a scope; scoping changes which secrets are in play, never the semantics of one it admits. This is what lets a single scope be reused across profiles that declare different subsets.
 * Under project `extends`, a child `[scopes.\<name\>]` **replaces** the parent scope of the same name outright — the two `secrets` lists are not unioned (see [Configuration Inheritance](/concepts/inheritance/)).
 * Selecting an undefined scope, or a scope that lists a secret no profile declares, is a configuration error.
@@ -585,13 +585,31 @@ max_size_bytes = 1048576                          # default: 1 MiB
 
 Secret values are never written to the log, and credentials embedded in provider URIs are redacted. Audit failures never block secret access. See [Audit Logging](/concepts/audit/) for the record format and full details.
 
-### as\_path Option
+### Output redaction
+
+**New in version 0.22**
+
+Starting in 0.22, `secretspec run` automatically replaces exact secret bytes with `[REDACTED]` in child stdout and stderr. No configuration is required.
+
+Filtering uses the resolved value after decoding and extraction, including prompted, generated, and default values. For `as_path`, it masks file contents rather than the temporary path. Dependencies remain masked even when a scope injects only a composed or converted result. Missing optional values and empty values add no pattern. Overlapping matches are masked together; each output stream is filtered separately.
+
+This reduces accidental disclosure to logs and agent transcripts. It does not isolate untrusted programs: encoded, partial, or deliberately transformed values, direct terminal writes, files, and network traffic are outside its protection. `get`, `export`, SDK resolution, and SecretSpec’s own diagnostics retain their existing behavior.
+
+**Upgrading from 0.21:** output was previously passed through unchanged. In 0.22, commands that intentionally print secret values now print markers. When there are no nonempty resolved secret values, `run` inherits stdout and stderr directly.
+
+Filtering pipes the child’s stdout and stderr, so applications may change their terminal detection, colors, or buffering. For terminal destinations (0.22+), the filter preserves 7-bit ANSI control syntax and masks text, including window titles and hyperlink URLs. Control parameters, OSC color controls and command numbers, and DCS status queries are preserved even if they match a secret. Matching stops at escape boundaries; secrets split by styling and eight-bit C1 controls are not supported. Nonterminal destinations use exact byte matching instead. Only trailing bytes that could begin a secret are held back; a prompt ending in such a prefix can be delayed. The combined distinct nonempty patterns may contain at most 64 KiB; exceeding this limit fails before starting the child. Read and write failures never fall back to unfiltered output. After the direct child exits, output must finish draining within one second; otherwise `run` fails and closes its readers, even if a background descendant still holds a pipe open. The descendant is not terminated by this timeout.
+
+### as_path Option
+
+**Changed in version 0.22**
+
+Rust callers can select memory-backed file delivery with `Secrets::set_file_storage(FileStorageMode::FileLease)`. See [file lifetimes](/sdk/rust/#process-owned-file-lifetimes) for usage.
 
 **Changed in version 0.21**
 
 Temporary files now preserve arbitrary secret bytes exactly, including NULs and trailing newlines.
 
-When `as_path = true`, the secret value is written to a temporary file and the file path is returned instead of the value:
+When `as_path = true`, the secret is delivered as a file path instead of an inline value:
 
 ```toml
 [profiles.default]
@@ -601,13 +619,13 @@ GOOGLE_APPLICATION_CREDENTIALS = { description = "GCP service account", as_path 
 
 In SecretSpec 0.21+, the file always contains the exact logical bytes. When combined with `encoding` (0.19+), those are the decoded bytes rather than the stored representation. When combined with `extract` (0.19+), it contains only the selected logical value. In 0.21+, `get` and Rust’s `resolve_bytes()` and `resolve_named_bytes()` also return binary values inline. `run` preserves non-UTF-8 inline values on Unix, but environment values cannot contain NULs. Use `as_path` when an application needs a file. Text SDK responses and text exports require UTF-8.
 
-| Context             | Behavior                                                                                |
-| ------------------- | --------------------------------------------------------------------------------------- |
-| CLI `get`, `export` | Files are persisted (not deleted after command exits) because the path is printed       |
-| CLI `run`           | Files are deleted after the child process exits                                         |
-| CLI `check`         | Files are deleted when the command exits (0.22+; earlier versions left them behind)     |
-| Rust SDK            | Files cleaned up when `ValidatedSecrets` is dropped; use `keep_temp_files()` to persist |
-| Rust SDK types      | `PathBuf` or `Option\<PathBuf\>` instead of `String`                                      |
+| Context             | Behavior                                                                                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CLI `get`, `export` | Temporary paths persist for the caller to remove                                                                                                                                 |
+| CLI `run`           | Temporary files are removed when the command completes normally                                                                                                                  |
+| CLI `check`         | Files are deleted when the command exits (0.22+; earlier versions left them behind)                                                                                              |
+| Rust SDK (0.22+)    | Owned results and clones retain files. One-shot results support explicit `close()`. Persisted temporary files require explicit removal; leased paths are revoked on process exit |
+| Rust SDK types      | `PathBuf` or `Option\<PathBuf\>` instead of `String`                                                                                                                               |
 
 ### Secret Encoding
 
@@ -819,7 +837,7 @@ To rewrap an archive under a new password, derive a `pkcs12` from the imported i
 
 #### Delivery
 
-* `as_path = true` writes the raw bytes to an owner-only file with the type’s suffix: `.pfx`, `.pem`, or `.der`.
+* `as_path = true` writes the raw bytes to an owner-only file with the type’s suffix hint: `.pfx`, `.pem`, or `.der`.
 * Without `as_path`, a binary target is exposed inline as text in its `encoding` (`base64` by default; `base64url` and `hex` are accepted). This suits CI systems that take a Base64 PFX in an environment variable. A text target is exposed as is, and `encoding` is rejected on it.
 * Stored identities support RSA, P-256, P-384, P-521, and Ed25519 private keys. Certificate subjects may contain supplementary Unicode characters even though passwords currently require BMP characters. A self-issued leaf with matching subject and issuer names may be signed by a distinct issuer key when that issuer’s certificate is included in its chain. They are validated once: the archive must be between 1 byte and 10 MiB, hold one private key and one matching leaf, carry at most 16 issuer certificates that form one unambiguous leaf-to-root chain with verified signatures, and be within every validity period. Unordered certificate bags are put in order; unrelated, duplicate, or ambiguous bags are rejected.
 * Generated `pkcs12` output uses PBES2/PBKDF2 with HMAC-SHA-256, AES-256-CBC for key and certificate privacy, and HMAC-SHA-256 integrity, each with 100,000 iterations. RC2, 3DES, and SHA-1 are never emitted.

@@ -52,9 +52,9 @@ Later examples abbreviate whichever of these forms you use, along with its `--tr
 > [!NOTE]
 >
 > **The config file is the only durable way to give a run its
-> [roots](https://modelcontextprotocol.io/specification/draft/client/roots.md):** there is no roots flag, and the
-> CLI has no `roots/set` method. Roots configured for a server are advertised at
-> connect, so a server that calls `roots/list` (as
+> [roots](https://modelcontextprotocol.io/specification/2026-07-28/client/roots.md):** there is no roots flag, and
+> the CLI has no `roots/set` method. Roots configured for a server are
+> advertised at connect, so a server that calls `roots/list` (as
 > `@modelcontextprotocol/server-filesystem` does, to learn its allowed
 > directories) gets them.
 
@@ -66,7 +66,7 @@ See [Configuration and flags](https://modelcontextprotocol.io/docs/2026-07-28/to
 | - | - | - |
 | `initialize` | None | Connect-only probe: `{serverInfo, protocolVersion, capabilities, instructions}`. |
 | `tools/list` | None | `--strict` turns its schema portability check into a gate (see [CI gates](#ci-gates)). |
-| `tools/call` | `--tool-name`, plus optional `--tool-arg` / `--tool-args-json` | |
+| `tools/call` | `--tool-name`, plus optional `--tool-arg` / `--tool-args-json` | `--load` calls it repeatedly (see [Load testing](https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector/load-testing.md)). |
 | `resources/list` | None | |
 | `resources/read` | `--uri` | |
 | `resources/templates/list` | None | |
@@ -131,6 +131,18 @@ The CLI can't render an App, so by default it doesn't advertise the MCP Apps ext
 > `--format`; `--format json` reshapes only the single-tool output of
 > `tools/call --app-info`.
 
+## Load testing a tool
+
+`--load` calls one tool, or a weighted mix of tools, resources and prompts, repeatedly and concurrently, and prints a latency and error-rate summary in place of a result. [Load testing](https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector/load-testing.md) covers every flag, the summary's fields, thresholds for CI and the other run modes.
+
+```bash theme={null}
+# 20 calls in flight for 30 seconds; fail the job if p99 is above 250 ms
+mcp-inspector --cli <server> --method tools/call --tool-name search \
+  --tool-arg query=mcp --load --load-concurrency 20 --load-duration 30 --load-max-p99 250
+```
+
+A completed run exits `0` whatever its error rate, unless a threshold or baseline is set, which exits `10` on a breach. Ctrl+C prints the summary of what completed and exits `130`.
+
 ## Exit codes and error envelopes
 
 Every non-zero exit maps to a stable failure class, so a caller can branch on *why* without scraping prose:
@@ -147,6 +159,9 @@ Every non-zero exit maps to a stable failure class, so a caller can branch on *w
 | `7` | `--verify` found a skill that violates SEP-2640 (conformance, digest, or size mismatch). |
 | `8` | `--verify` couldn't check every skill within its read bounds. |
 | `9` | `--verify --require-digests` found a skill that advertises no digests. |
+| `10` | A `--load` run breached a [threshold](https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector/load-testing.md#thresholds) or its [baseline](https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector/load-testing.md#comparing-against-a-baseline) budget. The summary is printed first, and the envelope `code` names the check, such as `load_p99_exceeded` or `load_regression`. |
+| `11` | The server answered HTTP 429 (envelope `code` `rate_limited`). The envelope also carries `method`, plus `retryAfter` (the `Retry-After` header as sent) and `retryAfterMs` when the server sent one that parses. |
+| `130` | A `--load` run was interrupted by Ctrl+C or SIGTERM (envelope `code` `interrupted`). The summary of what completed is printed first. |
 
 On any non-zero exit the CLI also writes a **single JSON line to stderr**:
 
@@ -161,7 +176,7 @@ On any non-zero exit the CLI also writes a **single JSON line to stderr**:
 }
 ```
 
-The envelope carries `code` and `message` always, plus `cause` (the underlying error, such as a DNS failure), `status` (the HTTP status) and `url` when known. Query-string secrets in a URL are redacted. `code` is a stable name for the failure: `auth_required`, `unreachable`, `tool_not_found`, `tool_is_error`, `no_app`, `schema_unportable`, `store_unavailable`, `oauth_state_unrecognized`, or the catch-all `error`, among others.
+The envelope carries `code` and `message` always, plus `cause` (the underlying error, such as a DNS failure), `status` (the HTTP status) and `url` when known. Query-string secrets in a URL are redacted. `code` is a stable name for the failure: `auth_required`, `unreachable`, `tool_not_found`, `tool_is_error`, `no_app`, `schema_unportable`, `store_unavailable`, `oauth_state_unrecognized`, `rate_limited`, or the catch-all `error`, among others.
 
 Because it's one line, a caller can parse it with `2>&1 | tail -1 | jq .error`.
 
@@ -193,15 +208,17 @@ mcp-inspector --cli --config ./ci-servers.json --server my-server \
 
 ### CI gates
 
-Three flags turn a check into a non-zero exit, each with its own code so a job can tell the failures apart:
+These flags turn a check into a non-zero exit, each with its own code so a job can tell the failures apart:
 
 * `--strict` (with `tools/list`): reports tool-schema portability problems in full on stderr (path, issue, suggested fix) and exits `6` if any is error-severity. Without it, `tools/list` prints only a one-line count. Under `--format json` the findings are folded into the output as `schemaFindings`.
 * `--verify` (with `skills/list` or `skills/get`): runs the SEP-2640 conformance and digest checks, writes one JSON report per skill on stdout, and exits `7` on a violation or `8` when the read bounds stopped it before every skill was checked. `--skill-catalog-max-skills` and `--skill-catalog-max-bytes` set those bounds.
 * `--require-digests` (with `--verify`): exits `9` for a skill that advertises no digests, instead of reporting it as unverifiable and exiting `0`.
+* `--load-max-error-rate`, `--load-max-p50`, `--load-max-p95`, `--load-max-p99` and `--load-min-throughput` (with `--load`): print the load run's summary, then exit `10` when the run breaches the limit. `--load-baseline` with `--load-max-regression` does the same for a run worse than a saved one. See [Thresholds](https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector/load-testing.md#thresholds) and [Comparing against a baseline](https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector/load-testing.md#comparing-against-a-baseline).
 
 ```bash theme={null}
 mcp-inspector --cli <server> --method tools/list --strict > /dev/null
 mcp-inspector --cli <server> --method skills/list --verify --require-digests
+mcp-inspector --cli <server> --method tools/call --tool-name get_weather --load --load-requests 200 --load-max-p99 500
 ```
 
 ### Branch on the failure class
@@ -261,3 +278,4 @@ Only the writable catalog (`--catalog`, `MCP_CATALOG_PATH`, or the default) can 
 Connections to remote HTTP/SSE servers honor the conventional proxy variables: `HTTPS_PROXY` / `HTTP_PROXY` (and their lowercase forms) select the proxy and `NO_PROXY` exempts hosts. No Inspector-specific flag is needed, and the proxy agent is loaded lazily, so runs without a proxy pay nothing. The same applies to the web client's backend.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

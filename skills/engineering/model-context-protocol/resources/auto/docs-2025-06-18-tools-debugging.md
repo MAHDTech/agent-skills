@@ -331,15 +331,17 @@ When encountering issues:
 
 ## Next steps
 
-> **[MCP Inspector](https://modelcontextprotocol.io/docs/2025-06-18/tools/inspector.md)**
+> [card] [MCP Inspector](https://modelcontextprotocol.io/docs/2025-06-18/tools/inspector.md)
 >
 > Learn to use the MCP Inspector
 
-> **[Build an MCP server](https://modelcontextprotocol.io/docs/2025-06-18/develop/build-server.md)**
+> [card] [Build an MCP server](https://modelcontextprotocol.io/docs/2025-06-18/develop/build-server.md)
 >
 > Walk through building a server from scratch
 
-> **[Connect local servers](https://modelcontextprotocol.io/docs/2025-06-18/develop/connect-local-servers.md)**
+> [card] [Connect local servers](https://modelcontextprotocol.io/docs/2025-06-18/develop/connect-local-servers.md)
 >
 > Full claude\_desktop\_config.json reference and troubleshooting
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

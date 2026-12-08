@@ -13,7 +13,7 @@ The most important changes to be aware of are listed below:
 2. [Observers no longer have a `B: Bundle` generic]: this is moved into lifecycle specific types like `Add`.
 3. [WESL shaders]: Bevy has fully adopted WESL as our primary shader language of choice, complete with language server support.
 4. [Screen space transmission is now opt-in]: if your transparent / translucent scenes are rendering differently, you may want to turn it back on.
-5. [Flat pointer events]: Event types like `Pointer<Press>` are now `PointerPress`.
+5. [Flat pointer events]: Event types like `Pointer\<Press\>` are now `PointerPress`.
 
 This list prioritizes changes which are sweeping overhauls or break in confusing or quiet ways.
 
@@ -215,7 +215,7 @@ bsn_list! {
 
 {{ heading_metadata(prs=[24013]) }}
 
-The `B: Bundle` type parameter has been removed from `On<E, B>` in observer systems.
+The `B: Bundle` type parameter has been removed from `On\<E, B\>` in observer systems.
 Lifecycle events (`Add`/`Insert`/`Discard`/`Remove`/`Despawn`) have been updated
 to have this `B: Bundle` directly on them.
 
@@ -267,7 +267,7 @@ world.add_observer(|on: On<Foo<Bar>>| {
 ```
 
 For lifecycle observers watching dynamic components, you now need to modify
-`On<Add>` to `On<Add<()>>`:
+`On\<Add\>` to `On<Add<()>>`:
 
 ```rust
 // 0.19
@@ -358,7 +358,7 @@ Now you should add `ScreenSpaceTransmission` to the `Camera3d` to enable screen 
 
 {{ heading_metadata(prs=[25337]) }}
 
-Pointer events are now "flattened". For example `Pointer<Press>` is now `PointerPress`. These events no longer use (or implement) `Deref` to access the inner `Press` fields. Instead they are stored directly on the `PointerPress` event. `Pointer` is now non-generic, and is a field stored on each pointer event.
+Pointer events are now "flattened". For example `Pointer\<Press\>` is now `PointerPress`. These events no longer use (or implement) `Deref` to access the inner `Press` fields. Instead they are stored directly on the `PointerPress` event. `Pointer` is now non-generic, and is a field stored on each pointer event.
 
 ```rust
 // 0.19
@@ -592,7 +592,7 @@ It is no longer possible to use `WorldId` in an exclusive system,
 since the `SystemParam` implementation needs to read it from the `World`.
 If you were using `WorldId` in an exclusive system,
 consider calling `World::id()` as the first line of the system.
-Alternately, use `Local<WorldId>` as a parameter,
+Alternately, use `Local\<WorldId\>` as a parameter,
 which will be automatically populated with the correct ID.
 
 `System::is_exclusive()` has been removed. Use `SystemAccess::is_exclusive()` instead,
@@ -665,7 +665,7 @@ Pressing `Escape` while in a focused `EditableText` used to collapse the
 selection and consume the event: focus stayed in the field, and no
 ancestor or window-level `Escape` handler could run while a text input was
 focused. `Escape` now collapses the selection, clears `InputFocus`, and is
-no longer consumed: the `FocusedInput<KeyboardInput>` event continues to
+no longer consumed: the `FocusedInput\<KeyboardInput\>` event continues to
 bubble to ancestor observers and the window.
 
 If you handle `Escape` on an ancestor of a text input (a dialog's cancel
@@ -758,13 +758,13 @@ This change was a side effect of memory optimizations internal to
 
 `Font::from_bytes` no longer takes a family name. Loaded font assets are now automatically registered with an internal asset-specific alias for handle lookups, and with their embedded family name from the font data.
 
-### `DownsampleShaders::general` is now a `Handle<Shader>`
+### `DownsampleShaders::general` is now a `Handle\<Shader\>`
 
 {{ heading_metadata(prs=[25744]) }}
 
-`DownsampleShaders::general` is now a single `Handle<Shader>` instead of a `HashMap<TextureFormat, Handle<Shader>>`.
+`DownsampleShaders::general` is now a single `Handle\<Shader\>` instead of a `HashMap<TextureFormat, Handle<Shader>>`.
 
-Code that looked up a shader in `DownsampleShaders::general` and queued its own compute pipelines should specialize the new `DownsamplePipeline` resource instead. It adds the required shader defs itself. Build a `DownsamplePipelineKey` for each pass, then get the pipeline from `SpecializedComputePipelines<DownsamplePipeline>` and the bind group layout from the key:
+Code that looked up a shader in `DownsampleShaders::general` and queued its own compute pipelines should specialize the new `DownsamplePipeline` resource instead. It adds the required shader defs itself. Build a `DownsamplePipelineKey` for each pass, then get the pipeline from `SpecializedComputePipelines\<DownsamplePipeline\>` and the bind group layout from the key:
 
 ```rust
 let first = DownsamplePipelineKey {
@@ -779,7 +779,7 @@ let first_pipeline = specialized_pipelines.specialize(&pipeline_cache, &downsamp
 let first_layout = first.bind_group_layout();
 ```
 
-If you do this in a `RenderStartup` system, order it after `init_gpu_resource::<DownsamplePipeline>` and `init_gpu_resource::<SpecializedComputePipelines<DownsamplePipeline>>`, since both resources are created there.
+If you do this in a `RenderStartup` system, order it after `init_gpu_resource::\<DownsamplePipeline\>` and `init_gpu_resource::<SpecializedComputePipelines<DownsamplePipeline>>`, since both resources are created there.
 
 The `FIRST_PASS` and `SECOND_PASS` shader defs in `downsample.wesl` are now `SPLIT_BIND_GROUP_FIRST` and `SPLIT_BIND_GROUP_SECOND`.
 
@@ -988,7 +988,7 @@ let system = (
 
 Adding `IsResource` is therefore only occasionally necessary, as these conflicts arise. Still, since a resource entity always has an `IsResource` marker attached, it can't hurt.
 
-Secondly, there's the issue of dealing with multiple resources. Given a `Query<FilteredEntityRef>` with multiple resources, how do you extract the desired resource? For this, you'd have to know what `Entity` the resource is stored on. For this purpose, we provide the `ResourceEntities` system parameter. Querying multiple resources ends up looking as follows:
+Secondly, there's the issue of dealing with multiple resources. Given a `Query\<FilteredEntityRef\>` with multiple resources, how do you extract the desired resource? For this, you'd have to know what `Entity` the resource is stored on. For this purpose, we provide the `ResourceEntities` system parameter. Querying multiple resources ends up looking as follows:
 
 ```rust
 // 0.20
@@ -1056,7 +1056,7 @@ dependency at all.
 
 However, if you added a custom system to one of these sets and relied on a system in an earlier
 set *finishing* before yours *starts* — where that dependency is **not** expressed through tracked
-ECS access (for example, communication through interior mutability on a `Res<T>`, a channel, an
+ECS access (for example, communication through interior mutability on a `Res\<T\>`, a channel, an
 atomic, or global/`NonSend` state) — that ordering is no longer guaranteed. Restore a strict
 ordering explicitly:
 
@@ -1073,10 +1073,10 @@ app.add_systems(
 );
 ```
 
-Prefer expressing the dependency through the ECS (have the producer write a `ResMut<T>` and the
-consumer read `Res<T>`) so the scheduler can see it and order the systems for you.
+Prefer expressing the dependency through the ECS (have the producer write a `ResMut\<T\>` and the
+consumer read `Res\<T\>`) so the scheduler can see it and order the systems for you.
 
-### Some `Entity::PLACEHOLDER` values have been replaced with `Option<Entity>`
+### Some `Entity::PLACEHOLDER` values have been replaced with `Option\<Entity\>`
 
 {{ heading_metadata(prs=[25119]) }}
 
@@ -1130,8 +1130,8 @@ or a non-default `ColorGrading`.
 
 Some large error variants are boxed to avoid `clippy::result_large_err`:
 
-- `AssetLoadError::RequestedHandleTypeMismatch` now is a `Box<RequestedHandleTypeMismatchError>`
-- `LoadDirectError::LoadError::error` now is a `Box<AssetLoadError>`
+- `AssetLoadError::RequestedHandleTypeMismatch` now is a `Box\<RequestedHandleTypeMismatchError\>`
+- `LoadDirectError::LoadError::error` now is a `Box\<AssetLoadError\>`
 
 ### `ComponentId` constants are more type safe
 
@@ -1342,11 +1342,11 @@ import bevy_render::utils::{octahedral_encode, octahedral_decode, octahedral_dec
 
 {{ heading_metadata(prs=[13723]) }}
 
-`FromType<T>` has been replaced by `CreateTypeData<T, Input = ()>`.
+`FromType\<T\>` has been replaced by `CreateTypeData<T, Input = ()>`.
 This was done to better communicate what the trait was for (i.e. creating type data),
 as well as make it possible to pass in additional input when registering type data.
 
-Implementors of `FromType<T>` will need to update their implementation:
+Implementors of `FromType\<T\>` will need to update their implementation:
 
 ```rust
 // 0.19
@@ -1382,7 +1382,7 @@ Additionally, any calls made to `FromType::from_type` will need to be updated as
 part of an effort to reduce special cases and optimize asset lookups.
 
 If you were using `AssetId::invalid()` as a null value, the recommended solution
-is to change your variable to be `Option<AssetId>` and use `None` instead of
+is to change your variable to be `Option\<AssetId\>` and use `None` instead of
 `AssetId::invalid()`.
 
 ```rust
@@ -1420,7 +1420,7 @@ registered with the default ID.
 - The original `DepthAttachment` has been renamed to `DepthStencilViewAttachment`, which holds a new `DepthStencilViews` instead of a `TextureView`. It requires specifying views for the combined depth-stencil, depth-only, and stencil-only aspects, as well as a clear value for stencil.
 - A new `DepthStencilAttachment` has been introduced, containing a `CachedTexture` and its corresponding `DepthStencilViewAttachment`, along with an optional depth texture and views from the previous frame.
 - `ViewDepthTexture` has been renamed to `ViewDepthStencilTexture` which holds a `DepthStencilAttachment` instead of a `Texture`.
-- `ViewPrepassTextures::depth` is now `Option<DepthStencilAttachment>` instead of `Option<ColorAttachment>`.
+- `ViewPrepassTextures::depth` is now `Option\<DepthStencilAttachment\>` instead of `Option\<ColorAttachment\>`.
 
 To ensure compatibility with future custom depth formats, such as combined depth-stencil and stencil-only formats,
 choose between a single-aspect view (for resource binding in shaders) and an all-aspect view (for render attachments) based on how it will be used.
@@ -1496,7 +1496,7 @@ These methods will fail if *any* value stored inside
 is an opaque type whose `reflect_clone` fails, *including* nested opaque values.
 
 In order to make that change properly robust, the per-kind helpers are now fallible as well, returning
-`Result<_, ReflectCloneError>`:
+`Result\<_, ReflectCloneError\>`:
 
 - `Struct::to_dynamic_struct`
 - `TupleStruct::to_dynamic_tuple_struct`
@@ -1508,7 +1508,7 @@ In order to make that change properly robust, the per-kind helpers are now falli
 - `Enum::to_dynamic_enum`
 
 Similarly, `DynamicEnum::from` and `DynamicEnum::from_ref` have been deprecated in favor of `try_from` equivalents,
-which now return `Result<DynamicEnum, ReflectCloneError>`.
+which now return `Result\<DynamicEnum, ReflectCloneError\>`.
 
 Finally, `PartialReflect::try_apply` (and `apply`) build dynamic values internally when applying a value
 onto a larger collection or a different enum variant.
@@ -1565,7 +1565,7 @@ methods on `TypeIdHashMap`; the existing `TypeIdMapExt` continues to work with o
 {{ heading_metadata(prs=[25200]) }}
 
 The following iterators now return `Result<QueryData::Item<'w, 's>, QueryEntityError>`
-instead of `QueryData::Item<'w, 's>` as the `Iterator::Item`.
+instead of `QueryData::Item\<'w, 's\>` as the `Iterator::Item`.
 
 - `QueryManyIter`
 - `QueryManyUniqueIter`
@@ -1580,7 +1580,7 @@ These iterators are created by the following methods.
 - `QueryManyIter::sort*`
 
 Likewise, the following parallel iterator methods now have `Result<QueryData::Item<'w, 's>, QueryEntityError>`
-instead of `QueryData::Item<'w, 's>` as the closure argument.
+instead of `QueryData::Item\<'w, 's\>` as the closure argument.
 
 - `QueryParManyIter::for_each`
 - `QueryParManyIter::for_each_init`,
@@ -1713,7 +1713,7 @@ on the view entity instead.
 
 For consistency with other `QueryState` methods,
 `DeferredWorld::query` has been deprecated.
-Instead, `QueryState::query_mut` now takes `impl Into<DeferredWorld>`,
+Instead, `QueryState::query_mut` now takes `impl Into\<DeferredWorld\>`,
 so it can be called with `&mut World` or `&mut DeferredWorld` or `DeferredWorld`.
 
 ```rust
@@ -1764,7 +1764,7 @@ BorderRadius {
 }
 ```
 
-`CornerRadius` implements `From<Val>`, so you can also use `into`:
+`CornerRadius` implements `From\<Val\>`, so you can also use `into`:
 
 ```rust
 BorderRadius {
@@ -1777,7 +1777,7 @@ BorderRadius {
 
 Circular corner radius is represented by setting either `CornerRadius::x` or `CornerRadius::y` to `Val::Auto`.
 
-The `BorderRadius` constructor and update functions are no longer `const`. This is so that the parameters can take any type implementing `Into<CornerRadius>`:
+The `BorderRadius` constructor and update functions are no longer `const`. This is so that the parameters can take any type implementing `Into\<CornerRadius\>`:
 
 ```rust
 let n = BorderRadius::top_right(vh(10.));
@@ -1809,12 +1809,12 @@ The public fields of `ShaderBuffer` have changed:
 
 - `data: Option<Vec<u8>>` is now `data: ShaderBufferData`
   (`Initialized { data, buffer_size }` or `Uninitialized(size)`).
-- `buffer_description: wgpu::BufferDescriptor<'static>` has been replaced by the
-  `label: Cow<'static, str>` and `buffer_usage: BufferUsages` fields.
+- `buffer_description: wgpu::BufferDescriptor\<'static\>` has been replaced by the
+  `label: Cow\<'static, str\>` and `buffer_usage: BufferUsages` fields.
 
 The following methods changed:
 
-- `ShaderBuffer::new` now takes a `Vec<T>` of `bytemuck::NoUninit` elements
+- `ShaderBuffer::new` now takes a `Vec\<T\>` of `bytemuck::NoUninit` elements
   instead of a byte slice:
 
   ```rust
@@ -1838,7 +1838,7 @@ The following methods changed:
   buffer.extend([my_struct]);
   ```
 
-- `From<T>` which uses `encase::ShaderType`, is replaced by `From<Vec<T>>` which reuses the memory:
+- `From\<T\>` which uses `encase::ShaderType`, is replaced by `From<Vec<T>>` which reuses the memory:
 
   ```rust
   // 0.19
@@ -1853,7 +1853,7 @@ The following methods changed:
   to resize the GPU buffer without touching the CPU data, or `resize` for both.
 - `ShaderBuffer::cast_slice` / `cast_slice_mut` provide typed access to the data
   (new in 0.20). In 0.19 the data was only reachable as raw bytes through the
-  `data` field; casting that `Vec<u8>` was not guaranteed to be aligned.
+  `data` field; casting that `Vec\<u8\>` was not guaranteed to be aligned.
 - `ShaderBuffer::buffer_size()` returns the GPU buffer size; use
   `buffer_size() == 0` to check for a zero-sized buffer.
 
@@ -2108,9 +2108,10 @@ various parts of the `bevy_ui_render` API have changed in ways that might impact
 
 - `ExtractedUiNode` no longer stores `main_entity`, `render_entity`, or `extracted_camera_entity`.
   -  `ExtractedUiNodes::uinodes` (note the `s`) stores a `MainEntityHashMap<(Entity, EntityIndexMap<ExtractedUiNode>)>`, with the outer key storing the main-world entity, while the `Entity` inside the contained tuple for each entry is the associated camera entity, in the render world.
-- `ExtractedUiNode::clip` is now `Option<CalculatedClip>` instead of `Option<Rect>`.
+- `ExtractedUiNode::clip` is now `Option\<CalculatedClip\>` instead of `Option\<Rect\>`.
 - The `glyphs` field has been moved into `ExtractedUiItem::Glyphs`, and `ExtractedUiNodes::clear` has been removed.
 
 `ExtractedUiNodes` has a new `changed` field containing the main entities that were re-extracted this frame.
 If you have custom UI rendering code, it should read that field,
 rather than assuming that values will be spawned from scratch each frame.
+

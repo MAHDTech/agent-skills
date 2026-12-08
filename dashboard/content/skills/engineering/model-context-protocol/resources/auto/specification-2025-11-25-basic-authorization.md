@@ -718,3 +718,4 @@ There are several authorization extensions to the core protocol that define addi
 A list of supported extensions can be found in the [MCP Authorization Extensions](https://github.com/modelcontextprotocol/ext-auth) repository.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -83,7 +83,7 @@ optional client identity live in
 the method name and arguments live where JSON-RPC puts them. There is no
 header layer.
 
-[meta-fields]: https://modelcontextprotocol.io/specification/draft/basic/index.md#meta
+[meta-fields]: https://modelcontextprotocol.io/specification/draft/basic/index.md#_meta
 
 ## Cancellation
 
@@ -170,3 +170,4 @@ and a compatibility matrix for implementors.
 [lifecycle-compat]: https://modelcontextprotocol.io/specification/draft/basic/versioning.md#backward-compatibility-with-initialization-based-versions
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

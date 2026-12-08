@@ -300,3 +300,5 @@ A prototype implementation is available [here](https://github.com/modelcontextpr
 * [MCP Specification - Authorization](https://modelcontextprotocol.org/docs/spec/authorization)
 * [Evolving OAuth Client Registration in the Model Context Protocol](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1027/)
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

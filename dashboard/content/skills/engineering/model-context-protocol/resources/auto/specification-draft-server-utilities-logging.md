@@ -19,7 +19,7 @@ skill_name = "model-context-protocol"
 > `2026-07-28`
 > ([SEP-2577](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2577)).
 > Under the [feature lifecycle policy](https://modelcontextprotocol.io/community/feature-lifecycle.md), it remains
-> in the specification for at least twelve months after this revision's release
+> in the specification for at least twelve months after that revision's release
 > before it becomes eligible for removal. New implementations **SHOULD NOT**
 > adopt it; existing implementations **SHOULD** migrate to logging to `stderr`
 > for stdio transports, or to [OpenTelemetry](https://opentelemetry.io/) for
@@ -141,3 +141,4 @@ request with a standard JSON-RPC error:
    * Monitor for sensitive content
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -26,7 +26,7 @@ Each resource is uniquely identified by a
 > `io.modelcontextprotocol/clientInfo`, and
 > `io.modelcontextprotocol/clientCapabilities`). Every request **MUST** include
 > the required `_meta` fields; see
-> [`_meta`](https://modelcontextprotocol.io/specification/2026-07-28/basic/index#meta).
+> [`_meta`](https://modelcontextprotocol.io/specification/2026-07-28/basic/index#_meta).
 
 ## User Interaction Model
 
@@ -64,13 +64,13 @@ The capability supports two optional features:
 
 * `listChanged`: whether the server will emit notifications when the list of available
   resources changes.
-* `subscribe` : whether the server supports resource-specific update notifications
-  for resources requested through subscriptions/listen using the resourceSubscriptions
-  filter.
+* `subscribe`: whether the server supports resource-specific update notifications
+  for resources requested through `subscriptions/listen` using the
+  `resourceSubscriptions` filter.
 
 Servers may advertise either feature independently, together or neither.
 
-Servers that support neither `listChanged` nor `subscribe` may omit it:
+Servers that support neither `listChanged` nor `subscribe` may omit both fields:
 
 ```json theme={null}
 {
@@ -185,7 +185,7 @@ several files when a directory resource is read.
 
 Servers **MAY** also respond to `resources/read` with an [`InputRequiredResult`](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr#inputrequiredresult) to indicate that additional input is needed before the resource can be read. This follows the [multi round-trip requests](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr.md#multi-round-trip-requests) mechanism. When retrying the request, clients include `inputResponses` and, if provided by the server, `requestState` in the request parameters.
 
-Alternatively, if the scheme of `uri` is `https://`, clients may fetch the resource directly from the web. See the [Common URI Schemes section](#https%3A%2F%2F) for more information.
+Alternatively, if the scheme of `uri` is `https://`, clients may fetch the resource directly from the web. See the [Common URI Schemes section](#https//) for more information.
 
 ### Resource Templates
 
@@ -241,12 +241,18 @@ This operation supports [pagination](https://modelcontextprotocol.io/specificati
 ### List Changed Notification
 
 When the list of available resources changes, servers that declared the `listChanged`
-capability **SHOULD** send a notification:
+capability **SHOULD** send a notification to clients that have opened a
+[`subscriptions/listen`][subscriptions] stream with `resourcesListChanged: true`:
 
 ```json theme={null}
 {
   "jsonrpc": "2.0",
-  "method": "notifications/resources/list_changed"
+  "method": "notifications/resources/list_changed",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/subscriptionId": "listen-1"
+    }
+  }
 }
 ```
 
@@ -317,7 +323,20 @@ A resource definition includes:
 * `description`: Optional description
 * `icons`: Optional array of icons for display in user interfaces
 * `mimeType`: Optional MIME type
+* `annotations`: Optional [annotations](#annotations)
 * `size`: Optional size in bytes
+
+### Resource Template
+
+A resource template definition includes:
+
+* `uriTemplate`: [URI template](https://datatracker.ietf.org/doc/html/rfc6570) for constructing resource URIs
+* `name`: The name of the resource template.
+* `title`: Optional human-readable name of the resource template for display purposes.
+* `description`: Optional description
+* `icons`: Optional array of icons for display in user interfaces
+* `mimeType`: Optional MIME type, only included if all resources that match the template have the same type
+* `annotations`: Optional [annotations](#annotations)
 
 ### Resource Contents
 
@@ -407,7 +426,7 @@ Git version control integration.
 ### Custom URI Schemes
 
 Custom URI schemes **MUST** be in accordance with [RFC3986](https://datatracker.ietf.org/doc/html/rfc3986),
-taking the above guidance in to account.
+taking the above guidance into account.
 
 ## Error Handling
 
@@ -445,3 +464,4 @@ Example error:
    when serving `file://` resources
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

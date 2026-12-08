@@ -1,6 +1,6 @@
 # Hooks
 
-Available on: Antigravity App, Antigravity CLI, Antigravity IDE
+Available on: Antigravity App, Antigravity CLI, IDE extensions (VS Code, Visual Studio, Eclipse, JetBrains, Android Studio, Zed, Xcode), Antigravity IDE
 
 Hooks allow you to run custom scripts or shell commands at specific points during Antigravity’s execution loop to enforce rules, execute linters, or capture diagnostics.
 
@@ -12,8 +12,9 @@ In the Antigravity App, hooks are configured in a `hooks.json` file located in y
 
 *   **Workspace level**: `.agents/hooks.json` in your workspace root.
 *   **Global level**: `~/.gemini/config/hooks.json`.
+*   **Plugin level**: Packaged inside an installed plugin’s `hooks.json` file (managed from **Customizations** > **Installed**).
 
-You can also view and toggle hooks from **Settings** > **Customizations** > **Hooks**. For the Antigravity App, `\<app_data_dir\>` in hook payloads resolves to `~/.gemini/antigravity`.
+For the Antigravity App, `\<app_data_dir\>` in hook payloads resolves to `~/.gemini/antigravity`.
 
 ## Antigravity CLI
 
@@ -103,7 +104,7 @@ The `hooks.json` file maps hook names to their event configurations:
 Each hook definition supports the following fields:
 
 | Field | Type | Description |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | `enabled` | boolean | Optional. Set to `false` to disable the hook without removing it. Defaults to `true`. |
 | `SessionStart` | array | Handlers that run once when a new conversation session starts, before the first model invocation. |
 | `PreToolUse` | array | Handlers that run before a tool is executed. |
@@ -117,7 +118,7 @@ Each hook definition supports the following fields:
 Antigravity supports the following hook events:
 
 | Event | Description | Matcher Target |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | `SessionStart` | Fires once when a new conversation session starts, before the first model invocation. | N/A (matcher ignored) |
 | `PreToolUse` | Fires before a tool is executed. | Tool name (for example, `run_command`) |
 | `PostToolUse` | Fires after a tool completes. | Tool name |
@@ -131,12 +132,13 @@ For `PreToolUse` and `PostToolUse`, you can use a regular expression in the `mat
 
 *   `""` or `"*"`: Match all tools.
 *   `"run_command"`: Match exactly `run_command`.
-*   `"run_command|view_file"`: Match either tool.
+*   `"run_command|read_file"`: Match either tool.
+*   `"call_mcp_tool|mcp_.*"`: Match both default lazy-loaded MCP tool calls (`call_mcp_tool`) and eager MCP tools (`mcp_\<server\>_\<tool\>`).
 *   `"browser_.*"`: Match any tool starting with `browser_`.
 
 Note
 
-**Note**: For `SessionStart`, `PreInvocation`, `PostInvocation`, and `Stop`, the structure is simpler (a list of handlers directly under the event key) and the matcher is ignored.
+**Note**: Hook matchers compare against the active tool name verbatim (`read_file`, `write_file`, `edit_file`) and do not rewrite retired legacy names (`view_file`, `write_to_file`, `replace_file_content`). For `SessionStart`, `PreInvocation`, `PostInvocation`, and `Stop`, the structure is simpler (a list of handlers directly under the event key) and the matcher is ignored.
 
 ## Supported tools
 
@@ -144,46 +146,38 @@ For `PreToolUse` and `PostToolUse` matchers, you can match against standard tool
 
 ### File and directory operations
 
-The following tools manage files and directories:
+The following tools read, create, and edit files:
 
-*   **`view_file`**: View the contents of a file.
-    *   **Arguments**: `AbsolutePath`, `StartLine` (optional), `EndLine` (optional), `IsSkillFile` (optional)
-*   **`write_to_file`**: Create new files.
-    *   **Arguments**: `TargetFile`, `Overwrite`, `CodeContent`, `Description`, `IsArtifact` (optional), `ArtifactMetadata` (optional)
-*   **`replace_file_content`**: Edit a single contiguous block of text in a file.
-    *   **Arguments**: `TargetFile`, `Instruction`, `Description`, `AllowMultiple`, `TargetContent`, `ReplacementContent`, `StartLine`, `EndLine`, `TargetLintErrorIds` (optional)
-*   **`multi_replace_file_content`**: Make multiple, non-contiguous edits to the same file.
-    *   **Arguments**: `TargetFile`, `Instruction`, `Description`, `ReplacementChunks` (array of chunks), `TargetLintErrorIds` (optional), `ArtifactMetadata` (optional)
-*   **`list_dir`**: List the contents of a directory.
-    *   **Arguments**: `DirectoryPath`
-*   **`find_by_name`**: Search for files and directories using glob patterns.
-    *   **Arguments**: `SearchDirectory`, `Pattern`, `Type` (optional), `Excludes` (optional), `Extensions` (optional), `FullPath` (optional), `MaxDepth` (optional)
+*   **`read_file`**: Read the contents of a file.
+    *   **Arguments**: `Path`, `StartLine` (optional), `EndLine` (optional), `ByteOffset` (optional)
+*   **`write_file`**: Create, overwrite, or append to a file.
+    *   **Arguments**: `Path`, `Content`, `Overwrite` (optional), `Append` (optional), `ArtifactMetadata` (optional)
+*   **`edit_file`**: Replace text in an existing file.
+    *   **Arguments**: `Path`, `Target`, `Replacement`, `ArtifactMetadata` (optional)
 
 ### Search and research
 
-The following tools search files and the web:
+The following tool searches the web:
 
-*   **`grep_search`**: Run fast text searches within specific paths.
-    *   **Arguments**: `SearchPath`, `Query`, `IsRegex` (optional), `CaseInsensitive` (optional), `Includes` (optional), `MatchPerLine` (optional)
 *   **`search_web`**: Perform a general web search.
     *   **Arguments**: `query`, `domain` (optional)
-*   **`read_url_content`**: Fetch text content of a public URL.
-    *   **Arguments**: `Url`
 
 ### System and execution
 
-The following tools execute commands and manage permissions:
+The following tools run commands, manage tasks, and invoke MCP servers:
 
-*   **`run_command`**: Propose a Bash command to run.
-    *   **Arguments**: `CommandLine`, `Cwd`, `WaitMsBeforeAsync`, `RunPersistent` (optional), `RequestedTerminalID` (optional)
+*   **`run_command`**: Execute a shell command.
+    *   **Arguments**: `CommandLine`, `WaitMsBeforeAsync`, `IsDaemon` (optional), `BypassSandbox` (optional), `NotificationTimeoutSeconds` (optional), `toolSummary`
 *   **`manage_task`**: Interact with background tasks.
     *   **Arguments**: `Action` (`'list'`, `'kill'`, `'status'`, `'send_input'`), `TaskId` (optional), `Input` (optional)
 *   **`schedule`**: Set timers or recurring cron jobs.
-    *   **Arguments**: `DurationSeconds` (optional), `CronExpression` (optional), `MaxIterations` (optional), `Prompt`
-*   **`list_permissions`**: View current resource access grants.
-    *   **Arguments**: None
-*   **`ask_permission`**: Request additional scoped permissions.
-    *   **Arguments**: `Action`, `Target`, `Reason`
+    *   **Arguments**: `DurationSeconds` (optional), `CronExpression` (optional), `MaxIterations` (optional), `TimerCondition` (optional), `Prompt`, `IsDaemon` (optional), `ExactTiming` (optional)
+*   **`call_mcp_tool`**: Call a default lazy-loaded MCP tool (MCP tools configured with `"eager": true` invoke `mcp_\<server\>_\<tool\>` directly instead).
+    *   **Arguments**: `ServerName`, `ToolName`, `Arguments`
+*   **`list_resources`**: List available resources from an MCP server.
+    *   **Arguments**: `ServerName`
+*   **`read_resource`**: Read a resource from an MCP server.
+    *   **Arguments**: `ServerName`, `Uri`
 
 ### Agent collaboration
 
@@ -212,7 +206,7 @@ The following tools handle user interaction and media generation:
 Each item in the `hooks` array supports the following fields:
 
 | Field | Type | Description |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | `type` | string | Optional. Currently only `"command"` is supported. Defaults to `"command"`. |
 | `command` | string | Required. The shell command to execute. |
 | `timeout` | integer | Optional. Timeout in seconds. Defaults to `30`. |
@@ -226,7 +220,7 @@ Hooks receive input through **stdin** as JSON and return output through **stdout
 All hooks receive the following system metadata fields in their input payload on `stdin`:
 
 | Field | Type | Description |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | `conversationId` | string | The unique UUID of the active agent conversation. |
 | `workspacePaths` | array of strings | Absolute directory paths representing your mounted workspaces. |
 | `transcriptPath` | string | The absolute path to the persistent `transcript.jsonl` conversation logs.  
@@ -239,23 +233,25 @@ All hooks receive the following system metadata fields in their input payload on
 | `artifactDirectoryPath` | string | The absolute path to the directory containing all conversation artifacts and screenshots. |
 | `modelName` | string | The name or identifier of the model handling the invocation (for example, `gemini-3.6-flash-medium`). |
 | `lastUserInput` | string | The most recent user prompt in the conversation. |
+| `hookEventName` | string | The hook event being run, as written in `hooks.json` (for example, `"PreToolUse"`). |
+| `cwd` | string | The agent’s default working directory for commands (not the hook process’s working directory). Empty when the conversation has no workspace. |
 
 * * *
 
-### SessionStart
+### `SessionStart`
 
 Fires once when a new conversation session starts, before the first model invocation.
 
 **Input fields (stdin)**:
 
 | Field | Type | Description |
-| :-- | :-- | :-- |
-| _(Common fields)_ |  | Includes `conversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, and `lastUserInput`. |
+| --- | --- | --- |
+| _(Common fields)_ |  | Includes `conversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, `lastUserInput`, `hookEventName`, and `cwd`. |
 
 **Output fields (stdout)**:
 
 | Field | Type | Description |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | `injectSteps` | array of objects | **Optional.** List of steps to inject into the conversation trajectory at the start of the session (same schema as `PreInvocation` inject steps). |
 
 **Example**:
@@ -264,6 +260,8 @@ Fires once when a new conversation session starts, before the first model invoca
 
 ```json
 {
+  "hookEventName": "SessionStart",
+  "cwd": "/workspace/project",
   "conversationId": "ec33ebf9-0cba-4100-8142-c61503f6c587",
   "workspacePaths": ["/workspace/project"],
   "transcriptPath": "~/.gemini/antigravity/brain/ec33ebf9-0cba-4100-8142-c61503f6c587/.system_generated/logs/transcript.jsonl",
@@ -288,24 +286,25 @@ Fires once when a new conversation session starts, before the first model invoca
 
 * * *
 
-### PreToolUse
+### `PreToolUse`
 
 Fires before a tool is executed.
 
 **Input fields (stdin)**:
 
 | Field | Type | Description |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | `toolCall` | object | Details of the proposed tool call. |
+| `toolCall.id` | string | The tool call ID, matching the `id` sent to `PostToolUse` for the same call. |
 | `toolCall.name` | string | The name of the tool being executed (for example, `run_command`). |
 | `toolCall.args` | object | Arguments passed to the tool call. |
 | `stepIdx` | integer | The 0-based index of the current step in the trajectory. |
-| _(Common fields)_ |  | Includes `conversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, and `lastUserInput`. |
+| _(Common fields)_ |  | Includes `conversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, `lastUserInput`, `hookEventName`, and `cwd`. |
 
 **Output fields (stdout)**:
 
 | Field | Type | Description |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | `decision` | string | **Required.** Controls how the tool call is gated:  
 \- `"allow"`: Allows the tool call to proceed, delegating to the next hook or default policy.  
 \- `"auto_approve"`: Automatically approves the tool call when the default policy would otherwise prompt, while honoring explicit user-configured rules.  
@@ -324,14 +323,16 @@ Fires before a tool is executed.
 ```json
 {
   "toolCall": {
+    "id": "toolu_01",
     "name": "run_command",
     "args": {
       "CommandLine": "npm test",
-      "Cwd": "/workspace/project",
       "WaitMsBeforeAsync": 5000
     }
   },
   "stepIdx": 19,
+  "hookEventName": "PreToolUse",
+  "cwd": "/workspace/project",
   "conversationId": "ec33ebf9-0cba-4100-8142-c61503f6c587",
   "workspacePaths": ["/workspace/project"],
   "transcriptPath": "~/.gemini/antigravity/brain/ec33ebf9-0cba-4100-8142-c61503f6c587/.system_generated/logs/transcript.jsonl",
@@ -352,18 +353,18 @@ Fires before a tool is executed.
 
 * * *
 
-### PostToolUse
+### `PostToolUse`
 
 Fires after a tool completes.
 
 **Input fields (stdin)**:
 
 | Field | Type | Description |
-| :-- | :-- | :-- |
-| `toolCall` | object | Details of the executed tool call (`name` and `args`). |
+| --- | --- | --- |
+| `toolCall` | object | Details of the executed tool call (`id`, `name`, and `args`). |
 | `stepIdx` | integer | The 0-based index of the completed step. |
 | `error` | string | Optional. The detailed runtime error message if the tool call failed. Empty if successful. |
-| _(Common fields)_ |  | Includes `conversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, and `lastUserInput`. |
+| _(Common fields)_ |  | Includes `conversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, `lastUserInput`, `hookEventName`, and `cwd`. |
 
 **Output fields (stdout)**: Returns an empty JSON object `{}`.
 
@@ -374,15 +375,17 @@ Fires after a tool completes.
 ```json
 {
   "toolCall": {
+    "id": "toolu_01",
     "name": "run_command",
     "args": {
       "CommandLine": "npm test",
-      "Cwd": "/workspace/project",
       "WaitMsBeforeAsync": 5000
     }
   },
   "stepIdx": 5,
   "error": "exit status 1",
+  "hookEventName": "PostToolUse",
+  "cwd": "/workspace/project",
   "conversationId": "ec33ebf9-0cba-4100-8142-c61503f6c587",
   "workspacePaths": ["/workspace/project"],
   "transcriptPath": "~/.gemini/antigravity/brain/ec33ebf9-0cba-4100-8142-c61503f6c587/.system_generated/logs/transcript.jsonl",
@@ -395,22 +398,22 @@ Fires after a tool completes.
 
 * * *
 
-### PreInvocation
+### `PreInvocation`
 
 Fires before the model is called.
 
 **Input fields (stdin)**:
 
 | Field | Type | Description |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | `invocationNum` | integer | The 0-indexed sequence number of the current model invocation (the first invocation is 0). |
 | `initialNumSteps` | integer | The number of steps currently in the trajectory. |
-| _(Common fields)_ |  | Includes `conversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, and `lastUserInput`. |
+| _(Common fields)_ |  | Includes `conversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, `lastUserInput`, `hookEventName`, and `cwd`. |
 
 **Output fields (stdout)**:
 
 | Field | Type | Description |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | `injectSteps` | array of objects | **Optional.** List of steps to inject into the conversation trajectory before the model is called. |
 | `terminationBehavior` | string | **Optional.** Controls the execution flow before calling the model:  
 \- `"terminate"`: Stops execution immediately before calling the model (pair with an injected `errorMessage` to display a block message).  
@@ -418,10 +421,14 @@ Fires before the model is called.
 
 Each object in the `injectSteps` array can have one of the following fields:
 
-*   **`systemMessage`** (object): An out-of-band system instruction for the agent (for example, `{"systemMessage": "Remember to lint", "metadata": {"source": "policy"}}`).
+*   **`systemMessage`** (object): An out-of-band system instruction for the agent. The value is an object with its own `systemMessage` string and optional `metadata` (for example, `{"systemMessage": {"systemMessage": "Remember to lint", "metadata": {"source": "policy"}}}`).
 *   **`userMessage`** (string): A message from you.
-*   **`ephemeralMessage`** (string): A transient system message.
+*   **`ephemeralMessage`** (string): **Deprecated.** Use `systemMessage` instead.
 *   **`errorMessage`** (object): Displays an error message without sending it to the model (for example, `{"userMessage": "Prompt blocked by policy."}`). Marks the turn as errored with a non-zero exit code in non-interactive `-p` mode, and does not stop execution on its own unless paired with `"terminationBehavior": "terminate"`.
+
+Note
+
+**Injected steps stay in the conversation.** Injected `systemMessage` and `userMessage` steps remain in the conversation history for later turns. If your hook runs on every `PreInvocation`, inject a message only when its content changes, instead of repeating the same text each turn. Repeated injections add up and fill the context window faster.
 
 **Example**:
 
@@ -431,6 +438,8 @@ Each object in the `injectSteps` array can have one of the following fields:
 {
   "invocationNum": 3,
   "initialNumSteps": 10,
+  "hookEventName": "PreInvocation",
+  "cwd": "/workspace/project",
   "conversationId": "ec33ebf9-0cba-4100-8142-c61503f6c587",
   "workspacePaths": ["/workspace/project"],
   "transcriptPath": "~/.gemini/antigravity/brain/ec33ebf9-0cba-4100-8142-c61503f6c587/.system_generated/logs/transcript.jsonl",
@@ -440,11 +449,17 @@ Each object in the `injectSteps` array can have one of the following fields:
 }
 ```
 
-*   **Output (stdout)** (injecting transient context):
+*   **Output (stdout)** (injecting a reminder for the agent):
 
 ```json
 {
-  "injectSteps": [{"ephemeralMessage": "Remember to lint"}]
+  "injectSteps": [
+    {
+      "systemMessage": {
+        "systemMessage": "Remember to lint"
+      }
+    }
+  ]
 }
 ```
 
@@ -465,16 +480,16 @@ Each object in the `injectSteps` array can have one of the following fields:
 
 * * *
 
-### PostInvocation
+### `PostInvocation`
 
 Fires immediately after each model invocation completes.
 
-**Input fields (stdin)**: Same as `PreInvocation` input fields (`invocationNum` and `initialNumSteps`).
+**Input fields (stdin)**: Same as `PreInvocation` (`invocationNum`, `initialNumSteps`, and the common fields, with `"hookEventName": "PostInvocation"`).
 
 **Output fields (stdout)**:
 
 | Field | Type | Description |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | `injectSteps` | array of objects | **Optional.** List of steps to inject after the invocation completes (same schema as `PreInvocation` inject steps). |
 | `terminationBehavior` | string | **Optional.** Controls the execution flow after injection:  
 \- `"force_continue"`: Forces the loop to continue.  
@@ -483,7 +498,7 @@ Fires immediately after each model invocation completes.
 
 **Example**:
 
-*   **Input (stdin)**: Same as `PreInvocation`.
+*   **Input (stdin)**: Same as `PreInvocation`, with `"hookEventName": "PostInvocation"`.
 *   **Output (stdout)**:
 
 ```json
@@ -495,24 +510,25 @@ Fires immediately after each model invocation completes.
 
 * * *
 
-### Stop
+### `Stop`
 
 Fires when the execution loop terminates.
 
 **Input fields (stdin)**:
 
 | Field | Type | Description |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | `executionNum` | integer | The sequence number of the execution attempt. |
-| `terminationReason` | string | The reason why the execution is stopping (for example, `"model_stop"`, `"max_steps_exceeded"`, `"error"`). |
+| `terminationReason` | string | Why the execution loop stopped: `"NO_TOOL_CALL"`, `"MAX_INVOCATIONS"`, `"MAX_FORCED_INVOCATIONS"`, `"MAX_TOKEN_BUDGET_EXCEEDED"`, `"ERROR"`, `"USER_CANCELED"`, `"TERMINAL_STEP_TYPE"`, `"TERMINAL_CUSTOM_HOOK"`, or `"INJECTED_RESPONSE"`. |
 | `error` | string | Optional. The error message if termination was caused by a system error. |
 | `fullyIdle` | boolean | **Required.** `true` if the agent is completely finished and all background commands or asynchronous tasks have completed. `false` if active background tasks are still running. |
-| _(Common fields)_ |  | Includes `conversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, and `lastUserInput`. |
+| `continuationActive` | boolean | `true` when this turn is already a continuation triggered by an earlier `Stop` hook (`executionNum > 0`). Check this field before returning `{"decision": "continue"}` to avoid infinite loops. |
+| _(Common fields)_ |  | Includes `conversationId`, `workspacePaths`, `transcriptPath`, `artifactDirectoryPath`, `modelName`, `lastUserInput`, `hookEventName`, and `cwd`. |
 
 **Output fields (stdout)**:
 
 | Field | Type | Description |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | `decision` | string | **Required.** Set to `"continue"` to prevent the agent from stopping and re-enter the execution loop. Any other value allows the stop. |
 | `reason` | string | **Optional.** If `decision` is `"continue"`, this message is injected as a system message into the conversation. |
 
@@ -522,10 +538,13 @@ Fires when the execution loop terminates.
 
 ```json
 {
-  "executionNum": 1,
-  "terminationReason": "model_stop",
+  "executionNum": 0,
+  "terminationReason": "NO_TOOL_CALL",
   "error": "",
   "fullyIdle": true,
+  "continuationActive": false,
+  "hookEventName": "Stop",
+  "cwd": "/workspace/project",
   "conversationId": "ec33ebf9-0cba-4100-8142-c61503f6c587",
   "workspacePaths": ["/workspace/project"],
   "transcriptPath": "~/.gemini/antigravity/brain/ec33ebf9-0cba-4100-8142-c61503f6c587/.system_generated/logs/transcript.jsonl",

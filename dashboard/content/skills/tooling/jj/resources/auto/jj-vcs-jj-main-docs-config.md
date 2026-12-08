@@ -148,7 +148,7 @@ email = "YOUR_EMAIL@example.com"
 Don't forget to change these to your own details!
 
 These can also be set with environment variables (handy with tools like
-[direnv](https://direenv.net/)):
+[direnv](https://direnv.net/)):
 
 ```bash
 export JJ_USER="Your Name"
@@ -667,6 +667,52 @@ edit = true
 You can pass the `--no-edit` flag to `prev` and `next` if you find yourself
 needing the original behavior.
 
+## Default revisions
+
+Commands that operate on a set of revisions fall back to a default revset
+when no revisions are given on the command line. The defaults for commands
+without a dedicated section in this document are configured by the following
+`revsets.*` keys:
+
+- `revsets.arrange` for `jj arrange`
+- `revsets.fix` for `jj fix`
+- `revsets.run` for `jj run`
+- `revsets.sign` for `jj sign`
+- `revsets.simplify-parents` for `jj simplify-parents`
+
+The default values are defined in [revsets.toml].
+
+[revsets.toml]: https://github.com/jj-vcs/jj/blob/main/cli/src/config/revsets.toml
+
+## Default templates
+
+Many commands render their output with a configurable template when no
+`-T`/`--template` option is given. The following `templates.*` keys do not have a
+dedicated section in this document:
+
+- `templates.arrange` for the commit list rendered by `jj arrange`
+- `templates.bookmark_list` for `jj bookmark list`
+- `templates.commit_summary` for a one-line summary of a commit, used by
+  several commands
+- `templates.commit_trailers` for trailers added to new commits
+- `templates.draft_commit_description` for the draft description shown when
+  describing a commit with `jj describe`
+- `templates.duplicate_description` for the description of commits created
+  by `jj duplicate`
+- `templates.file_annotate` for `jj file annotate`
+- `templates.file_list` for `jj file list`
+- `templates.file_show` for `jj file show`
+- `templates.new_description` for the description of the new commit created
+  by `jj new`
+- `templates.op_summary` for a one-line summary of an operation
+- `templates.revert_description` for the description of commits created by
+  `jj revert`
+- `templates.tag_list` for `jj tag list`
+
+The default values are defined in [templates.toml].
+
+[templates.toml]: https://github.com/jj-vcs/jj/blob/main/cli/src/config/templates.toml
+
 ## List
 
 ### Default Template
@@ -775,6 +821,32 @@ log = "builtin_log_compact_full_description"
 [ui]
 # Possible values: "curved" (default), "square", "ascii", "ascii-large"
 graph.style = "square"
+```
+
+#### Graph colors
+
+Each line of the graph can have its own color, so that you can follow a line
+from a fork to a merge. A line keeps its color when it moves to another column.
+Lines use the labels `graph line0` to `graph line11`, and a graph with more
+lines wraps around to `graph line0` again. Node symbols also receive the `graph`
+and line labels. The line labels have no color by default. You can customize
+the line colors in the [`[colors]` table](#custom-colors-and-styles).
+For example, these are the default colors of `git log --graph`:
+
+```toml
+[colors]
+"graph line0" = "red"
+"graph line1" = "green"
+"graph line2" = "yellow"
+"graph line3" = "blue"
+"graph line4" = "magenta"
+"graph line5" = "cyan"
+"graph line6" = { fg = "red", bold = true }
+"graph line7" = { fg = "green", bold = true }
+"graph line8" = { fg = "yellow", bold = true }
+"graph line9" = { fg = "blue", bold = true }
+"graph line10" = { fg = "magenta", bold = true }
+"graph line11" = { fg = "cyan", bold = true }
 ```
 
 #### Node style
@@ -933,6 +1005,21 @@ show-cryptographic-signatures = true
   )
 '''
 ```
+
+## Hints
+
+Some commands print hints suggesting follow-up actions, such as how to
+resolve conflicts. Individual hints can be disabled:
+
+```toml
+[hints]
+# Disable the hint about how to resolve conflicts
+resolving-conflicts = false
+```
+
+The default values are defined in [hints.toml].
+
+[hints.toml]: https://github.com/jj-vcs/jj/blob/main/cli/src/config/hints.toml
 
 ## Pager
 
@@ -1841,22 +1928,23 @@ key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGj+J6N6SO+4P8dOZqfR1oiay2yxhhHnagH52
 git-sign-on-push = "~signed() & mine()"
 ```
 
-With this setup, commits are not signed when they are created or rewritten. At
-push time, `revsets.git-sign-on-push` is evaluated and all matching mutable
-commits to be pushed will be signed beforehand.
+With this setup, commits are not signed when they are created or rewritten.
+Both `jj git push` and `jj gerrit upload` evaluate `revsets.git-sign-on-push`
+against local commits and sign matching mutable commits before pushing.
 
 This is useful when the signing backend requires user interaction or is slow,
 because the signing work is deferred to push time. If `signing.behavior` is set
 to `own` or `force`, commits may already be signed when written, and
 `revsets.git-sign-on-push` would have little or nothing left to sign.
 
-The commits are signed in their own transaction which is committed before
-the push starts. If the push fails, the commits stay signed and retrying
-does not have to sign them again. If nothing needs signing, no extra
-transaction is created.
+`jj git push` saves the signed commits locally before pushing, in a separate
+transaction. They remain signed if the push fails or is undone. If nothing needs
+signing, no extra transaction is created. Because signing and pushing are separate
+operations, `jj undo` of the push operation would not undo the commit signatures.
 
-Because signing and pushing are separate operations, `jj undo` of the push
-operation would not undo the commit signatures.
+`jj gerrit upload` signs the upload versions after adding Gerrit trailers and
+updating parents, leaving local commits unchanged. Each upload attempt signs
+the selected commits again, including retries after a failure.
 
 ## Commit Signature Verification
 
@@ -1869,6 +1957,31 @@ If you want to display commit signatures in your templates, you can use
 returned [CryptographicSignature
 Type](./templates.md#cryptographicsignature-type) provides methods to retrieve
 signature details.
+
+## Pushing to remotes
+
+### Set of private commits
+
+You can configure the set of private commits by setting
+`revsets.private-commits` to a revset. The value is a revset of commits that
+Jujutsu will refuse to push. By default, all commits are eligible to be pushed.
+
+```toml
+[revsets]
+# Prevent pushing work in progress or anything explicitly labeled "private"
+private-commits = "description('wip:*') | description('private:*')"
+```
+
+If a commit is in `revsets.private-commits` but is already on the remote
+being pushed to, then it is not considered a private commit. Commits that are
+on other remotes are still considered private, since the remote being pushed
+to may be more public.
+
+Private commits prevent their descendants from being pushed, since doing so
+would require pushing the private commit as well.
+
+Currently, only `jj git push` checks this setting. It can be bypassed with
+`jj git push --allow-private`.
 
 ## Git settings
 
@@ -2091,25 +2204,18 @@ git_push_bookmark = '"martinvonz/push-" ++ change_id.short()'
 This template should include expressions like `change_id` to generate unique and
 stable bookmark.
 
-### Set of private commits
+### Ask for confirmation on push
 
-You can configure the set of private commits by setting `git.private-commits` to
-a revset. The value is a revset of commits that Jujutsu will refuse to push. If
-unset, all commits are eligible to be pushed.
+The command `jj git push` can be configured to ask for confirmation before
+applying any changes to a remote using the setting `git.confirm-before-push`.
+Possible values are `always`, `never` and `on-multiple` (default: `never`);
+a value of `on-multiple` will prompt the user only when multiple bookmarks
+or tags are about to be updated in a single push. For example:
 
 ```toml
 [git]
-# Prevent pushing work in progress or anything explicitly labeled "private"
-private-commits = "description('wip:*') | description('private:*')"
+confirm-before-push = 'on-multiple'
 ```
-
-If a commit is in `git.private-commits` but is already on the remote being
-pushed to, then it is not considered a private commit. Commits that are on
-other remotes are still considered private, since the remote being pushed to
-may be more public.
-
-Private commits prevent their descendants from being pushed, since doing so
-would require pushing the private commit as well.
 
 ### Git subprocessing behavior
 
@@ -2633,6 +2739,16 @@ jj config edit --file ~/.config/jj/conf.d/work.toml
   The same concerns about the path as for `--when.repositories` applies.
 
   Use `jj root` to see the workspace root directory.
+
+* `--when.commit-backends`: List of commit backend names to match.
+
+  Names are compared case-sensitively and must match the repository's commit
+  backend name exactly (the output of `jj util backend name`). Outside of a
+  repository, this condition never matches.
+
+  ```toml
+  --when.commit-backends = ["git"]  # matches repos using the Git backend
+  ```
 
 * `--when.hostnames`: List of hostnames to match against the `operation.hostname`
   config setting.

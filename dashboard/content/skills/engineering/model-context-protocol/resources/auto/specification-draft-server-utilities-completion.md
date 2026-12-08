@@ -25,7 +25,7 @@ resource template (identified by URI), servers can provide contextual suggestion
 > `io.modelcontextprotocol/clientInfo`, and
 > `io.modelcontextprotocol/clientCapabilities`). Every request **MUST** include
 > the required `_meta` fields; see
-> [`_meta`](https://modelcontextprotocol.io/specification/draft/basic/index#meta).
+> [`_meta`](https://modelcontextprotocol.io/specification/draft/basic/index#_meta).
 
 ## User Interaction Model
 
@@ -181,15 +181,15 @@ sequenceDiagram
 * `argument`: Object containing:
   * `name`: Argument name
   * `value`: Current value
-* `context`: Object containing:
-  * `arguments`: A mapping of already-resolved argument names to their values.
+* `context`: Optional object containing:
+  * `arguments`: Optional mapping of already-resolved argument names to their values.
 
 ### CompleteResult
 
 * `completion`: Object containing:
   * `values`: Array of suggestions (max 100)
   * `total`: Optional total matches
-  * `hasMore`: Additional results flag
+  * `hasMore`: Optional additional results flag
 
 ## Error Handling
 
@@ -223,3 +223,4 @@ Implementations **MUST**:
 * Prevent completion-based information disclosure
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

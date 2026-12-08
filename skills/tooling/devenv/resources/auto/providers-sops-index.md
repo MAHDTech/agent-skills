@@ -12,7 +12,7 @@ The [`sops`](https://getsops.io) provider reads and writes secrets in files encr
 | -------------- | --------------------------------------------------------- |
 | Provider       | `sops`                                                    |
 | URI            | `sops://[PATH][?options]`                                 |
-| Access         | Read and write                                            |
+| Access         | Read, write, and delete (0.22+)                           |
 | Best for       | Encrypted files stored alongside a project                |
 | Authentication | SOPS key configuration or SecretSpec provider credentials |
 | Build feature  | `sops`                                                    |
@@ -32,6 +32,72 @@ $ secretspec run --provider sops://secrets.enc.yaml -- npm start
 ```
 
 See [Setup](#setup) if SOPS does not already know which keys to use.
+
+## Share encrypted files with a team
+
+A team can keep `secretspec.toml`, `.sops.yaml`, and the encrypted files in a shared Git repository. Each reader keeps their private identity outside the repository and gives the maintainer their public age recipient.
+
+This example maps the `development` profile to `vault/example.development.enc.yaml`.
+
+**secretspec.toml**
+
+```toml
+[project]
+name = "example"
+revision = "1.0"
+
+
+[providers]
+team_sops = "sops://vault/{project}.{profile}.enc.yaml?sops_config=.sops.yaml"
+
+
+[profiles.development.defaults]
+providers = ["team_sops"]
+
+
+[profiles.development]
+DATABASE_URL = { description = "Development database connection string" }
+```
+
+**.sops.yaml**
+
+```yaml
+creation_rules:
+  - path_regex: '^vault/example\.development\.enc\.yaml$'
+    age: 'FIRST_VERIFIED_RECIPIENT,SECOND_VERIFIED_RECIPIENT'
+```
+
+Verify each public recipient with its owner through a separate trusted channel before adding it. Use a separate file and creation rule for each group that should see different values. Everyone with an identity for a recipient on a file can decrypt all the values in that file.
+
+Treat the share as code you run. The provider URI in `secretspec.toml` selects which files SOPS reads and can configure helper commands such as `age_key_cmd`. Require trusted-maintainer review of the manifest, `.sops.yaml`, and the encrypted files. Use a reviewed revision and run only a command you trust with the decrypted values. With SOPS configured to find your local identity, point SecretSpec at the shared manifest from your application directory:
+
+```bash
+secretspec --file /path/to/share/secretspec.toml run --profile development -- npm start
+```
+
+Run the following key-management commands from the share repository root. Review the recipients recorded in the encrypted file before committing it.
+
+To add a reader, add their verified recipient to the creation rule, run `sops updatekeys vault/example.development.enc.yaml`, and commit the rule and file together. Editing the creation rule alone leaves existing files as they are.
+
+To remove a reader:
+
+1. Remove their recipient from the creation rule in `.sops.yaml`.
+
+2. Apply the rule to the existing file and accept the recipient changes when prompted. Verify that the encrypted file lists only the remaining recipients.
+
+   ```bash
+   sops updatekeys vault/example.development.enc.yaml
+   ```
+
+3. After verifying the recipients, rotate the file’s data key and commit the updated rule and encrypted file together.
+
+   ```bash
+   sops rotate --in-place vault/example.development.enc.yaml
+   ```
+
+4. Replace the credentials stored in the file and revoke the old ones with their issuers.
+
+Earlier Git revisions remain decryptable with identities that could read them. [SOPS key management](https://getsops.io/docs/usage/key-management/)
 
 ## Setup
 
@@ -178,73 +244,73 @@ Except for the SecretSpec-specific `format` parameter, see the [SOPS documentati
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| sops\_config                      | SOPS\_CONFIG                       |
-| sops\_decryption\_order           | SOPS\_DECRYPTION\_ORDER            |
-| sops\_editor                      | SOPS\_EDITOR                       |
-| sops\_enable\_local\_keyservice   | SOPS\_ENABLE\_LOCAL\_KEYSERVICE    |
-| sops\_keyservice                  | SOPS\_KEYSERVICE                   |
+| sops_config                       | SOPS_CONFIG                        |
+| sops_decryption_order             | SOPS_DECRYPTION_ORDER              |
+| sops_editor                       | SOPS_EDITOR                        |
+| sops_enable_local_keyservice      | SOPS_ENABLE_LOCAL_KEYSERVICE       |
+| sops_keyservice                   | SOPS_KEYSERVICE                    |
 
 #### Age
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| age\_key\_cmd                     | SOPS\_AGE\_KEY\_CMD                |
-| age\_key\_file                    | SOPS\_AGE\_KEY\_FILE               |
-| age\_recipients                   | SOPS\_AGE\_RECIPIENTS              |
-| age\_ssh\_private\_key\_cmd       | SOPS\_AGE\_SSH\_PRIVATE\_KEY\_CMD  |
-| age\_ssh\_private\_key\_file      | SOPS\_AGE\_SSH\_PRIVATE\_KEY\_FILE |
+| age_key_cmd                       | SOPS_AGE_KEY_CMD                   |
+| age_key_file                      | SOPS_AGE_KEY_FILE                  |
+| age_recipients                    | SOPS_AGE_RECIPIENTS                |
+| age_ssh_private_key_cmd           | SOPS_AGE_SSH_PRIVATE_KEY_CMD       |
+| age_ssh_private_key_file          | SOPS_AGE_SSH_PRIVATE_KEY_FILE      |
 
 #### AWS
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| aws\_access\_key\_id              | AWS\_ACCESS\_KEY\_ID               |
-| aws\_profile                      | AWS\_PROFILE                       |
-| aws\_region                       | AWS\_REGION                        |
-| kms\_arn                          | SOPS\_KMS\_ARN                     |
+| aws_access_key_id                 | AWS_ACCESS_KEY_ID                  |
+| aws_profile                       | AWS_PROFILE                        |
+| aws_region                        | AWS_REGION                         |
+| kms_arn                           | SOPS_KMS_ARN                       |
 
 #### GCP
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| gcp\_kms\_client\_type            | SOPS\_GCP\_KMS\_CLIENT\_TYPE       |
-| gcp\_kms\_endpoint                | SOPS\_GCP\_KMS\_ENDPOINT           |
-| gcp\_kms\_ids                     | SOPS\_GCP\_KMS\_IDS                |
-| gcp\_kms\_universe\_domain        | SOPS\_GCP\_KMS\_UNIVERSE\_DOMAIN   |
+| gcp_kms_client_type               | SOPS_GCP_KMS_CLIENT_TYPE           |
+| gcp_kms_endpoint                  | SOPS_GCP_KMS_ENDPOINT              |
+| gcp_kms_ids                       | SOPS_GCP_KMS_IDS                   |
+| gcp_kms_universe_domain           | SOPS_GCP_KMS_UNIVERSE_DOMAIN       |
 
 #### Azure
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| azure\_client\_id                 | AZURE\_CLIENT\_ID                  |
-| azure\_keyvault\_urls             | SOPS\_AZURE\_KEYVAULT\_URLS        |
-| azure\_tenant\_id                 | AZURE\_TENANT\_ID                  |
+| azure_client_id                   | AZURE_CLIENT_ID                    |
+| azure_keyvault_urls               | SOPS_AZURE_KEYVAULT_URLS           |
+| azure_tenant_id                   | AZURE_TENANT_ID                    |
 
 #### PGP
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| pgp\_fp                           | SOPS\_PGP\_FP                      |
+| pgp_fp                            | SOPS_PGP_FP                        |
 
 #### GPG
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| gpg\_exec                         | SOPS\_GPG\_EXEC                    |
+| gpg_exec                          | SOPS_GPG_EXEC                      |
 
 #### HashiCorp Vault/OpenBao
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| hc\_vault\_addr                   | VAULT\_ADDR                        |
-| hc\_vault\_allowlist              | SOPS\_HC\_VAULT\_ALLOWLIST         |
+| hc_vault_addr                     | VAULT_ADDR                         |
+| hc_vault_allowlist                | SOPS_HC_VAULT_ALLOWLIST            |
 
 #### Huawei Cloud
 
 | Provider URL Query Parameter Name | Corresponding Environment Variable |
 | --------------------------------- | ---------------------------------- |
-| huawei\_kms\_ids                  | SOPS\_HUAWEICLOUD\_KMS\_IDS        |
-| huawei\_sdk\_project\_id          | HUAWEICLOUD\_SDK\_PROJECT\_ID      |
+| huawei_kms_ids                    | SOPS_HUAWEICLOUD_KMS_IDS           |
+| huawei_sdk_project_id             | HUAWEICLOUD_SDK_PROJECT_ID         |
 
 Each query option in the environment-mapping tables is exported to the SOPS child process and overrides the same inherited environment variable. SOPS configuration resolves in this order: `sops_config` in the URI, a `.sops.yaml` discovered from the manifest directory or one of its parents, then an inherited `SOPS_CONFIG`. Provider credentials similarly override their matching secret environment fallbacks, but only for the SOPS child process.
 

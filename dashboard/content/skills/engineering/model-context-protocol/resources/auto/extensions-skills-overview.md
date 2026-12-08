@@ -25,7 +25,7 @@ see the [client support matrix](https://modelcontextprotocol.io/extensions/clien
 [implementations list](https://github.com/modelcontextprotocol/ext-skills/blob/main/docs/implementations.md)
 for current coverage.
 
-> **[modelcontextprotocol/ext-skills](https://github.com/modelcontextprotocol/ext-skills)**
+> [card] [modelcontextprotocol/ext-skills](https://github.com/modelcontextprotocol/ext-skills)
 >
 > Specification and documentation for Skills over MCP.
 
@@ -282,7 +282,9 @@ declares `directoryRead: true`.
         "name": "checklist.md",
         "mimeType": "text/markdown"
       }
-    ]
+    ],
+    "ttlMs": 300000,
+    "cacheScope": "public"
   }
 }
 ```
@@ -425,7 +427,7 @@ Hosts **MUST**:
 * Obtain fresh user consent before activating a nested skill. Reading its
   `SKILL.md` as supporting content does not activate it or its frontmatter.
 
-See the [security requirements](https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/stable/skills.mdx#security-considerations)
+See the [security requirements](https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/beta/skills.mdx#security-considerations)
 for the full approval, origin, and cache rules.
 
 ## Error Handling
@@ -446,7 +448,8 @@ to implementation documentation.
 
 ## Specification
 
-The full specification is in the [ext-skills repository](https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/stable/skills.mdx).
+The full specification is in the [ext-skills repository](https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/beta/skills.mdx).
 Development is coordinated by the [Skills Over MCP Working Group](https://modelcontextprotocol.io/community/working-groups/skills-over-mcp.md).
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -132,6 +132,30 @@ await pagefind.options({
 });
 ```
 
+### Excerpt ellipsis
+
+If set, Pagefind will add this string to either end of an excerpt that was truncated. Excerpts that run to the start or the end of the page are left alone. Defaults to none.
+
+**UI (declarative):**
+
+```html
+<pagefind-config excerpt-ellipsis="…"></pagefind-config>
+```
+**UI (programmatic):**
+
+```js
+configureInstance("default", {
++    excerptEllipsis: "…"
+});
+```
+**Search API:**
+
+```js
+await pagefind.options({
++    excerptEllipsis: "…"
+});
+```
+
 ### Highlight query parameter
 
 If set, Pagefind will add the search term as a query parameter under the same name.

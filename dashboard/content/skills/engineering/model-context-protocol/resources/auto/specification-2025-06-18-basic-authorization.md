@@ -382,3 +382,4 @@ to explicitly specify the target resource for which the token is being requested
 cannot be misused across different services.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

@@ -247,7 +247,7 @@ with the Core Maintainers in a core maintainer meeting.
 
 **Interest Group Formation:**
 
-* Fill out the creation template in the `#wg-ig-group-creation` channel on [Discord](https://discord.gg/6CSzBmMkjX)
+* Fill out the creation template in the `#wg-ig-group-creation` channel on [Discord](https://discord.gg/modelcontextprotocol)
 * A Core Maintainer reviews the proposal; the IG and its Facilitator(s) must be sponsored by at least two Core Maintainers or one Lead Maintainer
 * Once sponsored, the Facilitator(s) organize the IG and create a charter
 
@@ -448,3 +448,4 @@ This SEP is implemented by:
 4. Existing WGs and IGs must create conforming charters at `docs/community/\<name\>/charter.mdx` within 8 weeks of acceptance
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

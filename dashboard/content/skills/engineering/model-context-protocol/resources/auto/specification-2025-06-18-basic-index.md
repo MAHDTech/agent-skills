@@ -156,3 +156,4 @@ may reserve particular names for purpose-specific metadata, as declared in those
 * MAY contain hyphens (`-`), underscores (`_`), dots (`.`), and alphanumerics in between.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

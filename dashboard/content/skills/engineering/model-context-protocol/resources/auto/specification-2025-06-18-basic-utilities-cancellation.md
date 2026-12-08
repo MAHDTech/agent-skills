@@ -92,3 +92,4 @@ This maintains the "fire and forget" nature of notifications while allowing for 
 conditions in asynchronous communication.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

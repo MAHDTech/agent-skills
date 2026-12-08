@@ -41,7 +41,7 @@ revisions:
 ## Protocol Version Negotiation
 
 Every request declares the protocol version it is using in its
-[`_meta`](https://modelcontextprotocol.io/specification/draft/basic/index#meta) field. On HTTP, this is
+[`_meta`](https://modelcontextprotocol.io/specification/draft/basic/index#_meta) field. On HTTP, this is
 also carried in the
 [`MCP-Protocol-Version` header](https://modelcontextprotocol.io/specification/draft/basic/transports/streamable-http#protocol-version-header).
 
@@ -80,10 +80,10 @@ preferred version is not supported.
 ## Extension Negotiation
 
 Clients and servers can negotiate support for optional
-[extensions](https://modelcontextprotocol.io/docs/extensions/overview.md) beyond the core protocol. Extensions
+[extensions](https://modelcontextprotocol.io/extensions/overview.md) beyond the core protocol. Extensions
 are advertised in the `extensions` field of capabilities, which is a map of
 extension identifiers to per-extension settings objects. Extension identifiers
-**MUST** follow the [`_meta` key naming rules](https://modelcontextprotocol.io/specification/draft/basic/index#meta),
+**MUST** follow the [`_meta` key naming rules](https://modelcontextprotocol.io/specification/draft/basic/index#_meta),
 with a mandatory prefix.
 
 The following is an example of a client that advertises the
@@ -91,18 +91,21 @@ The following is an example of a client that advertises the
 
 ```json theme={null}
 {
-  "capabilities": {
-    "roots": {},
-    "extensions": {
-      "io.modelcontextprotocol/ui": {
-        "mimeTypes": ["text/html;profile=mcp-app"]
+  "_meta": {
+    "io.modelcontextprotocol/clientCapabilities": {
+      "extensions": {
+        "io.modelcontextprotocol/ui": {
+          "mimeTypes": ["text/html;profile=mcp-app"]
+        }
       }
     }
   }
 }
 ```
 
-An example of [Tasks extension](https://modelcontextprotocol.io/extensions/tasks/overview.md) identified as `io.modelcontextprotocol/tasks`:
+The following is an example of a server that advertises the
+[Tasks extension](https://modelcontextprotocol.io/extensions/tasks/overview.md) identified as `io.modelcontextprotocol/tasks`
+in its `server/discover` result:
 
 ```json theme={null}
 {
@@ -165,8 +168,10 @@ client and server era:
 | - | - | - |
 | Modern | Modern | Works. `server/discover` is optional; version mismatches surface as `UnsupportedProtocolVersionError` and the client retries with a mutually supported version. |
 | Modern | Legacy | Fails. The server may reject the request with an implementation-defined error, stay silent, or even process an era-ambiguous method under legacy semantics. On stdio, clients **SHOULD** send `server/discover` first to fail deterministically; the client then surfaces an actionable error to the user. |
+| Modern | Dual-era | Works. `server/discover` is optional; version mismatches surface as `UnsupportedProtocolVersionError` and the client retries with a mutually supported version. The server serves the client statelessly according to that version. |
 | Dual-era | Modern | Works. The stdio probe returns a `DiscoverResult` (or `UnsupportedProtocolVersionError`); on HTTP, the first modern request succeeds or returns a modern error. The client stays modern. |
 | Dual-era | Legacy | Works. stdio: the probe returns a non-modern error or times out, and the client falls back to `initialize`. HTTP: the modern request returns a `4xx` without a recognized modern error body, and the client falls back to `initialize` (and possibly further to the deprecated HTTP+SSE transport). |
+| Dual-era | Dual-era | Works. The stdio probe returns a `DiscoverResult` (or `UnsupportedProtocolVersionError`); on HTTP, the first modern request succeeds or returns a modern error. If there is a mutually supported modern version, the client stays modern. |
 | Legacy | Modern | Fails. stdio: the server rejects `initialize` with a JSON-RPC error; the exact code is implementation-defined (`initialize` is an unknown method and the request also lacks the required `_meta` fields). HTTP: the request is missing the required headers and is rejected per [server validation](https://modelcontextprotocol.io/specification/draft/basic/transports/streamable-http.md#server-validation) with `400 Bad Request` (a client on the deprecated HTTP+SSE transport fails at its opening `GET` instead). Legacy clients have no fall-forward mechanism. |
 | Legacy | Dual-era | Works. The server answers `initialize` and serves the client according to the negotiated legacy revision. |
 | Legacy | Legacy | Works according to the legacy revision; out of scope for this document. |
@@ -182,3 +187,5 @@ A dual-era **server** selects its behavior from how the client opens:
 A dual-era server **MAY** serve both eras concurrently on the same endpoint
 or process.
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

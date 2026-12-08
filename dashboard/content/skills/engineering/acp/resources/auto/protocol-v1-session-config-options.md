@@ -15,7 +15,7 @@ skill_name = "acp"
 
 > Flexible configuration selectors for agent sessions
 
-Agents can provide an arbitrary list of configuration options for a session, allowing Clients to offer users customizable selectors for things like models, modes, reasoning levels, and more.
+Agents can provide an arbitrary list of configuration options for a session, which Clients show to users as selectors. Options can cover models, model parameters, modes, reasoning levels, and more.
 
 > [!NOTE]
 >
@@ -24,7 +24,7 @@ Agents can provide an arbitrary list of configuration options for a session, all
 > them instead of the [`modes`](https://agentclientprotocol.com/protocol/v1/session-modes) field. Modes will be
 > removed in a future version of the protocol.
 
-## Initial State
+## Initial state
 
 During [Session Setup](https://agentclientprotocol.com/protocol/v1/session-setup.md) the Agent **MAY** return a list of configuration options and their current values:
 
@@ -73,19 +73,36 @@ During [Session Setup](https://agentclientprotocol.com/protocol/v1/session-setup
             "description": "The most powerful model"
           }
         ]
+      },
+      {
+        "id": "context_size",
+        "name": "Context Size",
+        "category": "model_config",
+        "type": "select",
+        "currentValue": "200k",
+        "options": [
+          {
+            "value": "200k",
+            "name": "200K"
+          },
+          {
+            "value": "1m",
+            "name": "1M"
+          }
+        ]
       }
     ]
   }
 }
 ```
 
-**configOptions** `ConfigOption[]`
+**configOptions** `SessionConfigOption[]`
 
 The list of configuration options available for this session. The order of
 this array represents the Agent's preferred priority. Clients **SHOULD**
 respect this ordering when displaying options.
 
-### ConfigOption
+### SessionConfigOption
 
 **id** `string` *required*
 
@@ -99,12 +116,12 @@ Human-readable label for the option
 
 Optional description providing more details about what this option controls
 
-**category** `ConfigOptionCategory`
+**category** `SessionConfigOptionCategory`
 
 Optional [semantic category](#option-categories) to help Clients provide
 consistent UX.
 
-**type** `ConfigOptionType` *required*
+**type** `string` *required*
 
 The type of input control. `select` is supported by default. `boolean` is only
 supported when the Client advertises `session.configOptions.boolean: {}` in
@@ -115,13 +132,13 @@ supported when the Client advertises `session.configOptions.boolean: {}` in
 The current value for this option. For `select` options this is a string value
 ID. For `boolean` options this is a boolean.
 
-**options** `ConfigOptionValue[] | ConfigOptionGroup[]`
+**options** `SessionConfigSelectOption[] | SessionConfigSelectGroup[]`
 
 The available values for a `select` option. Required when `type` is `"select"`
 and omitted when `type` is `"boolean"`. This is either a flat array of values
-or an array of groups; values and groups are not mixed in the same array.
+or an array of groups. Values and groups are not mixed in the same array.
 
-### ConfigOptionValue
+### SessionConfigSelectOption
 
 **value** `string` *required*
 
@@ -135,7 +152,7 @@ Human-readable name to display
 
 Optional description of what this value does
 
-### Grouped Select Options
+### Grouped select options
 
 Select values may be organized into groups:
 
@@ -157,13 +174,13 @@ Select values may be organized into groups:
 }
 ```
 
-Each `ConfigOptionGroup` requires `group` (its unique string identifier),
+Each `SessionConfigSelectGroup` requires `group` (its unique string identifier),
 `name` (its human-readable label), and `options` (an array of
-`ConfigOptionValue` objects). A group may also include `_meta`. Each
-option still requires `value` and `name`; its `description` and `_meta` fields
+`SessionConfigSelectOption` objects). A group may also include `_meta`. Each
+option still requires `value` and `name`. Its `description` and `_meta` fields
 are optional.
 
-### Boolean Config Options
+### Boolean config options
 
 Agents **MAY** include boolean config options only after the Client advertises
 support during initialization:
@@ -200,7 +217,7 @@ Agents **MUST NOT** include `type: "boolean"` options in `configOptions`
 payloads unless the Client advertised support. Agents that need to support
 older Clients should omit the boolean option or provide a `select` fallback.
 
-## Option Categories
+## Option categories
 
 Each config option **MAY** include a `category` field. Categories are semantic metadata intended to help Clients provide consistent UX, such as attaching keyboard shortcuts, choosing icons, or deciding placement.
 
@@ -215,14 +232,27 @@ Category names beginning with `_` are free for custom use (e.g., `_my_custom_cat
 | - | - |
 | `mode` | Session mode selector |
 | `model` | Model selector |
-| `model_config` | Model-related parameter, such as context size or speed/quality trade-off |
+| `model_config` | Model-related parameter, such as context size |
+| `speed` | Response speed selector, such as a fast mode toggle |
 | `thought_level` | Thought/reasoning level selector |
 
 Clients **SHOULD** render `model_config` options near the `model` selector, such as in the same popover or panel. No capability negotiation is required for category values.
 
 When multiple options share the same category, Clients **SHOULD** use the array ordering to resolve ties, preferring earlier options in the list for prominent placement or keyboard shortcuts.
 
-## Option Ordering
+### Speed options
+
+Agents use the `speed` category for an option that changes how fast the model responds, such as a fast mode toggle or a speed selector. In a `boolean` `speed` option, `true` is the faster setting. See the [RFD](https://agentclientprotocol.com/rfds/speed-config-category.md).
+
+Agents **SHOULD** list the values of a `select` `speed` option from slowest to fastest.
+
+Agents **SHOULD NOT** use `speed` for an option that mainly selects a model, reasoning level, or session mode, even when its values differ in speed. Use `model`, `thought_level`, or `mode` for those.
+
+A `speed` option can depend on other options. For example, an Agent can offer it only for some models. The Agent reports such changes in the complete `configOptions` list, as for any other option.
+
+Clients **SHOULD** render `speed` options near the `model` selector, as with `model_config`. Clients **MAY** also show the current speed outside the option list, such as an icon while a `boolean` `speed` option is `true`.
+
+## Option ordering
 
 The order of the `configOptions` array is significant. Agents **SHOULD** place higher-priority options first in the list.
 
@@ -232,17 +262,17 @@ Clients **SHOULD**:
 * Use ordering to resolve ties when multiple options share the same category
 * If displaying a limited number of options, prefer those at the beginning of the list
 
-## Default Values and Graceful Degradation
+## Default values and graceful degradation
 
-Agents **MUST** always provide a default value for every configuration option. This ensures the Agent can operate correctly even if:
+Every configuration option's `currentValue` is the value the Agent uses until the Client changes it. Agents **MUST** be able to operate with it, even if:
 
 * The Client doesn't support configuration options
 * The Client chooses not to display certain options
 * The Client receives an option type it doesn't recognize
 
-If a Client receives an option with an unrecognized `type`, it **SHOULD** ignore that option. The Agent will continue using its default value.
+If a Client receives an option with an unrecognized `type`, it **SHOULD** ignore that option. The Agent keeps using its `currentValue`.
 
-## Setting a Config Option
+## Setting a config option
 
 The current value of a config option can be changed at any point during a session, whether the Agent is idle or generating a response.
 
@@ -273,9 +303,9 @@ The `id` of the configuration option to change
 
 **value** `string | boolean` *required*
 
-The new value to set. For `select` options, this must be one of the values
-listed in the option's `options` array. For `boolean` options, this must be a
-boolean.
+The new value to set. For `select` options, this **MUST** be one of the values
+listed in the option's `options` array. For `boolean` options, this **MUST**
+be a boolean.
 
 For boolean options, Clients send `type: "boolean"` with a boolean `value`:
 
@@ -304,16 +334,58 @@ The Agent **MUST** respond with the complete list of all configuration options a
       {
         "id": "mode",
         "name": "Session Mode",
+        "description": "Controls how the agent requests permission",
+        "category": "mode",
         "type": "select",
         "currentValue": "code",
-        "options": [...]
+        "options": [
+          {
+            "value": "ask",
+            "name": "Ask",
+            "description": "Request permission before making any changes"
+          },
+          {
+            "value": "code",
+            "name": "Code",
+            "description": "Write and modify code with full tool access"
+          }
+        ]
       },
       {
         "id": "model",
         "name": "Model",
+        "category": "model",
         "type": "select",
         "currentValue": "model-1",
-        "options": [...]
+        "options": [
+          {
+            "value": "model-1",
+            "name": "Model 1",
+            "description": "The fastest model"
+          },
+          {
+            "value": "model-2",
+            "name": "Model 2",
+            "description": "The most powerful model"
+          }
+        ]
+      },
+      {
+        "id": "context_size",
+        "name": "Context Size",
+        "category": "model_config",
+        "type": "select",
+        "currentValue": "200k",
+        "options": [
+          {
+            "value": "200k",
+            "name": "200K"
+          },
+          {
+            "value": "1m",
+            "name": "1M"
+          }
+        ]
       }
     ]
   }
@@ -322,10 +394,9 @@ The Agent **MUST** respond with the complete list of all configuration options a
 
 > [!NOTE]
 >
-> The response always contains the **complete** configuration state. This allows
-> Agents to reflect dependent changes. For example, if changing the model
-> affects available reasoning options, or if an option's available values change
-> based on another selection.
+> The response always contains the **complete** configuration state, so Agents
+> can report dependent changes. For example, changing the model may change the
+> available reasoning options.
 
 ### From the Agent
 
@@ -343,16 +414,58 @@ The Agent can also change configuration options and notify the Client by sending
         {
           "id": "mode",
           "name": "Session Mode",
+          "description": "Controls how the agent requests permission",
+          "category": "mode",
           "type": "select",
           "currentValue": "code",
-          "options": [...]
+          "options": [
+            {
+              "value": "ask",
+              "name": "Ask",
+              "description": "Request permission before making any changes"
+            },
+            {
+              "value": "code",
+              "name": "Code",
+              "description": "Write and modify code with full tool access"
+            }
+          ]
         },
         {
           "id": "model",
           "name": "Model",
+          "category": "model",
           "type": "select",
           "currentValue": "model-2",
-          "options": [...]
+          "options": [
+            {
+              "value": "model-1",
+              "name": "Model 1",
+              "description": "The fastest model"
+            },
+            {
+              "value": "model-2",
+              "name": "Model 2",
+              "description": "The most powerful model"
+            }
+          ]
+        },
+        {
+          "id": "context_size",
+          "name": "Context Size",
+          "category": "model_config",
+          "type": "select",
+          "currentValue": "200k",
+          "options": [
+            {
+              "value": "200k",
+              "name": "200K"
+            },
+            {
+              "value": "1m",
+              "name": "1M"
+            }
+          ]
         }
       ]
     }
@@ -366,7 +479,7 @@ This notification also contains the complete configuration state. Common reasons
 * Falling back to a different model due to rate limits or errors
 * Adjusting available options based on context discovered during execution
 
-## Relationship to Session Modes
+## Relationship to session modes
 
 Session Config Options supersede the older [Session Modes](https://agentclientprotocol.com/protocol/v1/session-modes.md) API. However, during the transition period, Agents that provide mode-like configuration **SHOULD** send both:
 
@@ -379,6 +492,8 @@ If an Agent provides both `configOptions` and `modes` in the session response:
 * Clients that don't support config options **SHOULD** fall back to `modes`
 * Agents **SHOULD** keep both in sync to ensure consistent behavior regardless of which field the Client uses
 
+> [card]
+>
 > Learn about the Session Modes API
 >
 > [Open](https://agentclientprotocol.com/protocol/v1/session-modes.md)

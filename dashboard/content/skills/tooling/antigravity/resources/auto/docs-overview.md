@@ -68,11 +68,11 @@ Shall I run the checkout test suite to verify?
 
 Ask anything, @ to mention, / for actions
 
-Gemini 4 HydrogenHigh
+![](/assets/image/icons/models/gemini.png)Gemini 4 NeonMedium
 
 Model
 
-Gemini 4 Carbon _High_Gemini 4 Argon _High_Gemini 4 Hydrogen _High_Orchestrator _Carbon_Orchestrator _Argon_Gemini 3.8 Flash _Medium_Claude Sonnet 5.5 _Thinking_Claude Opus 5.5 _Thinking_GPT-OSS 120B _Medium_
+![](/assets/image/icons/models/gemini.png)Gemini 4 Neon _Medium_New![](/assets/image/icons/models/gemini.png)Gemini 4 Carbon _Medium_New![](/assets/image/icons/models/gemini.png)Gemini 4 Hydrogen _Medium_NewOrchestrator _Gemini 4 Neon Medium_New![](/assets/image/icons/models/claude.svg)Claude Sonnet 5.5 _Thinking_New![](/assets/image/icons/models/claude.svg)Claude Opus 5.5 _Thinking_New
 
 TerminalsProject
 
@@ -130,7 +130,7 @@ Antigravity CLI 1.2.14
 
 developer@example.com (Google AI Pro)
 
-Gemini 4 Hydrogen (High)
+Gemini 4 Neon (Medium)
 
 ~/projects/checkout-service
 
@@ -150,7 +150,7 @@ Edit(src/pricing/discounts.ts)(ctrl+o to expand)
 
 \>
 
-? for shortcutsGemini 4 Hydrogen · high
+? for shortcutsGemini 4 Neon · medium
 
 A keyboard-first terminal client that runs Antigravity workflows in local shells, remote cloud environments, and SSH sessions.
 
@@ -177,11 +177,11 @@ Project ReviewComprehensive review report for Spring PetClinic application detai
 
 Ask anything, @ to mention, / for actions
 
-Gemini 4 Hydrogen High
+![](/assets/image/icons/models/gemini.png)Gemini 4 Neon Medium
 
 Model
 
-Gemini 4 Carbon HighGemini 4 Argon HighGemini 4 Hydrogen HighOrchestrator (Carbon)Orchestrator (Argon)Gemini 3.8 Flash MediumClaude Sonnet 5.5 (Thinking)Claude Opus 5.5 (Thinking)GPT-OSS 120B (Medium)
+![](/assets/image/icons/models/gemini.png)Gemini 4 NeonMediumNew![](/assets/image/icons/models/gemini.png)Gemini 4 CarbonMediumNew![](/assets/image/icons/models/gemini.png)Gemini 4 HydrogenMediumNewOrchestratorGemini 4 Neon MediumNew![](/assets/image/icons/models/claude.svg)Claude Sonnet 5.5 (Thinking)New![](/assets/image/icons/models/claude.svg)Claude Opus 5.5 (Thinking)New
 
 Preview README.mdproject\_review.md
 
@@ -261,7 +261,7 @@ Frontier Gemini models
 
 Gemini 4 & 3.8
 
-Co-trained with Google DeepMind. Powering all local agents with frontier speed, configurable reasoning levels, and large context capacity across Gemini 4 Carbon, Gemini 4 Argon, Gemini 4 Hydrogen, Gemini 3.8 Flash, and Gemini 3.1 Pro.
+Co-trained with Google DeepMind. Powering all local agents with frontier speed, configurable reasoning levels, and large context capacity across Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Argon, Gemini 4 Hydrogen, Gemini 3.8 Flash, and Gemini 3.1 Pro.
 
 [Model specifications](/docs/models/)
 
@@ -293,7 +293,7 @@ Google platform integrations
 
 Curated bundles of skills, MCP servers, and extensions engineered with product teams across Google—including Firebase, Android, Modern Web, Chrome DevTools, Flutter, Google Cloud Data, Maps, Science, and the Antigravity SDK.
 
-[View all bundles](/docs/build-with-google/)
+[View all bundles](/docs/build-with-google/)[Plugin Marketplace](/docs/marketplace/#browse-marketplace-plugins)
 
 * * *
 
@@ -308,6 +308,10 @@ Experience the model selector directly below. Antigravity lets you adjust reason
 [Model specs and limits](/docs/models/)
 
 † Available with paid Google AI Pro plans or on trial with eligible premium devices. To switch to a paid Google AI Pro plan, [submit a request](https://one.google.com/support).
+
+‡ In [Gemini Enterprise](/docs/enterprise#supported-models-in-gemini-enterprise), Orchestrator only runs Gemini 4 Carbon (High) as the planner paired with Gemini 4 Hydrogen (High) as the executor; custom planner and executor selection is available on Google AI Pro and Google AI Ultra only.
+
+Greyed-out models are shown for reference and require a paid Google AI Pro or Google AI Ultra plan. See [Plans](/docs/plans) for details.
 
 * * *
 
@@ -352,7 +356,7 @@ SDK
 | [VPC Service Controls (VPC-SC)](/docs/enterprise/) |  |  |  |  |
 | [Request, response & telemetry logging](/docs/enterprise/) |  |  |  |  |
 
-Capabilities are tailored to each surface's execution target. Enterprise features under IDE Ext. apply to Antigravity IDE extensions (GA in VS Code, Visual Studio, JetBrains, Zed, and Xcode; Preview in Eclipse).
+Capabilities are tailored to each surface's execution target. Enterprise features under IDE Ext. apply to Antigravity IDE extensions (GA in VS Code, Visual Studio, JetBrains, Zed, Xcode, and Eclipse).
 
 [Features guide](/docs/features/)
 
@@ -456,27 +460,27 @@ Explore the documentation across six core architectural pillars:
 
 [
 
-Start Here
+Start here
 
-Get Started
+Get started
 
 Install the Antigravity App, set up the CLI, integrate the SDK, and configure IDE extensions.
 
 ](/docs/getting-started/)[
 
-Concepts
+Concepts and guides
 
 Learn
 
-Master foundational concepts including Workspaces, Git Worktrees, and Sessions.
+Build AI engineering fundamentals (prompting, context, and agents), then follow step-by-step build guides.
 
-](/docs/features/)[
+](/docs/learn/)[
 
 Extensibility
 
 Extend
 
-Author custom Skills (`SKILL.md`), connect MCP Servers, and define Lifecycle Hooks.
+Author custom skills (`SKILL.md`), connect MCP servers, and define lifecycle hooks.
 
 ](/docs/skills/)[
 
@@ -484,7 +488,7 @@ Security
 
 Enterprise
 
-Corporate SSO & BYOID, Regional Data Residency, VPC Service Controls, and Cloud Logging.
+Corporate SSO and BYOID, regional data residency, VPC Service Controls, and Cloud Logging.
 
 ](/docs/enterprise/)[
 
@@ -492,7 +496,7 @@ Ecosystem
 
 Build with Google
 
-Firebase, Chrome DevTools, Android CLI, Dart & Flutter, Science, and Data Agent Kit skills.
+Firebase, Chrome DevTools, Android CLI, Dart and Flutter, Science, and Data Agent Kit skills.
 
 ](/docs/build-with-google/)[
 

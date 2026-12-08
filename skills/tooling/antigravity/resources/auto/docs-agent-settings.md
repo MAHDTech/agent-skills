@@ -1,6 +1,6 @@
 # Agent settings
 
-Available on: Antigravity App, Antigravity CLI
+Available on: Antigravity App, Antigravity CLI, IDE extensions (VS Code, Visual Studio, Eclipse), Antigravity IDE
 
 Configure how the Antigravity agent executes terminal commands, modifies files, and uses the terminal sandbox across the desktop application and CLI.
 
@@ -12,8 +12,7 @@ Configure how the Antigravity agent executes terminal commands, modifies files, 
 
 This setting controls how agent actions—terminal commands, file access, MCP tools, and web page reads—are approved using a **permission preset**:
 
-*   **Request Review** (_“Every command requires approval.”_): The sandbox is off and every terminal command requires approval. The agent can read and write the workspace, and needs approval for anything else.
-*   **Default** (_“Ask before sensitive operations.”_; default): Commands run without prompting inside the [Terminal sandbox](/docs/sandbox); running outside the sandbox requires approval. The agent can read and write the workspace and temp directories, and needs approval for anything else.
+*   **Request Review** _(default)_: When the [Terminal sandbox](/docs/sandbox) is available (_“Run commands in sandbox; ask before sensitive operations.”_), commands run without prompting inside the sandbox, running outside the sandbox requires approval, and the agent can read and write the workspace and temp directories (asking before anything else). When the terminal sandbox isn’t available (_“Every command requires approval.”_), the sandbox is off, every terminal command requires approval, and file access is limited to the workspace without asking.
 *   **Auto** (_“Automatically decide if commands run.”_): Commands run without prompting inside the [Terminal sandbox](/docs/sandbox), and the agent can read and write workspace and temporary directories without asking. When a command needs to run outside the sandbox, Antigravity automatically evaluates it so safe, reversible commands proceed without prompting while risky or irreversible actions still pause for your approval.
 *   **Turbo** (_“Run all commands without restrictions.”_): All commands run without prompting with no isolation or restrictions, and the agent has full read and write access to your filesystem.
 
@@ -21,7 +20,7 @@ Your configured allow, deny, and ask permission rules are layered on top of the 
 
 Note
 
-**Default** is selected by default (**Request Review** if the [Terminal sandbox](/docs/sandbox) isn’t available). **Auto** (shown as **Auto (Preview)** in version 2.29.0 and earlier) is available in `v2.23.0+` on macOS and Linux and `v2.26.0+` on Windows when the sandbox is available. It isn’t currently available for business or enterprise accounts, including [Antigravity in Gemini Enterprise](/docs/enterprise).
+Starting in `v2.39.0`, the separate **Default** and **Request Review** presets are consolidated into **Request Review**, which is selected by default (in `v2.38.0` and earlier, the sandboxed option was labeled **Default** alongside an unsandboxed **Request Review** option). **Auto** (shown as **Auto (Preview)** in version 2.29.0 and earlier) is available in `v2.23.0+` on macOS and Linux and `v2.26.0+` on Windows when the sandbox is available. It isn’t currently available for business or enterprise accounts, including [Antigravity in Gemini Enterprise](/docs/enterprise).
 
 #### Change your permission preset
 
@@ -69,8 +68,8 @@ This setting restricts agent terminal commands to an isolated sandbox:
 Antigravity CLI lets you configure how the agent edits files, runs shell commands, and enforces workspace boundaries through `/config` (`/settings`), `~/.gemini/antigravity-cli/settings.json`, or command-line flags:
 
 *   **Agent Mode (`agentMode` / `--mode`)**: Controls the session execution mode (cycle during a session with Shift + Tab):
-    *   `default` (the default; select `default` in `/config`, or leave `agentMode` unset or `""` in `settings.json`): Prompts for interactive diff review before modifying or creating files, and follows `toolPermission` for commands.
-    *   `auto`: Automatically approves workspace file edits, runs terminal commands inside the [Terminal sandbox](/docs/sandbox) by default, and automatically evaluates commands that need to run outside the sandbox so safe, reversible commands run without prompting while risky or irreversible commands pause for approval. When active, the bottom-right status bar shows `auto` and the prompt input displays `Auto mode: edits & safe commands auto-approved (shift+tab to cycle)`.
+    *   `default` (select `default` in `/config`, or set `agentMode` to `""` in `settings.json`): Prompts for interactive diff review before modifying or creating files, and follows `toolPermission` for commands.
+    *   `auto` (the default since `v1.5.7` where `auto` mode is available): Automatically approves workspace file edits, allows reading files outside the workspace without prompting (`v1.5.14+`; outside-workspace writes still prompt), runs terminal commands inside the [Terminal sandbox](/docs/sandbox) by default, and automatically evaluates commands that need to run outside the sandbox so safe, reversible commands run without prompting while risky or irreversible commands pause for approval. When active, the bottom-right status bar shows `auto` and the prompt input displays `Auto mode: edits & safe commands auto-approved (shift+tab to cycle)`.
     *   `accept-edits`: Automatically approves workspace file edits and creations while continuing to follow `toolPermission` for commands.
     *   `plan`: Analyzes the codebase and outlines a plan before making edits.
 *   **Tool Permission (`toolPermission`)**: Controls the baseline authorization policy for tools outside `auto` mode (and for `strict` and `always-proceed` overrides):
@@ -79,7 +78,7 @@ Antigravity CLI lets you configure how the agent edits files, runs shell command
     *   `strict`: Prompts before all non-read tool calls (overrides `auto` mode).
     *   `always-proceed`: Runs all tools without prompting (overrides `auto` mode; also activated by `--dangerously-skip-permissions`).
 *   **Sandbox Mode (`enableTerminalSandbox` / `--sandbox`)**: Restricts agent shell commands to an OS-level container boundary (enabled automatically in `auto` mode; `false` by default in other modes).
-*   **Non-Workspace Access (`allowNonWorkspaceAccess`)**: Controls whether the agent can read or write files outside your active workspace directories (`false` by default).
+*   **Non-Workspace Access (`allowNonWorkspaceAccess`)**: Controls whether the agent can read and write files outside your active workspace directories (`false` by default; in `auto` mode in `v1.5.14+`, reading outside-workspace files is already allowed while creating or editing them still requires this setting or a `write_file` allow rule).
 
 Note
 

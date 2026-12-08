@@ -206,7 +206,7 @@ Note
 *   Zambia
 *   Zimbabwe
 
-**Asia (43 countries and territories):**
+**Asia (44 countries and territories):**
 
 *   Bahrain
 *   Bangladesh
@@ -216,6 +216,7 @@ Note
 *   Cambodia
 *   Christmas Island
 *   Cocos (Keeling) Islands
+*   Hong Kong
 *   India
 *   Indonesia
 *   Iraq
@@ -227,6 +228,7 @@ Note
 *   Kyrgyzstan
 *   Laos
 *   Lebanon
+*   Macau
 *   Malaysia
 *   Maldives
 *   Mongolia
@@ -322,7 +324,7 @@ Refer to the [Terms of Service](/terms). You can opt out of data collection at a
 
 ## How do I sign in with a Google Cloud project?
 
-To pay per token with your own Google Cloud project, follow [Connect a Google Cloud project](/docs/workspace#option-2-connect-a-google-cloud-project). To sign in with a Gemini Enterprise license, follow [Antigravity in Gemini Enterprise](/docs/enterprise).
+To pay per token with your own Google Cloud project, follow [Pay As You Go](/docs/pay-as-you-go). To sign in with a Gemini Enterprise license, follow [Antigravity in Gemini Enterprise](/docs/enterprise).
 
 ## How do I get support?
 
@@ -338,18 +340,22 @@ Refer to the [Plans](/docs/plans) documentation for more details.
 
 ## How do I upgrade to a paid Google AI plan?
 
-Some models require a paid **Google AI Pro** or **Google AI Ultra** subscription and are not included in free trials. To upgrade:
+Paid **Google AI Pro** and **Google AI Ultra** subscriptions include higher quota entitlements and additional frontier models that may not be included in free trials (refer to [Plans](/docs/plans) for details). To upgrade:
 
 *   **Free or Google AI Plus users**: Subscribe to a paid **Google AI Pro** or **Google AI Ultra** plan on [Google One](https://one.google.com/ai).
 *   **Google AI Pro trial users**: [Submit a request to cancel your trial](https://one.google.com/support) and switch to a paid **Google AI Pro** plan, or upgrade directly to a paid **Google AI Ultra** plan on [Google One](https://one.google.com/ai). For memberships through third-party partners, Pixel Pass, or Google Fi, [learn how to manage third-party subscriptions](https://support.google.com/googleone/answer/15801606).
 
-## Why can’t I use third-party software (such as Claude Code, OpenClaw, or OpenCode) with my Antigravity login?
+## Can I use third-party software (such as Claude Code, OpenClaw, or OpenCode) with my Antigravity account?
 
-Using third-party software, tools, or services to access Antigravity is a violation of our [Terms of Service](/terms) and severely degrades the experience for legitimate product users. Such actions can result in suspension or termination of your account. To use a third-party coding agent with Gemini, we recommend using a Gemini Enterprise or Google AI Studio API key.
+Under our [Terms of Service](/terms), you may not use Antigravity entitlements or credentials (such as OAuth tokens) directly inside third-party software, tools, or services outside the official Antigravity runtime. You also may not modify or bypass the Antigravity runtime, repurpose the Antigravity harness as a raw model proxy for an external agent loop or inference backend, or share, pool, or resell individual entitlements across multiple users.
 
-## Can I use Antigravity CLI headless mode in third-party coding agents or automate account switching?
+Running the unmodified Antigravity harness through its supported interfaces is permitted—including wrapping it with a third-party UI (for example, via [Agent Client Protocol](/docs/cli/acp)), calling it as a tool or subagent from another harness, using the Antigravity CLI in [headless mode](/docs/cli/headless), or configuring it through supported customization and extension mechanisms (such as custom agents, [MCP servers](/docs/mcp), [skills](/docs/skills), [rules](/docs/rules), [hooks](/docs/hooks), [plugins](/docs/plugins), or supported prompt extensions).
 
-Antigravity CLI headless mode (`agy -p`) is intended for direct scripting and CI workflows. Wrapping `agy` inside third-party coding agents or applications, or automating account rotation, is not supported under consumer plans.
+Violations may result in suspension of your Antigravity access with an appeal path for re-enablement, and have no impact on your broader Google account. To connect a third-party coding agent directly to Gemini models outside Antigravity, use a Gemini API key from Google AI Studio or Gemini Enterprise Agent Platform.
+
+## Can I use Antigravity CLI headless mode from another harness or share accounts?
+
+Yes, running the unmodified Antigravity CLI in [headless mode](/docs/cli/headless) (`agy -p`)—including calling it as a tool or subagent from another harness—is permitted under our [Terms of Service](/terms). However, repurposing the Antigravity harness as a raw model proxy for an external agent loop or sharing, pooling, or reselling individual entitlements across multiple users is not permitted.
 
 ## What programming languages and frameworks does Google Antigravity support?
 

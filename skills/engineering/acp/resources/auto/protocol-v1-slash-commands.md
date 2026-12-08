@@ -45,7 +45,7 @@ After creating a session, the Agent **MAY** send a list of available commands vi
 }
 ```
 
-**availableCommands** `AvailableCommand[]`
+**availableCommands** `AvailableCommand[]` *required*
 
 The list of commands available in this session
 
@@ -73,7 +73,7 @@ A hint to display when the input hasn't been provided yet
 
 ## Dynamic updates
 
-The Agent can update the list of available commands at any time during a session by sending another `available_commands_update` notification. This allows commands to be added based on context, removed when no longer relevant, or modified with updated descriptions.
+The Agent can update the list of available commands at any time during a session by sending another `available_commands_update` notification. Agents can use this to add commands as context changes, remove commands that no longer apply, or update descriptions.
 
 ## Running commands
 

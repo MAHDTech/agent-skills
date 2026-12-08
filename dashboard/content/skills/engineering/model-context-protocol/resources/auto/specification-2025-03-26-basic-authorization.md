@@ -417,3 +417,4 @@ register with the MCP server, and removes the need for users to obtain client id
 manually.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

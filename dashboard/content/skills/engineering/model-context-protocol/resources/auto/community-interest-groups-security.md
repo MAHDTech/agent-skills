@@ -21,13 +21,16 @@ skill_name = "model-context-protocol"
 
 ## Mission Statement
 
-The Security Interest Group catalogs MCP-specific threats, reviews security-relevant proposals, and
-scopes validated problems into focused Working Groups or [SEPs](https://modelcontextprotocol.io/community/sep-guidelines.md).
+The Security Interest Group is the first stop for MCP-specific security topics. It vets incoming
+threats, security-relevant proposals, and disclosure questions, then routes validated work to the
+Working Group or [SEP](https://modelcontextprotocol.io/community/sep-guidelines.md) that owns it.
 
 ## Scope
 
 ### In Scope
 
+* **Triage and routing**: receiving security topics raised on Discord or GitHub and handing them
+  to the owning group (Auth IG, Transports WG, Registry WG, Tool Annotations IG, SDK maintainers)
 * **Threat modeling**: developing and maintaining a shared, layered view of MCP attack surfaces
   spanning admission and identity, caller governance, runtime behavior, interception and enforcement,
   and auditability, to give individual proposals a common frame of reference
@@ -101,17 +104,20 @@ scopes validated problems into focused Working Groups or [SEPs](https://modelcon
 | Stefano Ortolani | Broadcom | [@ostefano](https://github.com/ostefano) | `ostefano.` | Participant |
 
 Open to anyone. Join the `#security-ig` channel on the
-[MCP Contributors Discord](https://modelcontextprotocol.io/community/communication.md#discord). Calls are open and active
-participation is highly encouraged. The group is looking for contributors who will engage with
-proposals and help drive work forward rather than observe.
+[MCP Contributors Discord](https://modelcontextprotocol.io/community/communication.md#discord). Discussion runs asynchronously in
+the channel between calls, and the agenda for each monthly call is assembled there. The group is
+looking for contributors who will engage with proposals and help drive work forward rather than
+observe.
 
 ## Operations
 
 | Meeting | Frequency | Duration | Purpose |
 | - | - | - | - |
-| Office Hours | Every 2 weeks | 45 min | Threat review, proposal triage, deployment reports, WG-proposal scoping |
+| Forum call | Monthly | 45 min | Triage and routing of topics on the published agenda, WG proposal scoping |
+| Digest | Monthly | n/a | Summary of routed items, open topics, and advisories |
 
-An agenda is shared in `#security-ig` ahead of each call.
+The facilitators post a call for agenda in `#security-ig` ahead of each monthly call, and anyone
+can add topics to it.
 
 Discord: [#security-ig](https://discord.com/channels/1358869848138059966/1379811011669921883)
 
@@ -126,7 +132,6 @@ evolve as the group identifies new areas of interest.
 
 | Item | Name | Status | Champion |
 | - | - | - | - |
-| [SEP-2809](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2809) | Attested Tool-Server Admission (ATSA) | Draft | [@metereconsulting](https://github.com/metereconsulting) |
 | — | SDK vulnerability disclosure | In progress | Facilitators |
 | — | Runtime drift: `list_changed` semantics after approval | Open | — |
 | — | Supply-chain integrity: protocol, registry, or companion standard | Open | — |
@@ -137,6 +142,8 @@ evolve as the group identifies new areas of interest.
 
 | Date | Change |
 | - | - |
+| 2026-08-26 | Restructured as a routing group, replaced biweekly office hours with a monthly agenda-driven call and digest (core maintainer meeting, [discussion #3316](https://github.com/modelcontextprotocol/modelcontextprotocol/discussions/3316)) |
 | 2026-06-13 | Initial charter |
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

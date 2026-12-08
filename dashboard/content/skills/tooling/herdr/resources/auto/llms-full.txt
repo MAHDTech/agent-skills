@@ -12,13 +12,13 @@ New to terminal multiplexers?
 
 You don’t need to learn shortcuts to start. Herdr is mouse-first: click panes, drag borders, split and switch from right-click menus.
 
-[Quick start →](/docs/quick-start/)
+[Quick start →](/tui/docs/quick-start/)
 
 Coming from tmux or zellij?
 
 You already know the model. The prefix is `ctrl+b`, panes persist, detach and reattach work the way you expect.
 
-[Concepts →](/docs/concepts/) · [Keybindings →](/docs/configuration/#keybindings)
+[Concepts →](/tui/docs/concepts/) · [Keybindings →](/tui/docs/configuration/#keybindings)
 
 ## Or let your agent introduce you
 
@@ -40,43 +40,43 @@ Agents
 
 See supported agents, detection behavior, integrations, custom labels, and direct attach.
 
-[Understand agents →](/docs/agents/)
+[Understand agents →](/tui/docs/agents/)
 
 Connecting machines
 
 Keep Local and saved SSH machines in one window, with a combined agent list and independent reconnects.
 
-[Connect your machines →](/docs/connecting-machines/)
+[Connect your machines →](/tui/docs/connecting-machines/)
 
 Session state
 
 Understand detach, restart restore, pane history replay, native agent resume, and live handoff.
 
-[Compare state paths →](/docs/session-state/)
+[Compare state paths →](/tui/docs/session-state/)
 
 Configuration
 
 Configure keybindings, themes, sidebar behavior, notifications, scrollback, and advanced options.
 
-[Configure Herdr →](/docs/configuration/)
+[Configure Herdr →](/tui/docs/configuration/)
 
 API
 
 Control Herdr from scripts, tools, and agents through the CLI and local socket API.
 
-[Read the API guide →](/docs/socket-api/)
+[Read the API guide →](/tui/docs/socket-api/)
 
 Plugins
 
 Author local executable workflow plugins with manifest actions and event hooks.
 
-[Write a plugin →](/docs/plugins/)
+[Write a plugin →](/tui/docs/plugins/)
 
 Marketplace
 
 Share plugins from GitHub today and tag your repo to be listed when the marketplace launches.
 
-[Publish a plugin →](/docs/marketplace/)
+[Publish a plugin →](/tui/docs/marketplace/)
 
 # Add Herdr support to your agent
 
@@ -131,7 +131,7 @@ Only report when `HERDR_ENV=1` and the other variables are set. Outside Herdr, y
 * `--source` identifies your integration. Keep it stable and unique. Don’t start it with `herdr:`, because Herdr’s own integrations use that prefix.
 * `--seq` is optional but recommended. It must increase with every report from your source, including across sessions and restarts of your agent. A timestamp works well. Herdr ignores reports whose number is not higher than the last one it accepted, so late or out-of-order reports can’t overwrite newer state.
 
-To change how your agent appears without changing its state, such as a title or custom status text, see [Custom status labels](/docs/integrations/#custom-status-labels).
+To change how your agent appears without changing its state, such as a title or custom status text, see [Custom status labels](/tui/docs/integrations/#custom-status-labels).
 
 ## Report the resume command
 
@@ -187,7 +187,7 @@ If your agent exits without releasing, Herdr notices once the pane is back at it
 
 [Section titled “Use the socket directly”](#use-the-socket-directly)
 
-`HERDR_BIN_PATH` and the CLI are the portable choice, including on Windows. If your agent needs direct IPC, send the equivalent `pane.report_agent`, `pane.report_agent_session`, and `pane.release_agent` requests described in the [Socket API](/docs/socket-api/#agent-state-reporting). The resume command goes in the `resume_argv` array.
+`HERDR_BIN_PATH` and the CLI are the portable choice, including on Windows. If your agent needs direct IPC, send the equivalent `pane.report_agent`, `pane.report_agent_session`, and `pane.release_agent` requests described in the [Socket API](/tui/docs/socket-api/#agent-state-reporting). The resume command goes in the `resume_argv` array.
 
 ## Check your integration
 
@@ -342,7 +342,7 @@ herdr pane run w1:p3 "just test --watch"
 herdr pane wait-output w1:p3 --regex "passed|failed" --timeout 120000
 ```
 
-See the [CLI reference](/docs/cli-reference/) for the complete command and option list. Shell completions expose the same command tree interactively.
+See the [CLI reference](/tui/docs/cli-reference/) for the complete command and option list. Shell completions expose the same command tree interactively.
 
 # Agent skill file
 
@@ -425,7 +425,7 @@ Read the source file here:
 
 Herdr is built for running more than one coding agent at a time. Each agent stays in a real terminal pane with its shell, logs, prompts, and running processes intact. Herdr tracks which panes contain agents, rolls their state up to tabs and workspaces, and lets you jump straight to the pane that needs attention instead of polling every terminal by hand.
 
-To coordinate agents from scripts or from another agent, see [Agent automation](/docs/agent-automation/).
+To coordinate agents from scripts or from another agent, see [Agent automation](/tui/docs/agent-automation/).
 
 ## Supported agents
 
@@ -439,7 +439,7 @@ Other agents still run normally in Herdr panes. They just show up as plain termi
 
 [Section titled “Supported by Herdr”](#supported-by-herdr)
 
-Herdr recognizes these agents and reads their state from what they draw on screen. To get the same session back after a Herdr server restart, install the agent’s integration with `herdr integration install \<name\>`. See [Integrations](/docs/integrations/) for what each one installs.
+Herdr recognizes these agents and reads their state from what they draw on screen. To get the same session back after a Herdr server restart, install the agent’s integration with `herdr integration install \<name\>`. See [Integrations](/tui/docs/integrations/) for what each one installs.
 
 | Agent              | Integration       | Notes                          |
 | ------------------ | ----------------- | ------------------------------ |
@@ -481,7 +481,7 @@ These agents report their own state to Herdr. There is nothing to install; run t
 
 An agent that also reports its resume command comes back in the same session after a Herdr server restart.
 
-If you build a coding agent, [Add Herdr support to your agent](/docs/add-herdr-support/) shows how to join this list. It takes a few calls to Herdr’s CLI or socket, and no change to Herdr.
+If you build a coding agent, [Add Herdr support to your agent](/tui/docs/add-herdr-support/) shows how to join this list. It takes a few calls to Herdr’s CLI or socket, and no change to Herdr.
 
 ## How status works
 
@@ -643,7 +643,7 @@ Optional launch and update settings:
 
 * Add `--session \<name\>` to use a named session instead of the default.
 * Add `--remote-keybindings server` to remote attach to use server keybindings instead of local ones.
-* Experimental live handoff requires explicit `--handoff` on `herdr --remote` or `herdr update`. It is not the normal setup or connection path; see [Updates](/docs/install/#update).
+* Experimental live handoff requires explicit `--handoff` on `herdr --remote` or `herdr update`. It is not the normal setup or connection path; see [Updates](/tui/docs/install/#update).
 
 Status commands:
 
@@ -677,13 +677,13 @@ herdr machine enable <profile-id>
 herdr machine remove <profile-id>
 ```
 
-In an interactive terminal, `machine add` discovers running sessions and lets you choose when several are running. No running sessions, or no Herdr installation, uses `default`; failed queries against an installed binary require an explicit choice. Add `--remote-session \<name\>` to skip discovery. Non-interactive commands use `default` unless that flag is supplied. `machine list` accepts optional `--json` for scripts. See [Connecting machines](/docs/connecting-machines/) for the full setup and connection guide.
+In an interactive terminal, `machine add` discovers running sessions and lets you choose when several are running. No running sessions, or no Herdr installation, uses `default`; failed queries against an installed binary require an explicit choice. Add `--remote-session \<name\>` to skip discovery. Non-interactive commands use `default` unless that flag is supplied. `machine list` accepts optional `--json` for scripts. See [Connecting machines](/tui/docs/connecting-machines/) for the full setup and connection guide.
 
 `machine add` checks the remote installation’s capabilities, installs or updates with approval only when needed, and starts the requested session’s background server before saving. Compatible release versions do not need to match. Run setup in an interactive terminal when installation or restart approval is required; failed or cancelled setup does not save a profile. Replacing a running server requires explicit approval with a default answer of No, and stops its pane processes. `machine add` never enables experimental handoff implicitly.
 
 Changes apply automatically to open local Herdr clients, normally within a second. Added or enabled machines connect in the background; renaming does not reconnect. Removing or disabling disconnects only that machine and leaves its remote sessions running. Removing the machine you are viewing returns to Local, or shows Local as unavailable until it reconnects. Each profile stores an opaque ID, label, SSH target, explicit remote session, and enabled state in client state. Herdr does not store passwords, private keys, or other SSH credentials.
 
-Use `herdr machine status [<label-or-id>] [--json]` for fresh, noninteractive SSH and remote Herdr checks. `reachable` describes this check, not a TUI’s current connection. Use `herdr machine reconnect <label-or-id>` in a terminal for SSH authentication and verification; it does not install or update Herdr. Open clients retry failed connections within 30 seconds. Clicking `! auth` or `! error` shows the latest error and CLI guidance; collapsed sidebars show `!`. See [Recovering SSH authentication](/docs/connecting-machines/#recovering-ssh-authentication) for platform limits. For remote setup, use `herdr --remote workbox`, adding `--session \<name\>` only for a named session.
+Use `herdr machine status [<label-or-id>] [--json]` for fresh, noninteractive SSH and remote Herdr checks. `reachable` describes this check, not a TUI’s current connection. Use `herdr machine reconnect <label-or-id>` in a terminal for SSH authentication and verification; it does not install or update Herdr. Open clients retry failed connections within 30 seconds. Clicking `! auth` or `! error` shows the latest error and CLI guidance; collapsed sidebars show `!`. See [Recovering SSH authentication](/tui/docs/connecting-machines/#recovering-ssh-authentication) for platform limits. For remote setup, use `herdr --remote workbox`, adding `--session \<name\>` only for a named session.
 
 Workspace, tab, pane IDs, and agent names belong to a single server. Selecting a machine in the UI does not retarget CLI commands. Use the global **prefix** `--machine <label-or-id>` to route API commands to a saved SSH machine:
 
@@ -955,7 +955,7 @@ Metadata text is normalized before storage. Herdr trims surrounding whitespace, 
 
 [Section titled “Agents”](#agents)
 
-For the pane-versus-agent model and complete orchestration examples, see [Agent automation](/docs/agent-automation/).
+For the pane-versus-agent model and complete orchestration examples, see [Agent automation](/tui/docs/agent-automation/).
 
 ```bash
 herdr agent list
@@ -1262,13 +1262,13 @@ Herdr has terminal mode, prefix mode, and navigate mode.
 
 Terminal mode sends keys to the focused pane. Prefix mode waits for one Herdr action after the prefix key. Navigate mode is the persistent workspace navigation surface.
 
-Press the prefix key, default `ctrl+b`, then an action key such as `c` for a new tab or `w` for workspace navigation. See [Keyboard](/docs/keyboard/) if the prefix idea is new to you.
+Press the prefix key, default `ctrl+b`, then an action key such as `c` for a new tab or `w` for workspace navigation. See [Keyboard](/tui/docs/keyboard/) if the prefix idea is new to you.
 
 # Config reference
 
 > Every canonical config.toml key, with types, defaults, and allowed values.
 
-Browse every canonical key Herdr reads from `config.toml` in a flat, filterable list. For setup guidance and the reasoning behind these options, see [Configuration](/docs/configuration/).
+Browse every canonical key Herdr reads from `config.toml` in a flat, filterable list. For setup guidance and the reasoning behind these options, see [Configuration](/tui/docs/configuration/).
 
 Print the full commented default config at any time:
 
@@ -1276,7 +1276,7 @@ Print the full commented default config at any time:
 herdr --default-config
 ```
 
-Custom command bindings (`[[keys.command]]`) are user-defined tables and are not listed per key here; see [Custom command keybindings](/docs/configuration/#custom-command-keybindings).
+Custom command bindings (`[[keys.command]]`) are user-defined tables and are not listed per key here; see [Custom command keybindings](/tui/docs/configuration/#custom-command-keybindings).
 
 filter keys, e.g. sidebar, prefix, sound…
 
@@ -2162,7 +2162,7 @@ No keys match this filter.
 
 Herdr works without a config file. Add one when you want custom keys, themes, sidebar layouts, notifications, or advanced behavior.
 
-The [Config reference](/docs/config-reference/) lists every setting and keybinding, with types, defaults, and allowed values. This page covers setup, common recipes, and configuration structures that need more explanation than a reference row.
+The [Config reference](/tui/docs/config-reference/) lists every setting and keybinding, with types, defaults, and allowed values. This page covers setup, common recipes, and configuration structures that need more explanation than a reference row.
 
 ## Config file
 
@@ -2294,7 +2294,7 @@ When enabled, `herdr --remote` writes a private temporary SSH config that includ
 
 [Section titled “Keybindings”](#keybindings)
 
-For a guided introduction to the prefix and a vetted prefix-free setup, see [Keyboard](/docs/keyboard/).
+For a guided introduction to the prefix and a vetted prefix-free setup, see [Keyboard](/tui/docs/keyboard/).
 
 Herdr has a prefix mode similar to tmux. The default prefix is `ctrl+b`. Keybinding strings are explicit: `prefix+n` means press the configured prefix and then `n`; `ctrl+alt+n` is a direct terminal-mode shortcut.
 
@@ -2322,7 +2322,7 @@ prefix = ["ctrl+space", "ctrl+s"]
 
 Every configured prefix enters the same prefix mode and starts every `prefix+...` action. The first entry is the primary prefix shown in the status bar; the in-app help panel at `prefix+?` lists all of them.
 
-The default keymap is prefix-first so Herdr does not steal input from shells, editors, tmux, or terminal apps. Search `keys.` in the [Config reference](/docs/config-reference/) to see every action and default binding. The in-app help panel at `prefix+?` shows the active bindings.
+The default keymap is prefix-first so Herdr does not steal input from shells, editors, tmux, or terminal apps. Search `keys.` in the [Config reference](/tui/docs/config-reference/) to see every action and default binding. The in-app help panel at `prefix+?` shows the active bindings.
 
 A binding may also be an array when one action needs multiple shortcuts:
 
@@ -2423,7 +2423,7 @@ Choose a built-in theme:
 name = "catppuccin"
 ```
 
-Search `theme.name` in the [Config reference](/docs/config-reference/) for every built-in theme. Use `terminal` when you want Herdr UI colors to follow your host terminal’s ANSI palette.
+Search `theme.name` in the [Config reference](/tui/docs/config-reference/) for every built-in theme. Use `terminal` when you want Herdr UI colors to follow your host terminal’s ANSI palette.
 
 On Unix, Herdr also re-reads the host terminal’s colors when redrawing after a resize or `SIGWINCH`. If your theme switcher changes terminal colors through OSC without a light/dark notification, send `kill -WINCH <client-pid>` after applying the new palette. Target the attached Herdr client, not the server; existing panes stay running. Direct `herdr terminal attach` sessions leave palette queries to the attached application.
 
@@ -2481,7 +2481,7 @@ The active palette is applied in this order: built-in theme, `[theme.custom]`, t
 
 [Section titled “UI and sidebar”](#ui-and-sidebar)
 
-The sidebar is the main Herdr dashboard. Search `ui.` in the [Config reference](/docs/config-reference/) for sizing, collapsed mode, Agent panel ordering, mouse behavior, pane borders, and other presentation settings.
+The sidebar is the main Herdr dashboard. Search `ui.` in the [Config reference](/tui/docs/config-reference/) for sizing, collapsed mode, Agent panel ordering, mouse behavior, pane borders, and other presentation settings.
 
 `ui.pane_borders` accepts `"auto"` (the default, borders only for split panes), `"always"` (also frame a single pane), or `"off"`. A single-pane frame requires `ui.pane_outer_borders = true`, because all its edges are outer edges. Existing boolean values remain valid: `true` means `"auto"` and `false` means `"off"`.
 
@@ -2653,7 +2653,7 @@ herdr pane report-metadata <pane_id> \
 
 Use `herdr workspace report-metadata` in the same way for custom Space tokens. Unreported custom tokens disappear.
 
-Metadata reporters provide values only; styling stays in the local sidebar configuration. See [CLI reference: report metadata](/docs/cli-reference/#panes) for limits, clearing, sequencing, and expiry.
+Metadata reporters provide values only; styling stays in the local sidebar configuration. See [CLI reference: report metadata](/tui/docs/cli-reference/#panes) for limits, clearing, sequencing, and expiry.
 
 Sidebar row settings affect only the expanded desktop sidebar. Collapsed and mobile views keep their compact layouts.
 
@@ -2673,7 +2673,7 @@ delay_seconds = 1
 position = "bottom-right"
 ```
 
-Choose `herdr` for an in-app toast, `terminal` for an outer-terminal notification that also works over SSH, `system` for the local OS notification service, or `off` to disable popups. Herdr suppresses popups for the active tab. Search `ui.toast` in the [Config reference](/docs/config-reference/) for positions, delay behavior, and clipboard feedback settings.
+Choose `herdr` for an in-app toast, `terminal` for an outer-terminal notification that also works over SSH, `system` for the local OS notification service, or `off` to disable popups. Herdr suppresses popups for the active tab. Search `ui.toast` in the [Config reference](/tui/docs/config-reference/) for positions, delay behavior, and clipboard feedback settings.
 
 On macOS, `system` tries `terminal-notifier` first and falls back to `/usr/bin/osascript` when it is unavailable or fails. The fallback appears as Script Editor in Notification Center and cannot activate the hosting terminal. Install `terminal-notifier` with `brew install terminal-notifier`. For a supported, detected terminal, it can activate the terminal app when you click the notification. Alternatively, choose `terminal` to let a supported outer terminal own the notification.
 
@@ -2706,7 +2706,7 @@ claude = "on"
 
 [Section titled “Advanced configuration”](#advanced-configuration)
 
-Search the [Config reference](/docs/config-reference/) for scrollback limits, nested launches, and other advanced or experimental settings. See [Session state and restore](/docs/session-state/) before enabling pane screen history; that guide explains the security trade-off of saving pane contents.
+Search the [Config reference](/tui/docs/config-reference/) for scrollback limits, nested launches, and other advanced or experimental settings. See [Session state and restore](/tui/docs/session-state/) before enabling pane screen history; that guide explains the security trade-off of saving pane contents.
 
 ## Kitty graphics
 
@@ -2749,7 +2749,7 @@ startup_per_agent_delay_ms = 100
 
 Automatic restores start one agent at a time, 100 milliseconds apart by default, to reduce startup contention. The first eligible agent starts immediately. Set `startup_per_agent_delay_ms = 0` to disable spacing. Manual launches and explicit terminal attaches are unaffected. Restart the Herdr server to apply changes.
 
-Only panes with a valid native session reference from an official integration can resume; other panes restore as normal shells. See [Session state and restore](/docs/session-state/) for supported Agents and persistence behavior.
+Only panes with a valid native session reference from an official integration can resume; other panes restore as normal shells. See [Session state and restore](/tui/docs/session-state/) for supported Agents and persistence behavior.
 
 ## IME cursor tracking
 
@@ -2763,7 +2763,7 @@ reveal_hidden_cursor_for_cjk_ime = true
 cjk_ime_agents = ["claude", "pi", "codex"]
 ```
 
-Restricting `cjk_ime_agents` avoids showing an extra hardware cursor in unrelated applications. Search these keys in the [Config reference](/docs/config-reference/) for accepted Agent names and cursor shapes.
+Restricting `cjk_ime_agents` avoids showing an extra hardware cursor in unrelated applications. Search these keys in the [Config reference](/tui/docs/config-reference/) for accepted Agent names and cursor shapes.
 
 ## Prefix input source switching
 
@@ -2841,7 +2841,7 @@ ssh workbox
 
 `workbox` can be a host from your SSH config. You can also use a target such as `ssh://you@server:2222`.
 
-Multi-machine connections support Linux, macOS, and Windows clients connecting to Linux or macOS servers on x86\_64 or aarch64, or Windows servers on x86\_64. Interactive setup can install or update the complete remote package after confirmation; background reconnects only discover installed packages. See [Remote attach over SSH](/docs/persistence-remote/#remote-attach-over-ssh) for SSH configuration, authentication, and custom binaries.
+Multi-machine connections support Linux, macOS, and Windows clients connecting to Linux or macOS servers on x86\_64 or aarch64, or Windows servers on x86\_64. Interactive setup can install or update the complete remote package after confirmation; background reconnects only discover installed packages. See [Remote attach over SSH](/tui/docs/persistence-remote/#remote-attach-over-ssh) for SSH configuration, authentication, and custom binaries.
 
 ## Add a machine
 
@@ -2883,7 +2883,7 @@ For keyboard navigation, press `prefix+w`, then use the workspace navigation key
 
 When highlighting a workspace on another machine, press Enter before using other keyboard actions. This prevents pane, tab, workspace, or custom-command shortcuts from acting on the current machine by mistake. Clicking cancels a remote desktop keyboard preview. Expanded sidebars respect each machine’s collapsed worktree groups.
 
-Local opens immediately on startup without waiting for SSH connections. Selecting Local also cancels an unfinished remote switch without waiting for the remote machine to reply. If Local itself is reconnecting, your selection resumes when it is ready. Local accepts input once its fresh screen and terminal settings are ready. A stalled machine cannot hold up another machine’s input. Multiple Herdr clients can also view different tabs on the same server independently; see [Client and server](/docs/concepts/#client-and-server) for shared-tab sizing.
+Local opens immediately on startup without waiting for SSH connections. Selecting Local also cancels an unfinished remote switch without waiting for the remote machine to reply. If Local itself is reconnecting, your selection resumes when it is ready. Local accepts input once its fresh screen and terminal settings are ready. A stalled machine cannot hold up another machine’s input. Multiple Herdr clients can also view different tabs on the same server independently; see [Client and server](/tui/docs/concepts/#client-and-server) for shared-tab sizing.
 
 When a connection is lost, the last workspace and agent state remains visible but dimmed. That is cached information, not live state. Input and navigation into those cached panes stay disabled until a fresh connection and matching screen arrive. Reconnecting never takes selection away from the machine you are using.
 
@@ -2935,11 +2935,11 @@ This requires an updated remote server, not just an updated local client. Local 
 
 [Section titled “Settings and automation”](#settings-and-automation)
 
-The UI uses the client’s local theme, sidebar settings, and keybindings by default. Custom commands and plugins advertised by the selected server still run there. Herdr does not copy local command plugins, configuration, executables, or secrets onto SSH hosts. Missing remote commands fail visibly. Use the UI’s `reload config` action after editing client settings; see [Configuration](/docs/configuration/#reload-config).
+The UI uses the client’s local theme, sidebar settings, and keybindings by default. Custom commands and plugins advertised by the selected server still run there. Herdr does not copy local command plugins, configuration, executables, or secrets onto SSH hosts. Missing remote commands fail visibly. Use the UI’s `reload config` action after editing client settings; see [Configuration](/tui/docs/configuration/#reload-config).
 
-Default agent rows show a `machine` token when multiple machines are present. Existing custom rows are preserved; add `machine` explicitly if you want that label in your layout. [Sidebar row layouts](/docs/configuration/#sidebar-row-layouts) also support conditional colors for machine labels.
+Default agent rows show a `machine` token when multiple machines are present. Existing custom rows are preserved; add `machine` explicitly if you want that label in your layout. [Sidebar row layouts](/tui/docs/configuration/#sidebar-row-layouts) also support conditional colors for machine labels.
 
-Workspace, tab, pane IDs, and agent names are scoped to one server. Two machines may both contain `w1:p1` or an agent named `reviewer`. Selecting a machine in the UI does not retarget CLI commands running in an existing pane: they still use that pane’s inherited session and socket. For remote automation, use `herdr --machine <label-or-id> agent list`, then pass the same prefix when controlling those remote IDs. The CLI uses the saved profile’s SSH target and session directly; it does not need an open TUI. Without `--machine`, existing session/socket routing is unchanged. See [CLI reference](/docs/cli-reference/#saved-ssh-machines) for supported commands, update requirements, and remote path rules.
+Workspace, tab, pane IDs, and agent names are scoped to one server. Two machines may both contain `w1:p1` or an agent named `reviewer`. Selecting a machine in the UI does not retarget CLI commands running in an existing pane: they still use that pane’s inherited session and socket. For remote automation, use `herdr --machine <label-or-id> agent list`, then pass the same prefix when controlling those remote IDs. The CLI uses the saved profile’s SSH target and session directly; it does not need an open TUI. Without `--machine`, existing session/socket routing is unchanged. See [CLI reference](/tui/docs/cli-reference/#saved-ssh-machines) for supported commands, update requirements, and remote path rules.
 
 ## Updates and saved data
 
@@ -2953,7 +2953,7 @@ The client and server negotiate compatibility rather than requiring identical ve
 
 Updating a compatible client does not replace the running remote server or stop its agents. When you need new server-side behavior, update that server explicitly. Normal replacement asks before stopping the server and its pane processes.
 
-Live handoff is experimental and opt-in. For a supported server that needs replacement during standalone setup, you can explicitly add `--handoff` to `herdr --remote`; it is not needed for normal connections or authentication fixes. See [Update](/docs/install/#update) for restart and handoff choices, and [Session state and restore](/docs/session-state/) for what survives each operation.
+Live handoff is experimental and opt-in. For a supported server that needs replacement during standalone setup, you can explicitly add `--handoff` to `herdr --remote`; it is not needed for normal connections or authentication fixes. See [Update](/tui/docs/install/#update) for restart and handoff choices, and [Session state and restore](/tui/docs/session-state/) for what survives each operation.
 
 # How to work with Herdr
 
@@ -3061,9 +3061,9 @@ herdr --remote workbox
 
 [Section titled “Which path to use”](#which-path-to-use)
 
-Use `herdr` for local work. Use `ssh you@server` then `herdr` when you want Herdr to behave like tmux on that remote shell or when you are using a phone SSH client. Use `herdr --remote \<host\>` for a local UI attached to one remote session, including local clipboard image paste. To keep Local and several SSH machines in one window, save them with `herdr machine add \<host\> --label \<label\>`; see [Connecting machines](/docs/connecting-machines/).
+Use `herdr` for local work. Use `ssh you@server` then `herdr` when you want Herdr to behave like tmux on that remote shell or when you are using a phone SSH client. Use `herdr --remote \<host\>` for a local UI attached to one remote session, including local clipboard image paste. To keep Local and several SSH machines in one window, save them with `herdr machine add \<host\> --label \<label\>`; see [Connecting machines](/tui/docs/connecting-machines/).
 
-For remote bootstrap details, named remote sessions, custom binaries, and direct terminal attach, see [Persistence and remote access](/docs/persistence-remote/).
+For remote bootstrap details, named remote sessions, custom binaries, and direct terminal attach, see [Persistence and remote access](/tui/docs/persistence-remote/).
 
 # Install Herdr
 
@@ -3239,13 +3239,13 @@ Live handoff does not apply to Homebrew, mise, or Nix package-manager updates. F
 
 [Section titled “Requirements”](#requirements)
 
-Stable-channel binaries are available for Linux, macOS, and Windows x86\_64. See [Windows support](/docs/windows-beta/) for supported workflows and known limitations. Windows ARM64 runs the x86\_64 build under Windows emulation.
+Stable-channel binaries are available for Linux, macOS, and Windows x86\_64. See [Windows support](/tui/docs/windows-beta/) for supported workflows and known limitations. Windows ARM64 runs the x86\_64 build under Windows emulation.
 
 # Integrations
 
 > Install Herdr integrations for Pi, OMP, Claude Code, Codex, GitHub Copilot CLI, Devin CLI, Droid, Kimi Code CLI, OpenCode, Kilo Code CLI, Hermes Agent, Qoder CLI, Qwen Code, Letta Code, Cursor Agent CLI, MastraCode, Antigravity CLI, and Grok CLI.
 
-Herdr detects the agents it supports automatically. Install an agent’s integration so Herdr can resume the same session after a server restart. Some integrations also report the agent’s state directly. See [Agents](/docs/agents/) for which agents Herdr supports and which support Herdr themselves.
+Herdr detects the agents it supports automatically. Install an agent’s integration so Herdr can resume the same session after a server restart. Some integrations also report the agent’s state directly. See [Agents](/tui/docs/agents/) for which agents Herdr supports and which support Herdr themselves.
 
 ## Install integrations
 
@@ -3315,7 +3315,7 @@ Native session restore requires current Herdr integrations: Pi integration versi
 
 [Section titled “Integrate your own agent”](#integrate-your-own-agent)
 
-If you build a coding agent, you can report its state and resume command to Herdr from your own code, without adding native support to Herdr. See [Add Herdr support to your agent](/docs/add-herdr-support/).
+If you build a coding agent, you can report its state and resume command to Herdr from your own code, without adding native support to Herdr. See [Add Herdr support to your agent](/tui/docs/add-herdr-support/).
 
 ## Pi
 
@@ -3667,7 +3667,7 @@ If integration state looks wrong, first confirm the agent is running inside Herd
 
 Coming from tmux or zellij?
 
-You already know this model. Jump to the [keybinding reference](/docs/configuration/#keybindings) for the full default keymap and config syntax.
+You already know this model. Jump to the [keybinding reference](/tui/docs/configuration/#keybindings) for the full default keymap and config syntax.
 
 Herdr is mouse-native. You can click panes, tabs, workspaces, and agents, drag split borders, and use right-click menus without learning a single keybinding. Keyboard control is optional.
 
@@ -3728,7 +3728,7 @@ Workspaces and session:
 | Goto picker      | `prefix+g`       |
 | Toggle sidebar   | `prefix+b`       |
 
-The full keymap and the binding syntax live in the [keybinding reference](/docs/configuration/#keybindings).
+The full keymap and the binding syntax live in the [keybinding reference](/tui/docs/configuration/#keybindings).
 
 The Goto picker (`prefix+g`) lists each agent or terminal on its own row, grouped by workspace. Split tabs never hide their panes behind another row. Click a row or press Enter to jump directly to it. Press `/` to search names, agent kinds, tabs, workspaces, branches, or paths; use Up/Down or `j/k` to move between rows when not typing a search. Left/Right jumps to the first agent or terminal in the previous/next workspace section, without wrapping. While editing a search, Left/Right moves the text cursor instead. Outside search, `b/w/i/d` filter blocked, working, idle, or done agents, and `a` shows all terminals again. The selected destination’s location and path appear below the list. When the list overflows, use the mouse wheel, click the scrollbar track, or drag its thumb to scroll without opening a destination.
 
@@ -3827,7 +3827,7 @@ The Herdr plugin marketplace indexes community plugins. Browse it at [herdr.dev/
 
 The [marketplace](/plugins/) lists public repositories tagged with the GitHub topic `herdr-plugin` when their default branch contains at least one `herdr-plugin.toml` whose required metadata can be parsed. Search by repository or plugin metadata, and sort repository cards by popularity, recent activity, or newest. Each card links to its source repository and lists every discovered plugin inside it.
 
-Discovery is automatic and unreviewed. A listing means a repository tagged itself, not that Herdr vetted it, so the [trust guidance](/docs/plugins/#trust-and-security) applies before you install anything.
+Discovery is automatic and unreviewed. A listing means a repository tagged itself, not that Herdr vetted it, so the [trust guidance](/tui/docs/plugins/#trust-and-security) applies before you install anything.
 
 ## Install a plugin
 
@@ -3839,7 +3839,7 @@ The marketplace helps you discover plugins. Install any plugin straight from Git
 herdr plugin install owner/repo[/subdir...]
 ```
 
-The command works with a public GitHub repository that has a `herdr-plugin.toml` manifest at its root or in a subdirectory. See [Plugins](/docs/plugins/) for the manifest and authoring reference.
+The command works with a public GitHub repository that has a `herdr-plugin.toml` manifest at its root or in a subdirectory. See [Plugins](/tui/docs/plugins/) for the manifest and authoring reference.
 
 ## Get your plugin listed
 
@@ -3859,7 +3859,7 @@ Each card shows GitHub repository metadata: the repository name and owner, its d
 
 Herdr keeps panes running in a background server. Your terminal client can detach and reconnect later.
 
-For the local, SSH, and `herdr --remote` workflows, see [How to work with Herdr](/docs/how-to-work/).
+For the local, SSH, and `herdr --remote` workflows, see [How to work with Herdr](/tui/docs/how-to-work/).
 
 ## Detach and reattach
 
@@ -3867,7 +3867,7 @@ For the local, SSH, and `herdr --remote` workflows, see [How to work with Herdr]
 
 Detach the client with `ctrl+b q`; panes and agents keep running. Reattach by running `herdr` again. Stop the session and its panes with `herdr server stop`.
 
-When Herdr starts again after a full server stop, it restores the saved session shape. For what survives detach, server restart, screen history replay, native agent session restore, and live handoff, see [Session state and restore](/docs/session-state/).
+When Herdr starts again after a full server stop, it restores the saved session shape. For what survives detach, server restart, screen history replay, native agent session restore, and live handoff, see [Session state and restore](/tui/docs/session-state/).
 
 On Linux and macOS, the server ignores `SIGHUP`, so a hangup from its launching shell does not stop the panes. To stop it deliberately, use `herdr server stop` or `SIGTERM`; scripts that previously used `SIGHUP` must change. Shutdown logs record the reason.
 
@@ -3901,13 +3901,13 @@ herdr session delete side-project --json
 
 [Section titled “Saved SSH machines”](#saved-ssh-machines)
 
-To keep Local and several SSH machines in one Herdr window, see [Connecting machines](/docs/connecting-machines/). That guide covers setup, switching, reconnects, settings, and remote automation. Removing a saved machine only disconnects the client; it does not stop that machine’s sessions.
+To keep Local and several SSH machines in one Herdr window, see [Connecting machines](/tui/docs/connecting-machines/). That guide covers setup, switching, reconnects, settings, and remote automation. Removing a saved machine only disconnects the client; it does not stop that machine’s sessions.
 
 ## Remote attach over SSH
 
 [Section titled “Remote attach over SSH”](#remote-attach-over-ssh)
 
-[How to work with Herdr](/docs/how-to-work/) compares the connection paths. SSH to the server and run `herdr` there for the tmux-style path, use [saved SSH machines](/docs/connecting-machines/) for multi-machine work, or attach through SSH from your local machine:
+[How to work with Herdr](/tui/docs/how-to-work/) compares the connection paths. SSH to the server and run `herdr` there for the tmux-style path, use [saved SSH machines](/tui/docs/connecting-machines/) for multi-machine work, or attach through SSH from your local machine:
 
 ```bash
 herdr --remote workbox
@@ -3948,7 +3948,7 @@ herdr --remote workbox
 
 For any remote authentication failure, verify plain SSH access first with `ssh workbox`, then run `herdr --remote workbox` again.
 
-A version difference alone does not replace or restart a running remote server. Remote attach asks before stopping a server that lacks required compatibility or detached-daemon support. For saved machines, this also includes the surface and health-check capabilities described in [Connecting machines](/docs/connecting-machines/#updates-and-saved-data). The default answer is No; stopping the server ends its pane processes. To opt into experimental live handoff when that one-time upgrade is needed, pass `--handoff`:
+A version difference alone does not replace or restart a running remote server. Remote attach asks before stopping a server that lacks required compatibility or detached-daemon support. For saved machines, this also includes the surface and health-check capabilities described in [Connecting machines](/tui/docs/connecting-machines/#updates-and-saved-data). The default answer is No; stopping the server ends its pane processes. To opt into experimental live handoff when that one-time upgrade is needed, pass `--handoff`:
 
 ```bash
 herdr --remote workbox --handoff
@@ -4030,7 +4030,7 @@ Plugins exist so Herdr can stay lean. The core stays focused on terminal workspa
 
 A plugin is a directory with a `herdr-plugin.toml` manifest and commands Herdr can launch. Herdr validates the manifest, injects runtime context, starts the declared commands, and records logs. The commands call back into Herdr through the CLI or socket when they need to do more work.
 
-There is no separate plugin SDK or restricted command set. The entire Herdr CLI is the plugin API. Every command in the [CLI reference](/docs/cli-reference/) is available to a plugin, and a plugin can run anything you can run yourself as `herdr ...`. Most plugins should call Herdr through `HERDR_BIN_PATH`, which points at the running Herdr binary. That keeps plugins portable across Unix sockets and Windows named pipes. Use the [socket API](/docs/socket-api/) when you want to send raw JSON requests yourself.
+There is no separate plugin SDK or restricted command set. The entire Herdr CLI is the plugin API. Every command in the [CLI reference](/tui/docs/cli-reference/) is available to a plugin, and a plugin can run anything you can run yourself as `herdr ...`. Most plugins should call Herdr through `HERDR_BIN_PATH`, which points at the running Herdr binary. That keeps plugins portable across Unix sockets and Windows named pipes. Use the [socket API](/tui/docs/socket-api/) when you want to send raw JSON requests yourself.
 
 Runtime action registration and native non-terminal plugin UI are not part of plugin v1. Actions, event hooks, panes, and link handlers are all declared in the manifest.
 
@@ -4213,7 +4213,7 @@ Runtime commands run with the plugin directory as their working directory. Herdr
 
 `HERDR_PLUGIN_CONTEXT_JSON` can include workspace, tab, focused pane, worktree, agent, selected text, clicked URL, and link handler fields when they are available for that invocation. Shell plugins can read the individual env vars for common ids, or parse the context JSON for the full shape.
 
-Use `HERDR_BIN_PATH` when a plugin needs to call Herdr portably from Node, PowerShell, Bash, or another runtime. The raw socket transport behind `HERDR_SOCKET_PATH` is OS-specific: Unix clients connect to a Unix socket path, while Windows clients connect to a named pipe. CLI calls through `HERDR_BIN_PATH` avoid that transport difference. See the [CLI reference](/docs/cli-reference/) for available commands and [socket API](/docs/socket-api/) for raw request shapes.
+Use `HERDR_BIN_PATH` when a plugin needs to call Herdr portably from Node, PowerShell, Bash, or another runtime. The raw socket transport behind `HERDR_SOCKET_PATH` is OS-specific: Unix clients connect to a Unix socket path, while Windows clients connect to a named pipe. CLI calls through `HERDR_BIN_PATH` avoid that transport difference. See the [CLI reference](/tui/docs/cli-reference/) for available commands and [socket API](/tui/docs/socket-api/) for raw request shapes.
 
 ## Panes
 
@@ -4260,7 +4260,7 @@ description = "apply layout"
 
 Use `[[link_handlers]]` to route modified clicks on matching terminal URLs to a plugin action instead of opening the URL in the browser. The modified-click modifier is Control on every platform, including macOS, because captured terminal mouse reports do not expose Command/Super separately from a plain click. `pattern` is a Rust regular expression matched against the clicked URL, and `action` must name an action declared by the same plugin. Link handler actions receive `invocation_source = "link_click"`, `clicked_url`, and `link_handler_id` in `HERDR_PLUGIN_CONTEXT_JSON`; shell plugins can also read `HERDR_PLUGIN_CLICKED_URL` and `HERDR_PLUGIN_LINK_HANDLER_ID`. Handlers are checked in manifest order inside each plugin.
 
-Link clicks invoke plugins only while `ui.mouse_capture` is enabled. Matching handlers run first. A launch failure shows an error and stops. Without a matching handler, only HTTP(S) links open externally. When capture is disabled, the outer terminal handles explicit hyperlinks using its own shortcuts and warnings. See [mouse controls](/docs/quick-start/#use-the-mouse) for the Windows Terminal URL detection caveat.
+Link clicks invoke plugins only while `ui.mouse_capture` is enabled. Matching handlers run first. A launch failure shows an error and stops. Without a matching handler, only HTTP(S) links open externally. When capture is disabled, the outer terminal handles explicit hyperlinks using its own shortcuts and warnings. See [mouse controls](/tui/docs/quick-start/#use-the-mouse) for the Windows Terminal URL detection caveat.
 
 ## Storage
 
@@ -4274,13 +4274,13 @@ There is no Herdr-managed plugin storage API in v1. Plugins that need durable st
 
 Community plugins are discoverable in the [marketplace](/plugins/), an automatic index of public GitHub repositories tagged with `herdr-plugin` that contain one or more `herdr-plugin.toml` files whose required metadata can be parsed. Plugins stay ordinary GitHub repositories: publish one, then share `herdr plugin install owner/repo[/subdir]`.
 
-To get plugins listed, add the GitHub topic `herdr-plugin` and place their manifests at the root or in subdirectories of the repository’s default branch. One repository card can contain multiple separately installable plugins. The index refreshes every 30 minutes. See [Marketplace](/docs/marketplace/) for how discovery works.
+To get plugins listed, add the GitHub topic `herdr-plugin` and place their manifests at the root or in subdirectories of the repository’s default branch. One repository card can contain multiple separately installable plugins. The index refreshes every 30 minutes. See [Marketplace](/tui/docs/marketplace/) for how discovery works.
 
 # Quick start
 
 > Create your first Herdr workspace and run agents in persistent terminal panes.
 
-If Herdr is not installed yet, see [Install](/docs/install/). Then start Herdr from any project directory:
+If Herdr is not installed yet, see [Install](/tui/docs/install/). Then start Herdr from any project directory:
 
 ```bash
 herdr
@@ -4320,7 +4320,7 @@ Start your coding agent in a pane:
 claude
 ```
 
-Or `codex`, `pi`, `opencode`, or any other [supported agent](/docs/agents/). Herdr detects it automatically. Across every workspace, the sidebar shows whether each agent is `working`, `blocked`, `done`, or `idle`, so you always know which project needs you.
+Or `codex`, `pi`, `opencode`, or any other [supported agent](/tui/docs/agents/). Herdr detects it automatically. Across every workspace, the sidebar shows whether each agent is `working`, `blocked`, `done`, or `idle`, so you always know which project needs you.
 
 ## Keyboard control
 
@@ -4340,7 +4340,7 @@ Common actions:
 | New workspace        | `prefix+shift+n`        |
 | Detach client        | `prefix+q`              |
 
-If the prefix idea is new to you, [Keyboard](/docs/keyboard/) explains what it is, why multiplexers use one, and how to go prefix-free. Press `prefix+?` inside Herdr to see every active binding, and `prefix+[` to copy from the keyboard in copy mode.
+If the prefix idea is new to you, [Keyboard](/tui/docs/keyboard/) explains what it is, why multiplexers use one, and how to go prefix-free. Press `prefix+?` inside Herdr to see every active binding, and `prefix+[` to copy from the keyboard in copy mode.
 
 ## Detach and come back
 
@@ -4358,10 +4358,10 @@ herdr server stop
 
 [Section titled “Where next”](#where-next)
 
-* [Concepts](/docs/concepts/) — the workspace, tab, pane, and agent model in two minutes.
-* [How to work with Herdr](/docs/how-to-work/) — local, SSH, phone, and `herdr --remote` workflows.
-* [Agents](/docs/agents/) — supported agents, detection, and integrations that improve state accuracy.
-* [Configuration](/docs/configuration/) — keybindings, themes, notifications, and everything else.
+* [Concepts](/tui/docs/concepts/) — the workspace, tab, pane, and agent model in two minutes.
+* [How to work with Herdr](/tui/docs/how-to-work/) — local, SSH, phone, and `herdr --remote` workflows.
+* [Agents](/tui/docs/agents/) — supported agents, detection, and integrations that improve state accuracy.
+* [Configuration](/tui/docs/configuration/) — keybindings, themes, notifications, and everything else.
 
 # Session state and restore
 
@@ -4457,7 +4457,7 @@ Native agent session restore is enabled by default. Disable it with:
 resume_agents_on_restore = false
 ```
 
-Herdr resumes panes that reported a native session reference through a current official Herdr integration, and panes whose agent reported its own resume command. See [Add Herdr support to your agent](/docs/add-herdr-support/).
+Herdr resumes panes that reported a native session reference through a current official Herdr integration, and panes whose agent reported its own resume command. See [Add Herdr support to your agent](/tui/docs/add-herdr-support/).
 
 After a client attaches and provides terminal size and theme context, Herdr resumes eligible restored agent panes across workspaces and tabs without waiting for each pane to be focused.
 
@@ -5321,7 +5321,7 @@ If the IME composition or candidate window appears at the wrong location, enable
 host_cursor = "native"
 ```
 
-Native mode restores the IME anchor but may reintroduce occasional cursor movement artifacts during active output. Return to the visually stable cursor with `host_cursor = "drawn"`, or remove the setting to use the Windows default. See [Windows support](/docs/windows-beta/) for the current limitation.
+Native mode restores the IME anchor but may reintroduce occasional cursor movement artifacts during active output. Return to the visually stable cursor with `host_cursor = "drawn"`, or remove the setting to use the Windows default. See [Windows support](/tui/docs/windows-beta/) for the current limitation.
 
 ## Enter, Tab, or Backspace fires twice
 
@@ -5372,7 +5372,7 @@ herdr server stop
 herdr
 ```
 
-Stopping a server exits its pane processes. Named sessions use `herdr session stop \<name\>`. See [Install Herdr](/docs/install/#update) for updater, package-manager, and live-handoff behavior.
+Stopping a server exits its pane processes. Named sessions use `herdr session stop \<name\>`. See [Install Herdr](/tui/docs/install/#update) for updater, package-manager, and live-handoff behavior.
 
 ## Keychain-backed tools fail inside Herdr on macOS
 
@@ -5407,19 +5407,19 @@ If a newly started server still has this problem, check `herdr-server.log` for `
 
 [Section titled “The herdr command is not found”](#the-herdr-command-is-not-found)
 
-Restart the terminal so it reloads its environment, then confirm the Herdr install directory is on `PATH`. For package-manager installs, use that package manager to update Herdr and expose it on `PATH`. See [Install Herdr](/docs/install/#verify).
+Restart the terminal so it reloads its environment, then confirm the Herdr install directory is on `PATH`. For package-manager installs, use that package manager to update Herdr and expose it on `PATH`. See [Install Herdr](/tui/docs/install/#verify).
 
 ## A direct keybinding does nothing
 
 [Section titled “A direct keybinding does nothing”](#a-direct-keybinding-does-nothing)
 
-The operating system or outer terminal may consume the chord before Herdr receives it. Free the chord in that layer or choose another binding. See [Keyboard](/docs/keyboard/#going-prefix-free) for known conflicts and safe defaults.
+The operating system or outer terminal may consume the chord before Herdr receives it. Free the chord in that layer or choose another binding. See [Keyboard](/tui/docs/keyboard/#going-prefix-free) for known conflicts and safe defaults.
 
 ## Remote attach cannot authenticate
 
 [Section titled “Remote attach cannot authenticate”](#remote-attach-cannot-authenticate)
 
-First confirm that normal OpenSSH works with `ssh \<host\>`. For a passphrase-protected key in a non-interactive shell, CI job, or mobile terminal, load the key into `ssh-agent` before starting remote attach. See [Persistence and remote access](/docs/persistence-remote/#remote-attach-over-ssh).
+First confirm that normal OpenSSH works with `ssh \<host\>`. For a passphrase-protected key in a non-interactive shell, CI job, or mobile terminal, load the key into `ssh-agent` before starting remote attach. See [Persistence and remote access](/tui/docs/persistence-remote/#remote-attach-over-ssh).
 
 ## Find diagnostic logs
 
@@ -5433,7 +5433,7 @@ herdr-client.log
 herdr-server.log
 ```
 
-Set `HERDR_LOG=herdr=debug` for more detail. Include the current log and rotated siblings when reporting a problem. See [Configuration](/docs/configuration/#logs).
+Set `HERDR_LOG=herdr=debug` for more detail. Include the current log and rotated siblings when reporting a problem. See [Configuration](/tui/docs/configuration/#logs).
 
 # Windows support
 
@@ -5531,7 +5531,7 @@ Prefix input-source switching is available as an opt-in experiment for the Korea
 switch_ascii_input_source_in_prefix = true
 ```
 
-Other Windows IMEs are not supported by this option yet. See [Configuration](/docs/configuration/#prefix-input-source-switching).
+Other Windows IMEs are not supported by this option yet. See [Configuration](/tui/docs/configuration/#prefix-input-source-switching).
 
 Some Windows agents can receive `ctrl+v` and read clipboard images directly. Herdr’s own clipboard-image reader is not wired into local native Windows panes, so agent-native image paste remains dependent on the terminal and agent. Agent image-paste shortcuts such as `alt+v` do not add a Herdr-managed local clipboard bridge. Remote clipboard image bridging is supported separately through `herdr --remote` to Linux, macOS, and Windows hosts.
 

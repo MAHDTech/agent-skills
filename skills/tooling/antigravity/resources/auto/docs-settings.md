@@ -1,6 +1,6 @@
 # Settings
 
-Available on: Antigravity App, Antigravity CLI, Antigravity IDE
+Available on: Antigravity App, Antigravity CLI, IDE extensions (VS Code, Visual Studio, Eclipse), Antigravity IDE
 
 Configure preferences, execution boundaries, command permissions, and tool telemetry across Antigravity surfaces.
 
@@ -33,12 +33,13 @@ Global settings apply across all workspaces:
 *   **Interface layout** (`v2.30.0+`, personal Google Accounts): Switch between the **Knowledge Work** and **Software Engineering** [interface layouts](#interface-layout) under **General** > **Interface Layout**.
 *   **Account settings**: Manage authentication sessions and toggle telemetry (enable or disable sharing interaction logs to improve models).
 *   **Global permissions**: Centralized default tool boundaries that apply to all conversations:
-    *   **Permission Preset**: Choose **Request Review**, **Default** (_default_), **Auto** (`v2.23.0+` on macOS and Linux, `v2.26.0+` on Windows), or **Turbo**. You can also choose a preset from the permissions picker in the message box composer (`v2.23.0+`), which changes your global preset, or the project’s preset if the project overrides it. To remove a project override, choose **Use Global Settings**.
+    *   **Permission Preset**: Choose **Request Review** (_default_; consolidated with the former **Default** preset starting in `v2.39.0`), **Auto** (`v2.23.0+` on macOS and Linux, `v2.26.0+` on Windows), or **Turbo**. You can also choose a preset from the permissions picker in the message box composer (`v2.23.0+`), which changes your global preset, or the project’s preset if the project overrides it. To remove a project override, choose **Use Global Settings**.
     *   Fine-grained allow, ask, and deny rules (refer to **[Agent permissions](/docs/permissions)**).
 *   **Appearance**: Customize visual themes and panel layouts.
 *   **Browser** (`v2.30.0+`): Configure **Open Links In**, **Download Location**, **Browsing History**, and **Browser Actuation Rules** under **Settings** > **Browser** (refer to **[Browser use](/docs/browser#configure-browser-settings)**).
-*   **Model usage**: Choose and configure default reasoning models.
-*   **Customizations**: Manage Model Context Protocol (MCP) servers, custom skills, and plugins.
+*   **Models**: View model quota, toggle AI credit overages, configure a personal Gemini API key under **Settings** > **Models** > **API Keys** (`v2.38.0+`, personal Google Accounts only; refer to **[Bring your own Gemini API key](/docs/models#bring-your-own-gemini-api-key)**), and (on Google AI Pro and Ultra) configure default **Orchestrator Model** and **Executor Model** choices, including their thinking levels, under **Settings** > **Models** > **Orchestrator Settings** (refer to **[Choose a model](/docs/models#orchestrator)**).
+
+To install or manage plugins, MCP servers, skills, rules, and custom agents across workspaces, open **Customizations** in the left sidebar instead of **Settings**.
 
 Note
 
@@ -52,7 +53,7 @@ Project settings apply exclusively within the scope of a specific project:
     *   **Local**: Select this in the new conversation view to work directly in the existing folders.
     *   **Worktree**: Select this to start a new worktree in the folders. If a folder does not have Git, the existing local folder is used instead.
 *   **Agent settings**: Configure project-specific agent behaviors:
-    *   **Permission settings** (updated permission system): Choose the project’s **Permission Preset**—**Inherit Global**, **Request Review**, **Default**, **Auto** (`v2.23.0+` on macOS and Linux, `v2.26.0+` on Windows), or **Turbo**—controlling how the agent runs shell commands, accesses files, and uses the [terminal sandbox](/docs/sandbox) (refer to **[Agent permissions](/docs/permissions)** and **[Agent settings](/docs/agent-settings)**).
+    *   **Permission settings** (updated permission system): Choose the project’s **Permission Preset**—**Inherit Global**, **Request Review** (consolidated with the former **Default** preset in `v2.39.0+`), **Auto** (`v2.23.0+` on macOS and Linux, `v2.26.0+` on Windows), or **Turbo**—controlling how the agent runs shell commands, accesses files, and uses the [terminal sandbox](/docs/sandbox) (refer to **[Agent permissions](/docs/permissions)** and **[Agent settings](/docs/agent-settings)**).
     *   **Terminal execution policy** ([previous permission settings](/docs/agent-settings#previous-permission-settings)): Control how the agent runs shell commands.
     *   **Outside of folder file access policy** (previous permission settings): Define how the agent accesses files outside the project boundary (Always Allow, Always Ask, or Always Deny).
     *   **Sandbox mode** (previous permission settings): Toggle the terminal sandbox container on or off within the custom security preset (refer to **[Terminal sandbox](/docs/sandbox)**).
@@ -87,10 +88,10 @@ During [first-launch setup](/docs/getting-started) with a personal Google Accoun
 Switching layouts updates open and new conversations immediately without restarting the app. Both layouts run the exact same agent and support the same [models](/docs/models), [permission presets](/docs/permissions), [skills](/docs/skills), [rules](/docs/rules), [MCP servers](/docs/mcp), and [plugins](/docs/plugins)—switching only changes which controls are shown in the interface:
 
 | Area | Software Engineering | Knowledge Work |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | **Projects and folders** | Prompts for **Local** or **New worktree** mode on Git repos; shows Git branch pickers, GitHub controls, and **Open in IDE**; forks can target a new worktree. | Runs directly in your project’s folders without worktree or Git branch prompts; hides GitHub and **Open in IDE** controls; forks stay in the current folder (_Fork conversation in this folder_). |
 | **Conversation and approvals** | Keeps expandable `Worked for` tool groups, inline code diffs, line counts, and subagent cards in the thread; permission prompts include raw command-rule editors. | Shows a live progress line while the agent works that clears once the response finishes, keeping focus on replies and artifacts; permission prompts present plain-language summaries. |
-| **Side panel and Overview panel** | **Overview** includes **Review**, **Files**, **Terminal**, and **Extensions** rows, a **Customize Sections** menu, and sections for **Subagents**, **Background Tasks**, **Goals**, **Documents**, **Artifacts**, **Links**, **Modified Files**, and **Uploads**. | **Overview** stays hidden until the conversation produces output, omits **Review**, **Terminal**, and **Customize Sections**, labels the **Files** sidebar tree **Folders**, and focuses on **Documents**, **Artifacts**, **Links**, **Uploads**, and **Background Tasks**. |
+| **Side panel and Overview panel** | **Overview** includes **Review**, **Files**, **Terminal**, and **Plugins** rows, a **Customize Sections** menu, and sections for **Subagents**, **Background Tasks**, **Goals**, **Documents**, **Artifacts**, **Links**, **Modified Files**, and **Uploads**. | **Overview** stays hidden until the conversation produces output, omits **Review**, **Terminal**, and **Customize Sections**, labels the **Files** sidebar tree **Folders**, and focuses on **Documents**, **Artifacts**, **Links**, **Uploads**, and **Background Tasks**. |
 | **Customizations (`Installed` tab)** | Lists installed **Plugins**, **Skills & Rules**, **Custom Agents**, and **MCP Servers**. | Lists installed **Plugins** only (installed skills, rules, custom agents, and MCP tools remain active in the background). |
 | **Settings** | Displays developer subsections (**Terminal**, **Workspaces**, and **Labs**) and detailed permission rules directly. | Tucks advanced permission rules and developer subsections behind **Advanced Settings** in **Settings** > **General** and project settings, and hides the **Appearance** > **Conversation Steps** toggle and code syntax preview. |
 
@@ -177,7 +178,7 @@ To edit settings directly inside your active terminal session without opening ra
 You can temporarily override persistent preferences for individual terminal sessions using CLI command flags:
 
 ```bash
-agy --sandbox --model="Gemini 3.8 Flash"
+agy --sandbox --model="Gemini 4 Hydrogen"
 ```
 
 When a flag overrides a setting, `/config` names the flag after that setting’s value. For example, with `--sandbox`:
@@ -219,8 +220,8 @@ The interactive settings panel (`/config`) and `settings.json` allow you to cust
 Manage how the agent interacts with your system and codebase:
 
 *   **Agent Mode (`agentMode`)**: Controls the session execution mode for file edits, command evaluation, and planning (can also be set per session with `--mode` or cycled with Shift + Tab; refer to [Choose an execution mode](/docs/cli/modes)):
-    *   `auto`: Automatically approves workspace file edits, runs terminal commands inside the [terminal sandbox](/docs/sandbox) by default, and automatically evaluates commands that need to run outside the sandbox so safe, reversible commands run without prompting while risky or irreversible commands pause for approval (shown as `auto` in the bottom-right status bar and `Auto mode: edits & safe commands auto-approved (shift+tab to cycle)` in the prompt input box).
-    *   `default` (the default; select `default` in `/config`, or leave `agentMode` unset or `""`): Prompts for interactive diff review before modifying or creating files, and follows `toolPermission` for commands.
+    *   `auto` (the default since `v1.5.7` where `auto` mode is available): Automatically approves workspace file edits, allows reading files outside your workspace without prompting in `v1.5.14+` (creating or editing outside-workspace files still asks for approval), runs terminal commands inside the [terminal sandbox](/docs/sandbox) by default, and automatically evaluates commands that need to run outside the sandbox so safe, reversible commands run without prompting while risky or irreversible commands pause for approval (shown as `auto` in the bottom-right status bar and `Auto mode: edits & safe commands auto-approved (shift+tab to cycle)` in the prompt input box).
+    *   `default` (select `default` in `/config`, or set `agentMode` to `""`): Prompts for interactive diff review before modifying or creating files, and follows `toolPermission` for commands.
     *   `accept-edits`: Automatically approves workspace file edits and creations while continuing to follow `toolPermission` for commands.
     *   `plan`: Prepends `/plan` so the agent analyzes the codebase and outlines a plan before making edits.
 *   **Tool Permission (`toolPermission`)**: Controls when the agent asks for your approval before it uses a tool outside `auto` mode (and for `strict` and `always-proceed` overrides). Deny rules in your [permissions](#permissions) block an action in every mode:
@@ -233,7 +234,7 @@ Manage how the agent interacts with your system and codebase:
     *   `agent-decides` (**agent decides**): Currently works the same as `asks-for-review`.
     *   `always-proceed` (**always proceeds**): The agent continues without waiting for your review.
 *   **Sandbox Mode (`enableTerminalSandbox`)**: When enabled (`on`), restricts all agent-initiated terminal commands to a secure OS container. When `auto` mode is active, the terminal sandbox is enabled automatically and only commands that need to run outside the sandbox are evaluated for automatic approval.
-*   **Non-Workspace Access (`allowNonWorkspaceAccess`)**: When enabled (`on`), lets the agent read and edit files outside your workspace folders, subject to your Tool Permission, Agent Mode, and permission rules. Set to `off` by default for safety.
+*   **Non-Workspace Access (`allowNonWorkspaceAccess`)**: When enabled (`on`), lets the agent read and edit files outside your workspace folders, subject to your Tool Permission, Agent Mode, and permission rules (in `auto` mode in `v1.5.14+`, reading outside-workspace files is already allowed by default, while creating or editing them still asks unless this setting is enabled or a `write_file` allow rule matches). Set to `off` by default for safety.
 
 Note
 
@@ -247,7 +248,7 @@ Customize the visual experience of the TUI:
     *   `default` (**native terminal (inline)**): Renders the conversation inline in your terminal’s scrollback and opens full-screen views, such as the diff viewer, in the alternate screen.
     *   `always` (**no flickering (altscreen)**): Runs the whole TUI in the alternate screen, with its own scrollback, mouse-wheel scrolling, and scrollbar.
     *   `never` (`settings.json` only): Never uses the alternate screen, even for full-screen views.
-*   **Color Scheme (`colorScheme`)**: Selects the visual theme: `terminal` (default; uses your terminal’s colors), `light`, `solarized light`, `colorblind-friendly light`, `dark`, `solarized dark`, `colorblind-friendly dark`, or `tokyo night`.
+*   **Color Scheme (`colorScheme`)**: Selects the visual theme: `terminal` (default; uses your terminal’s colors), `light`, `solarized light`, `colorblind-friendly light`, `dark`, `solarized dark`, `colorblind-friendly dark`, `tokyo night`, or `adaptive` (`v1.5.23+`). With `adaptive`, the CLI switches between a light scheme (`lightColorScheme`, default `light`) and a dark scheme (`darkColorScheme`, default `dark`) when your terminal’s background changes. Until your terminal reports its background, `adaptive` uses `terminal`. Choosing `adaptive` in `/config` opens a **Color Scheme** page where you pick both.
 *   **Animation Speed (`runningLightSpeed`)**: Adjusts the speed of the progress indicator animation (`fast`, `medium` (default), `slow`, or `off`).
 *   **Verbosity (`verbosity`)**: Controls how much of the agent’s work the conversation shows:
     *   `high`: Shows every tool call, command, and thought in full.
@@ -269,7 +270,7 @@ Configure integrations with your host environment:
 
 Control how follow-up messages are sent and how past conversations are listed:
 
-*   **Queued Messages (`queuedMessages`)**: Controls what happens to a message you send while the agent is working. `queue` (default, **Queue**) holds it until the current turn ends, and `send-immediately` (**Send Immediately**) interrupts the agent and sends it right away. Press Alt + M to send one message the other way.
+*   **Queued Messages (`queuedMessages`)**: Controls what happens to a message you send while the agent is working. `queue` (default, **Queue**) holds it until the current turn ends, and `send-immediately` (**Send Immediately**) sends it into the current turn so the agent reads it after its current step finishes. Press Alt + M to send one message the other way.
 *   **Conversation Picker Grouping (`pickerGrouping`)**: Controls how the [`/resume`](/docs/cli/commands/resume) picker lists conversations. `none` (default) shows one list, most recent first, and `grouped` groups conversations by workspace. Press Ctrl + F in the picker to switch views for that session only.
 
 #### AI credits and feedback

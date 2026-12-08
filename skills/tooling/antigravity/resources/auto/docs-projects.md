@@ -1,8 +1,12 @@
 # Projects
 
-Available on: Antigravity App, Antigravity CLI
+Available on: Antigravity App, Antigravity CLI, Web
 
 Projects organize multi-folder workspace configurations, isolated agent settings, and conversation histories across Antigravity surfaces.
+
+Remote Agents
+
+In Remote Agents, projects attach external **Resources** (GitHub repositories, Google Drive files, and uploaded files) instead of local folders, and support repeatable environment setup with `/env-setup`. [Learn more](/docs/remote-agents#projects-and-resources).
 
 ## Antigravity App
 
@@ -13,7 +17,7 @@ A **project** is a configuration of folders defining the environment and the sco
 ### Key differences: workspace vs. projects
 
 | Feature | Original Model (Workspace) | New Model (Project) |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | **Organization Scope** | Tightly coupled to a single local repository. | Projects are a configuration of all of the context and folders that your agents should work with. |
 | **Directory Boundaries** | Agent is strictly confined to one folder structure. | A single project can span **multiple folders** at once. |
 | **Settings Isolation** | Settings inherited globally from the machine. | Projects have their own settings. Agents in a project use the project’s settings. |
@@ -29,6 +33,8 @@ A project is composed of **folders**, which define the directories and repositor
 *   **Local folders**: A folder that doesn’t have Git configured.
 *   **Local Git checkout**: A folder that is a Git repository checkout.
 
+To create projects whose folders and Git worktrees live on a remote Linux machine, click **+** next to **Projects** and choose **SSH Host…** (see [Connect over SSH](/docs/ssh)).
+
 #### Worktree selection (local vs. new worktree)
 
 When starting a new conversation in a project, you choose how the agent interacts with your folders using the worktree selector:
@@ -42,7 +48,7 @@ In the **Knowledge Work** [interface layout](/docs/settings#interface-layout) (`
 
 Settings and permissions are both scoped at the project level:
 
-*   **Settings**: When a project is created, it starts with the **Inherit Global** permission preset, following your global permission settings, with read and write access to all of your project’s folders. Under the **Default** preset, terminal commands run without prompting inside the [terminal sandbox](/docs/sandbox) and require approval to run outside it (under **Auto**, commands outside the sandbox are evaluated automatically so only risky or irreversible actions pause for your approval). With the [previous permission settings](/docs/agent-settings#previous-permission-settings), the agent asks for permission to run terminal commands. These settings can be modified and apply to all agents within this project.
+*   **Settings**: When a project is created, it starts with the **Inherit Global** permission preset, following your global permission settings, with read and write access to all of your project’s folders. Under the **Request Review** preset (`v2.39.0+`; previously **Default**), terminal commands run without prompting inside the [terminal sandbox](/docs/sandbox) when available and require approval to run outside it (under **Auto**, commands outside the sandbox are evaluated automatically so only risky or irreversible actions pause for your approval). With the [previous permission settings](/docs/agent-settings#previous-permission-settings), the agent asks for permission to run terminal commands. These settings can be modified and apply to all agents within this project.
 *   **Permissions**: Projects inherit global permissions, and you can augment them at the project level so agents only have the exact access required for that specific project’s tasks.
 
 #### Workflows using projects
@@ -95,4 +101,4 @@ While interacting in an active session, you can copy and continue your current c
 /fork <project_id>
 ```
 
-When executed, the CLI forks your current conversation and associates the newly created conversation with `\<project_id\>`.
+When executed, the CLI forks your current conversation and associates the newly created conversation with `\<project_id\>`. For details on switching between branches and forking in the Antigravity App, see [Fork conversations](/docs/fork?tab=cli).

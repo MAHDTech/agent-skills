@@ -837,3 +837,5 @@ entities. If false, the tool's domain of interaction is closed.
 For example, the world of a web search tool is open, whereas that
 of a memory tool is not. Default: true 
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

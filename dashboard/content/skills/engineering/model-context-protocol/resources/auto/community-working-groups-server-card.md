@@ -89,15 +89,7 @@ Discord: [#server-card-wg](https://discord.com/channels/1358869848138059966/1399
 
 | Item | Status | Target Date | Champion |
 | - | - | - | - |
-| [SEP-2127: MCP Server Card](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127) | Draft | Apr 3, 2026 | [@dsp-ant](https://github.com/dsp-ant) |
-
-### Success Criteria
-
-### Active Work Items
-
-| Item | Status | Target Date | Champion |
-| - | - | - | - |
-| SEP 2127: MCP Server Cards | Draft | End March | @dsp-ant |
+| [SEP-2127: MCP Server Cards](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127) | Draft | End March | @dsp-ant |
 | Reference implementation in Tier-1 SDKs | — | End April | TBD |
 
 ### Success Criteria
@@ -114,3 +106,4 @@ Discord: [#server-card-wg](https://discord.com/channels/1358869848138059966/1399
 | 2026-03-26 | Initial charter |
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

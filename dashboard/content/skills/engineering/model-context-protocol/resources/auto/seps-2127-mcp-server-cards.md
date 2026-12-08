@@ -209,3 +209,4 @@ installation in the Goose CLI and Desktop client.
 * [Original GitHub Issue #1649](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1649)
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

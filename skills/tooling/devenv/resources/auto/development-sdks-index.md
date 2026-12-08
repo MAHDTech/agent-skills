@@ -65,7 +65,7 @@ Platforms each released artifact covers. Windows support for the Python wheel, t
 
 Notes:
 
-* Most Linux binary artifacts build inside manylinux\_2\_28 containers so they run on any distro with glibc >= 2.28 (the Ruby Linux gem still links the build runner’s glibc; a baseline toolchain there is a tracked follow-up). The keyring provider uses a Rust-native D-Bus transport on Linux and does not require system libdbus.
+* Most Linux binary artifacts build inside manylinux_2_28 containers so they run on any distro with glibc >= 2.28 (the Ruby Linux gem still links the build runner’s glibc; a baseline toolchain there is a tracked follow-up). The keyring provider uses a Rust-native D-Bus transport on Linux and does not require system libdbus.
 * Hackage distributes source only; the Haskell column records which platforms CI builds and tests, since users link `libsecretspec` themselves.
 * The Swift package targets macOS 12+ only. Its XCFramework contains native Intel and Apple-silicon slices; mobile Apple platforms are intentionally out of scope for a development-workflow resolver that launches provider CLIs and reads desktop files and credential stores.
 * The fully-static Go binary (`-tags static`, musl) is Linux x64 only.

@@ -74,6 +74,9 @@ features:
 * `session.fork` remains an unstable optional capability while the Session Fork
   RFD is in progress.
 
+Agents must support `session/set_config_option` for any session where they
+advertise config options.
+
 ## Shiny future
 
 > How will things play out once this feature exists?
@@ -113,6 +116,7 @@ separate storage-management operation, not part of the minimal lifecycle needed.
 
 ## Revision history
 
+* 2026-11-20: Moved to Preview with the other v2 RFDs.
 * 2026-07-02: Initial draft.
 
 

@@ -114,7 +114,7 @@ For the optional token fields, omission and `null` are equivalent. Both mean the
 
 ## Shiny future
 
-> How will things will play out once this feature exists?
+> How will things play out once this feature exists?
 
 **For Users:**
 

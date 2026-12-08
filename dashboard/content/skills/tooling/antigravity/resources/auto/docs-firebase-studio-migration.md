@@ -23,7 +23,7 @@ Antigravity offers significant enhancements over the web-based Code view in Fire
 
 To help you settle in, here is where you can find your favorite Firebase Studio features in Antigravity:
 
-Cloud IDE Code view
+Cloud IDE code view
 
 Enjoy the familiar interface of VS Code, enhanced with AI and running locally on your hardware.
 
@@ -67,7 +67,7 @@ This workflow uses the Antigravity agent to autonomously handle project transfor
     
 4.  In the Agent pane within Antigravity, enter the following prompt. To optimize your workflow and conserve tokens, we recommend selecting the **Gemini Flash** model, which is designed for speed and efficiency in high-volume transformation tasks like file conversion:
     
-    ```text
+    ```prompt
     @fbs-to-agy-export
     ```
     
@@ -110,7 +110,7 @@ Antigravity uses agent skills to publish your app using Firebase best practices:
 
 1.  In the chat panel, enter the following prompt:
     
-    ```text
+    ```prompt
     Publish my app
     ```
     

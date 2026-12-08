@@ -104,17 +104,17 @@ For gzip, `options.max_compressed_bytes` separately bounds compressed input (def
 
 `options.limits` accepts any subset of these nonnegative integer fields:
 
-| Field                        | Default                | Meaning                                      |
-| ---------------------------- | ---------------------- | -------------------------------------------- |
-| `max_archive_bytes`          | 1 TiB (1099511627776)  | Complete raw tar bytes                       |
-| `max_in_flight_files`        | 16                     | Concurrent file staging operations, positive |
-| `max_entries`                | 1,000,000              | Logical entries, excluding extension records |
-| `max_path_bytes`             | 4096                   | Bytes in one archive pathname                |
-| `max_file_bytes`             | 256 GiB (274877906944) | Logical bytes in one regular file            |
-| `max_total_file_bytes`       | 1 TiB (1099511627776)  | Total logical regular-file bytes             |
-| `max_sparse_expansion_bytes` | 256 GiB (274877906944) | Total materialized sparse holes              |
+| Field                        | Default                | Meaning                                               |
+| ---------------------------- | ---------------------- | ----------------------------------------------------- |
+| `max_archive_bytes`          | 1 TiB (1099511627776)  | Complete raw tar bytes                                |
+| `max_in_flight_files`        | 16                     | Concurrent file staging operations, positive          |
+| `max_entries`                | 1,000,000              | Logical entries, excluding extension records          |
+| `max_path_bytes`             | 4096                   | Bytes in one archive pathname                         |
+| `max_file_bytes`             | 256 GiB (274877906944) | Logical bytes in one regular file                     |
+| `max_total_file_bytes`       | 1 TiB (1099511627776)  | Total logical regular-file bytes                      |
+| `max_sparse_expansion_bytes` | 256 GiB (274877906944) | Reserved for compatibility; sparse files are rejected |
 
-The result includes the imported object and counts of consumed archive bytes, accepted entries by type, logical file bytes, and materialized sparse holes.
+The result includes the imported object and counts of consumed archive bytes, accepted entries by type, and logical file bytes. `sparse_expansion_bytes` is always zero because sparse files are rejected.
 
 ### Casitar
 

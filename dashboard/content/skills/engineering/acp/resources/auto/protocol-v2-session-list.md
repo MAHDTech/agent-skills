@@ -15,11 +15,11 @@ skill_name = "acp"
 
 > Discovering existing sessions
 
-The `session/list` method allows Clients to discover sessions known to an Agent. Clients can use this to display session history and switch between sessions.
+The `session/list` method returns the sessions an Agent knows about. Clients use it to show session history and let users switch between sessions. It does not return [child sessions](https://agentclientprotocol.com/protocol/v2/subagents.md), which the Agent announces on their parent session.
 
-Agents can also push session metadata updates to Clients in real-time via the `session_info_update` notification, keeping session titles and metadata in sync without polling.
+Agents can also send a `session_info_update` notification when a session's title or metadata changes, so Clients don't have to poll.
 
-Before listing sessions, Clients **MUST** first complete the [initialization](https://agentclientprotocol.com/protocol/v2/initialization.md) phase. Agents that support the `session` method surface **MUST** support `session/list`.
+Before listing sessions, Clients **MUST** first complete the [initialization](https://agentclientprotocol.com/protocol/v2/initialization.md) phase. Agents that advertise `capabilities.session` **MUST** support `session/list`.
 
 ```mermaid theme={null}
 sequenceDiagram
@@ -40,7 +40,7 @@ sequenceDiagram
     Note over Client,Agent: Ready for prompts
 ```
 
-Agents that also advertise `session.additionalDirectories` may
+Agents that also advertise `session.additionalDirectories` **MAY**
 include `additionalDirectories` in returned `SessionInfo` objects to report
 additional workspace roots for listed sessions.
 
@@ -50,7 +50,7 @@ additional workspace roots for listed sessions.
 > sessions from future `session/list` results with
 > [`session/delete`](https://agentclientprotocol.com/protocol/v2/session-delete).
 
-## Listing Sessions
+## Listing sessions
 
 Clients discover existing sessions by calling the `session/list` method with optional filtering and pagination parameters:
 
@@ -70,8 +70,11 @@ All parameters are optional. A request with an empty `params` object returns the
 
 **cwd** `string`
 
-Filter sessions by working directory. Must be an absolute path. Only sessions
-with a matching `cwd` are returned.
+Filter sessions by working directory. Must be an absolute path. Agents reject
+a relative path with `-32602`. Only sessions whose `cwd` is this same
+directory are returned. Sessions in subdirectories or with it in
+`additionalDirectories` don't match. Agents **MAY** normalize paths when
+comparing, for example ignoring a trailing separator.
 
 **cursor** `string`
 
@@ -92,13 +95,13 @@ The Agent **MUST** respond with a list of sessions and optional pagination metad
         "title": "Implement session list API",
         "updatedAt": "2025-10-29T14:22:15Z",
         "_meta": {
-          "messageCount": 12,
-          "hasErrors": false
+          "com.example/messageCount": 12,
+          "com.example/hasErrors": false
         }
       },
       {
         "sessionId": "sess_xyz789ghi012",
-        "cwd": "/home/user/another-project",
+        "cwd": "/home/user/project",
         "title": "Debug authentication flow",
         "updatedAt": "2025-10-28T16:45:30Z"
       },
@@ -115,7 +118,7 @@ The Agent **MUST** respond with a list of sessions and optional pagination metad
 
 **sessions** `SessionInfo[]` *required*
 
-Array of session information objects.
+Array of session information objects. Agents **SHOULD** return the sessions with the most recent activity first.
 
 **SessionInfo**
 
@@ -130,15 +133,14 @@ Working directory for the session. Always an absolute path.
 **additionalDirectories** `string[]`
 
 If the Agent advertises `session.additionalDirectories`, it
-MAY include this field to report the complete ordered additional-root list
-associated with the listed session. Omitted and empty values are
-equivalent: this `SessionInfo` response reports no additional roots.
-Clients MUST NOT merge this field with prior values or infer additional
+**MAY** include this field to report the complete ordered additional-root list
+associated with the listed session. Omitted and empty values are equivalent: this `SessionInfo` response reports no additional roots.
+Clients **MUST NOT** merge this field with prior values or infer additional
 roots from agent-specific state.
 
 **title** `string`
 
-Human-readable title for the session. May be auto-generated from the first prompt.
+Human-readable title for the session, in plain text. The Agent can generate it from the first prompt.
 
 **updatedAt** `string`
 
@@ -151,22 +153,24 @@ Agent-specific metadata. See [Extensibility](https://agentclientprotocol.com/pro
 **nextCursor** `string`
 
 Opaque cursor token. If present, pass this in the next request's `cursor`
-parameter to fetch the next page. If absent, there are no more results.
+parameter to fetch the next page. Omitted and `null` are equivalent and mean
+there are no more results.
 
 When no sessions match the criteria, the Agent **MUST** return an empty `sessions` array.
 
 ## Pagination
 
-`session/list` uses cursor-based pagination. The request includes an optional `cursor`, and the response includes `nextCursor` when more results are available.
+`session/list` uses cursor-based pagination. The request includes an optional `cursor`, and the response includes `nextCursor` when more results are available. Clients keep the same `cwd` when following `nextCursor`.
 
-* Clients **MUST** treat a missing `nextCursor` as the end of results
-* Clients **MUST** treat cursors as opaque tokens — do not parse, modify, or persist them
-* Agents **SHOULD** return an error if the cursor is invalid
+* Clients **MUST** treat a missing `nextCursor` as the end of results. Only an omitted or `null` `nextCursor` ends the results. An empty string is a valid cursor
+* Clients **MUST NOT** assume a fixed page size
+* Clients **MUST** treat cursors as opaque tokens, which means not parsing, modifying, or persisting them
+* Agents **MUST** return `-32602` if the cursor is invalid
 * Agents **SHOULD** enforce reasonable page sizes internally
 
-## Updating Session Metadata
+## Updating session metadata
 
-Agents can update session metadata in real-time by sending a `session_info_update` notification via `session/update`. This follows the same pattern as other session notifications like [`available_commands_update`](https://agentclientprotocol.com/protocol/v2/slash-commands) and [`config_option_update`](https://agentclientprotocol.com/protocol/v2/session-config-options#from-the-agent).
+Agents **SHOULD** send a `session_info_update` notification via `session/update` on each connection where the session is [active](https://agentclientprotocol.com/protocol/v2/session-setup.md#session-lifecycle) whenever session metadata changes.
 
 ```json theme={null}
 {
@@ -178,19 +182,19 @@ Agents can update session metadata in real-time by sending a `session_info_updat
       "sessionUpdate": "session_info_update",
       "title": "Implement user authentication",
       "_meta": {
-        "tags": ["feature", "auth"],
-        "priority": "high"
+        "com.example/tags": ["feature", "auth"],
+        "com.example/priority": "high"
       }
     }
   }
 }
 ```
 
-All fields are optional. Only include fields that have changed; omitted fields are left unchanged. Set a nullable field to `null` to clear it.
+All fields are optional. Only include fields that have changed. Omitted fields are left unchanged. Set a nullable field to `null` to clear it.
 
 **title** `string | null`
 
-Human-readable title for the session. Set to `null` to clear.
+Human-readable title for the session, in plain text. Set to `null` to clear.
 
 **updatedAt** `string | null`
 
@@ -198,7 +202,7 @@ RFC 3339 timestamp of last activity. Set to `null` to clear.
 
 **\_meta** `object | null`
 
-Agent-specific metadata patch. Omit to leave unchanged; set to `null` to
+Agent-specific metadata patch. Omit to leave unchanged. Set to `null` to
 clear. An object patches the stored metadata by top-level key. See [Metadata
 Patches](https://agentclientprotocol.com/protocol/v2/extensibility.md#metadata-patches).
 
@@ -208,9 +212,12 @@ immutable after session setup, and ACP does not currently define mid-session
 mutation for `additionalDirectories`. Agents typically send this notification
 after the first meaningful exchange to auto-generate a title.
 
-## Interaction with Other Session Methods
+The Agent sends these updates on each connection where the session is [active](https://agentclientprotocol.com/protocol/v2/session-setup.md#session-lifecycle). Clients can refresh metadata for
+other sessions through `session/list`.
 
-`session/list` is a discovery mechanism only — it does **not** restore or modify sessions:
+## Interaction with other session methods
+
+`session/list` only discovers sessions. It does **not** restore or modify them:
 
 1. Client calls `session/list` to discover available sessions
 2. User selects a session from the list

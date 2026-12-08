@@ -88,3 +88,5 @@ sequenceDiagram
 * Both parties **SHOULD** implement rate limiting to prevent flooding
 * Progress notifications **MUST** stop after completion
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

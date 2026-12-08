@@ -63,25 +63,30 @@ Servers offer any of the following features to clients:
 
 Clients may offer the following features to servers:
 
-* **Elicitation**: Server-initiated requests for additional information from users
+* **Elicitation**: Server requests for additional information from users
 
 ### Additional Utilities
 
-* Configuration
 * Progress tracking
 * Cancellation
+* Subscriptions
+* Completion
+* Pagination
+* Caching
 * Error reporting
 
 ### Extensions
 
 Beyond the core protocol, MCP defines optional [extensions](https://modelcontextprotocol.io/extensions/overview.md)
 that add modular, specialized, or experimental functionality. Extensions
-are always opt-in and require explicit support from both client and server, negotiated
-during initialization. Notable extensions include:
+are always opt-in and require explicit support from both client and server, [negotiated
+through capabilities](https://modelcontextprotocol.io/extensions/overview.md#negotiation) that clients declare on each
+request and servers declare in their `server/discover` result.
+Notable extensions include:
 
 * **[Tasks](https://modelcontextprotocol.io/extensions/tasks/overview.md)**: Asynchronous execution of long-running
   operations, with polling, mid-flight input, and durable handles
-* **[Skills over MCP](https://modelcontextprotocol.io/community/working-groups/skills-over-mcp.md)**: Rich, structured
+* **[Skills over MCP](https://modelcontextprotocol.io/extensions/skills/overview.md)**: Rich, structured
   instructions for agent workflows, discovered and consumed through MCP
 * **[MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview.md)**: Interactive UI elements (charts, forms,
   video players) rendered inline within conversations
@@ -127,13 +132,15 @@ implementors **SHOULD**:
 
 Explore the detailed specification for each protocol component:
 
-> **[Architecture](https://modelcontextprotocol.io/specification/draft/architecture.md)**
+> [card] [Architecture](https://modelcontextprotocol.io/specification/draft/architecture.md)
 
-> **[Base Protocol](https://modelcontextprotocol.io/specification/draft/basic.md)**
+> [card] [Base Protocol](https://modelcontextprotocol.io/specification/draft/basic.md)
 
-> **[Server Features](https://modelcontextprotocol.io/specification/draft/server.md)**
+> [card] [Server Features](https://modelcontextprotocol.io/specification/draft/server.md)
 
-> **[Client Features](https://modelcontextprotocol.io/specification/draft/client)**
+> [card] [Client Features](https://modelcontextprotocol.io/specification/draft/client/elicitation.md)
 
-> **[Contributing](https://modelcontextprotocol.io/community/contributing.md)**
+> [card] [Contributing](https://modelcontextprotocol.io/community/contributing.md)
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

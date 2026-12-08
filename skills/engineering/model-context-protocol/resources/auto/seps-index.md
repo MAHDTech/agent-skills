@@ -10,18 +10,22 @@ Specification Enhancement Proposals (SEPs) are the primary mechanism for proposi
 
 Each SEP is reachable by number at `/seps/\<number\>` (for example, [/seps/1850](https://modelcontextprotocol.io/seps/1850.md)).
 
-> **[Submit a SEP](https://modelcontextprotocol.io/community/sep-guidelines.md)**
+> [card] [Submit a SEP](https://modelcontextprotocol.io/community/sep-guidelines.md)
 >
 > Learn how to submit your own Specification Enhancement Proposal
 
 ## Summary
 
-* **Final**: 43
+* **Final**: 45
+* **Accepted**: 1
 
 ## All SEPs
 
 | SEP | Title | Status | Type | Created |
 | - | - | - | - | - |
+| [SEP-3415](https://modelcontextprotocol.io/seps/3415-events-extension.md) | Events Extension | Final | Extensions Track | 2026-10-05 |
+| [SEP-3398](https://modelcontextprotocol.io/seps/3398-release-cycle-updates.md) | Release Cycle Updates | Accepted | Process | 2026-09-17 |
+| [SEP-3392](https://modelcontextprotocol.io/seps/3392-extension-lifecycle.md) | Extension Lifecycle | Final | Process | 2026-09-25 |
 | [SEP-2663](https://modelcontextprotocol.io/seps/2663-tasks-extension.md) | Tasks Extension | Final | Extensions Track | 2026-04-27 |
 | [SEP-2640](https://modelcontextprotocol.io/seps/2640-skills-extension.md) | Skills Extension | Final | Extensions Track | 2026-04-23 |
 | [SEP-2596](https://modelcontextprotocol.io/seps/2596-spec-feature-lifecycle-and-deprecation.md) | Specification Feature Lifecycle and Deprecation Policy | Final | Process | 2026-04-17 |
@@ -79,3 +83,5 @@ Each SEP is reachable by number at `/seps/\<number\>` (for example, [/seps/1850]
 | Superseded | SEP replaced by a newer SEP |
 | Dormant | SEP without a sponsor, closed after 6 months |
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

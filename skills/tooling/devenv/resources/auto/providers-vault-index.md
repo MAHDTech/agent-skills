@@ -203,6 +203,18 @@ DATABASE_URL = { description = "DB", ref = { item = "myapp/config", field = "db_
 
 The mount is not a ref coordinate: it comes from the provider URI (`secret` in the example). To read one secret from a different mount, give that secret a provider entry whose URI names the mount.
 
+### Nested values
+
+**New in version 0.22**
+
+A field that holds a JSON object, array, number, or boolean is read as JSON text. A JSON `null` is treated as a missing secret. Select a nested value with [`extract`](/reference/configuration/#structured-extraction-019):
+
+```toml
+[profiles.production]
+# Non-string fields require SecretSpec 0.22+
+DATABASE_PASSWORD = { description = "DB password", ref = { item = "myapp/config", field = "database" }, extract = { format = "json", pointer = "/password" }, providers = ["vault://vault.example.com:8200/secret"] }
+```
+
 ## CI/CD
 
 SecretSpec 0.16 can use AppRole to keep a user token out of the environment by logging in from `VAULT_ROLE_ID` and `VAULT_SECRET_ID`:

@@ -1,6 +1,6 @@
 # Browser command (/browser)
 
-Available on: Antigravity App, Antigravity CLI
+Available on: Antigravity App, Antigravity CLI, IDE extensions, Antigravity IDE
 
 Hand a web task directly to the **`browser` subagent** to open pages, interact with your running app, inspect console and network activity, capture screenshots, and verify visual fixes.
 
@@ -9,11 +9,11 @@ Hand a web task directly to the **`browser` subagent** to open pages, interact w
 Many development tasks end in a browser: confirming that a layout fix rendered, reproducing a console error, filling in a form end to end, or verifying a signed-in flow. Typing `/browser` instructs the main agent to delegate your request to the specialized `browser` subagent in its own isolated context window:
 
 *   **Antigravity App (built-in browser, personal Google Accounts `v2.30.0+`)**: Runs directly inside the App’s built-in side-panel browser with zero external browser setup, parallel tabs across concurrent subagents, an animated live cursor, a one-click **Stop** takeover button, and pause-and-resume sign-in handoff. On these accounts, the main agent also starts `browser` subagents automatically from plain-language prompts—you don’t have to type `/browser` unless you want to force a browser subagent run. For the complete App walkthrough and demos, refer to [Browser use](/docs/browser).
-*   **Antigravity CLI, Antigravity IDE (`v2.6.0+`), and business/enterprise accounts in the Antigravity App (Chrome DevTools MCP)**: Controls your running local Google Chrome (`v144+`) through the Chrome DevTools MCP server, which Antigravity starts automatically when `/browser` is invoked (using `npx` in the CLI and IDE, or the App’s bundled Node.js runtime). Supports Chrome DevTools performance traces, Lighthouse audits, heap snapshots, device/network throttling, custom script evaluation (`evaluate_script`), and optional WebM session recordings when interacting with a page. Chrome must already be running on the same machine with remote debugging enabled; refer to [Set up Chrome](#set-up-chrome).
+*   **Antigravity CLI, Antigravity IDE (`v2.6.0+`), and business/enterprise accounts in the Antigravity App (Chrome DevTools MCP)**: Controls your running local Google Chrome (`v144+`) through the Chrome DevTools MCP server, which Antigravity starts automatically when `/browser` is invoked (using `npx` in the CLI and IDE, or the App’s bundled Node.js runtime). Supports Chrome DevTools performance traces, Lighthouse audits, heap snapshots, device/network throttling, custom script evaluation (`evaluate_script`), and optional session recordings when interacting with a page (MP4 in Antigravity CLI `v1.5.9+`; WebM in earlier CLI versions and other surfaces). Chrome must already be running on the same machine with remote debugging enabled; refer to [Set up Chrome](#set-up-chrome).
 
 Note
 
-Your organization’s administrator can disable browser access, in which case `/browser` doesn’t appear in the command menu. `/browser` is also supported in the Antigravity IDE (`v2.6.0+`) and the Google Antigravity VS Code extension (`v1.9.0+`) for local workspaces; refer to the [IDE browser overview](/docs/ide/browser).
+If you sign in with a Gemini Enterprise license, browser access is off by default. Until your administrator turns on **Browser access** in **Gemini Enterprise > Settings > AI developer tools** in the Google Cloud console, `/browser` doesn’t appear in the command menu, and Chrome DevTools MCP tools, including the Chrome DevTools plugin, fail with a permission error even if you haven’t set any deny rules. `/browser` is also supported in the Antigravity IDE (`v2.6.0+`) and the Google Antigravity VS Code extension (`v1.9.0+`) for local workspaces; refer to the [IDE browser overview](/docs/ide/browser).
 
 ## Run a browser task
 
@@ -56,17 +56,17 @@ When running `/browser` in the Antigravity CLI, in the Antigravity IDE (`v2.6.0+
 3.  Go to `chrome://inspect/#remote-debugging`.
 4.  Turn on **Allow remote debugging for this browser instance**.
 
-If remote debugging is off, Antigravity displays **Remote Debugging Required** with these steps. When the subagent connects, Chrome asks you to allow remote debugging—click **Allow** within 60 seconds so the subagent can attach to the browser.
+If remote debugging is off, Antigravity displays **Remote Debugging Required** with these steps. When the subagent connects, Chrome asks you to allow remote debugging—click **Allow** within 60 seconds so the subagent can attach to the browser. In an [SSH window](/docs/ssh), `/browser` connects to Chrome running on the remote SSH host rather than on your local computer.
 
 ## What the browser subagent can do
 
 Both browser engines navigate pages, click, hover, drag, type, upload approved files, capture screenshots and page snapshots, resize viewports, and inspect console errors and network requests. When connected to Chrome through Chrome DevTools MCP, the subagent additionally exposes DevTools profiling and auditing tools:
 
 | Capability | Built-in browser (App `v2.30.0+`, personal accounts) | Chrome DevTools MCP (CLI, IDE, and App business/enterprise) |
-| :-- | :-- | :-- |
+| --- | --- | --- |
 | **Navigate and manage tabs** | Open URLs, wait for pages, and run multiple `browser` subagents in parallel isolated tabs. | Open a URL, create or close pages, switch tabs, and wait for elements or text. |
 | **Interact with the page** | Click, double-click, right-click, hover, drag, scroll, press keys, type text, select options, and upload or download approved files, with live cursor visualization and **Stop** takeover. | Click, hover, drag, press keys, type text, fill fields or forms, upload files, and handle dialogs. |
-| **Inspect state** | Capture page snapshots and screenshots, and read console messages and sanitized network requests. | Capture accessibility snapshots and screenshots, list console messages and network requests, and record optional WebM interaction videos. |
+| **Inspect state** | Capture page snapshots and screenshots, and read console messages and sanitized network requests. | Capture accessibility snapshots and screenshots, list console messages and network requests, and record optional interaction videos (MP4 in Antigravity CLI `v1.5.9+`). |
 | **Debug, profile, and emulate** | Resize the viewport and verify live hot-reload changes without external setup. | Evaluate JavaScript (`evaluate_script`), run performance traces and Lighthouse audits, take heap snapshots, and emulate slow networks or CPU throttling. |
 
 In the Antigravity App (`v2.30.0+`), open **Settings** > **Browser** and go to the **Browser Subagent** section to configure browser permissions:
@@ -109,6 +109,8 @@ The following prompts show typical `/browser` workflows:
 
 Explore related documentation:
 
+*   [Verification and guardrails](/docs/learn/verification-and-guardrails): Pair unit tests, live browser checks, and permission rules to ship reliable code.
+*   [Build a playable 3D browser world](/docs/learn/build-3d-browser-world): Try a step-by-step build guide that verifies a live WebGL scene with `/browser`.
 *   [Browser use](/docs/browser): Watch live built-in browser workflows, parallel browser tabs, sign-in handoff, and browser settings in the Antigravity App.
 *   [Subagents](/docs/subagents): Learn how built-in and custom subagents run in isolated contexts.
 *   [Permissions](/docs/permissions): Control which browser tools run automatically and which ask first.

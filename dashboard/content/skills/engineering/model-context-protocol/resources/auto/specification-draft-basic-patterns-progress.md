@@ -17,6 +17,15 @@ The Model Context Protocol (MCP) supports optional progress tracking for long-ru
 operations through notification messages. The server **MAY** send progress notifications
 to report the status of requests the client has issued.
 
+> [!NOTE]
+>
+> For brevity, the request example on this page shows only `progressToken` and
+> omits the `_meta` request metadata (`io.modelcontextprotocol/protocolVersion`,
+> `io.modelcontextprotocol/clientInfo`, and
+> `io.modelcontextprotocol/clientCapabilities`). Every request **MUST** include
+> the required `_meta` fields; see
+> [`_meta`](https://modelcontextprotocol.io/specification/draft/basic/index#_meta).
+
 ## Progress Flow
 
 When a client wants to *receive* progress updates for a request, it includes a
@@ -99,3 +108,4 @@ sequenceDiagram
 * Progress notifications **MUST** stop after completion
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

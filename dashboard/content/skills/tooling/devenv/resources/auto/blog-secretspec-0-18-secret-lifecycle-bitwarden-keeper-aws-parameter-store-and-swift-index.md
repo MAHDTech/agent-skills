@@ -21,7 +21,7 @@ skill_name = "devenv"
 
 ## We have a new logo!
 
-![The new SecretSpec document-and-keyhole logo](/_astro/logo.DOR2BfU0_29pGgh.webp)
+![The new SecretSpec document-and-keyhole logo](/_astro/logo.DOR2BfU0_1eqSpg.webp)
 
 ## Secret lifecycle commands
 

@@ -1,6 +1,6 @@
 # Rules
 
-Available on: Antigravity App, Antigravity CLI, Antigravity IDE
+Available on: Antigravity App, Antigravity CLI, Web, IDE extensions (VS Code, Visual Studio, Eclipse), Antigravity IDE
 
 Rules are persistent instructions, coding standards, and architectural constraints that shape how Antigravity behaves in your codebase. Unlike chat prompts that apply to a single conversation, Antigravity automatically discovers rules from your filesystem and injects them into the agent’s context.
 
@@ -11,6 +11,10 @@ Tip
 ## Where rules are stored
 
 Antigravity discovers rules in two scopes: your workspace, including parent folders up to the repository root, and your global configuration. Rules are **cumulative** rather than replacement-based: Antigravity combines all the rules it finds into the prompt.
+
+Remote Agents
+
+`AGENTS.md` and `GEMINI.md` files in attached GitHub repositories and in your persistent remote `~/.gemini` directory load automatically in remote conversations. [Learn more](/docs/remote-agents#rules-and-skills).
 
 ### Directory-scoped rules
 
@@ -57,7 +61,7 @@ globs: "*.ts, *.tsx"          # Required for glob (singular `glob:` is also acce
 ```
 
 | Field | Type | Required | Description |
-| :-- | :-- | :-- | :-- |
+| --- | --- | --- | --- |
 | `trigger` | `string` | **Yes** | Controls how and when the rule activates: `model_decision`, `always_on`, `glob`, or `manual`. |
 | `description` | `string` | **Required** for `model_decision` | Concise summary of when the rule applies. Antigravity injects this summary into the prompt index for `model_decision` rules, and uses it as fallback context if an `always_on` rule exceeds the token budget. |
 | `globs` _(or `glob`)_ | `string` | **Required** for `glob` | Comma-separated file glob patterns (for example, `"*.py, *_test.py"`). Wrap patterns starting with `*` in quotes so YAML does not treat `*` as an alias anchor. |
@@ -154,11 +158,11 @@ Select your surface below to configure global or workspace-specific rules:
 
 #### Managing rules in the Antigravity App
 
-Follow these steps to create or manage rules in the Antigravity App:
+Create and edit rule files directly in the locations listed below, or inspect loaded rules in the Antigravity App:
 
-1.  Open the **Customizations** panel from the application menu or project settings.
-2.  Select the **Rules** tab.
-3.  Click **\+ Global** to create global rules, or **\+ Workspace** to create rules scoped to the active project.
+1.  Click **Customizations** in the left sidebar and open the **Installed** tab.
+2.  Expand **Skills & Rules**, then use the filter menu to narrow the list to **Rules**.
+3.  To view rules scoped to a specific project, open **Settings**, select the project under **Projects**, and scroll to **Customizations**.
 
 #### Antigravity App file locations
 
@@ -193,3 +197,9 @@ Antigravity IDE and extensions load rules from the following locations:
 
 *   **Workspace rules**: `AGENTS.md`, `GEMINI.md`, or `.agents/rules/*.md` in your project folder or any parent folder up to the repository root.
 *   **Global rules**: `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md`, or `~/.gemini/config/rules/*.md`.
+
+## Next steps
+
+*   [Prompting and instructions](/docs/learn/prompting): Learn how workspace rules, reusable skills, and turn prompts layer together.
+*   [Agent skills](/docs/skills): Package multi-step procedures that load on demand.
+*   [Learn command (`/learn`)](/docs/commands/learn): Turn session corrections into persistent rules and skills.

@@ -115,6 +115,7 @@ Values can be resolved from: keyring (default), KeePass KDBX (0.17+), dotenv fil
 - [Secret References](https://secretspec.dev/concepts/references/index.md): Point a secret at one already managed in a provider's store, by the store's own coordinates
 - [Scopes](https://secretspec.dev/concepts/scopes/index.md): Resolve and expose only the secrets a service or task needs
 - [Adding a New Provider](https://secretspec.dev/development/adding-providers/index.md): Step-by-step guide for implementing custom provider backends
+- [Design Principles](https://secretspec.dev/development/design-principles/index.md): Principles for designing SecretSpec features and integrations
 - [Implementing SecretSpec IPC](https://secretspec.dev/development/ipc-implementation/index.md): Repository layout, handler design, trait mapping, conformance tests, and delivery order for IPC version 1
 - [SDK Development](https://secretspec.dev/development/sdks/index.md): How the language SDKs are built, packaged, and released, and which platforms each one supports
 - [Adding an Integration](https://secretspec.dev/integrations/adding/index.md): Choose a mechanism for making an external tool read secrets from SecretSpec, then build it

@@ -6,9 +6,426 @@ New versions roll out gradually and may take a few days to reach all users.
 
 ## Antigravity App
 
-### [v2.32.1](/releases?tab=hub&version=2.32.1 "View release 2.32.1")
+### [v2.39.0](/releases?tab=hub&version=2.39.0 "View release 2.39.0")
 
 Latest
+
+December 8, 2026
+
+### Conversation forking, personal Gemini API keys, redesigned sidebar, and consolidated permissions
+
+This release introduces local conversation forking, personal Gemini API key support, a redesigned left sidebar, Settings Search, and a consolidated Request Review permission preset. It also adds desktop tools for remote conversations, Agent Plugins 1.1.0 support, built-in browser Save Image, OpenTelemetry export, and enterprise MCP Store allowlists, and includes 23 improvements and 21 fixes.
+
+**Improvements:**
+
+*   Enabled conversation forking for local desktop conversations. Open Fork Conversation on any completed turn, or select Fork from the conversation header or left sidebar menu, to choose Fork in Current Folder or Fork in New Git Worktree (for Git repositories), with a Forked from banner to return to or compare side by side with the original conversation.
+*   Enabled personal Gemini API keys in Settings under Models > API Keys on personal Google Accounts, letting you route local conversations and commit message generation directly through the Gemini Developer API after relaunching the app.
+*   Consolidated the Default and Request Review permission presets into a single default Request Review preset alongside Auto and Turbo, running commands inside the terminal sandbox when available and asking before sensitive operations (or before every command when the sandbox is unavailable).
+*   Enabled the redesigned left sidebar with status-based conversation grouping by default, a Pinned section for pinned workspaces and conversations, and a unified Customize Sidebar menu for filtering, sorting (including Manual Order), and display options.
+*   Enabled Settings Search across the Settings sidebar, Unified Search, and a dedicated Settings category in the command palette (opened directly with Option+Cmd+, on macOS or Ctrl+Alt+, on Windows and Linux), letting you search settings by label, description, option, or keyword and jump straight to the matching row.
+*   Enabled Agent Plugins 1.1.0 support in the desktop app, including portable hooks.json hooks and 1.1.0 MCP server definitions.
+*   Added the /feedback slash command to the message box slash menu so you can open the feedback dialog directly without sending a message to the agent.
+*   Enabled Move to Project in the conversation menu and sidebar drag-and-drop for remote conversations so you can move them across cloud projects, create a new project, or return them to standalone.
+*   Enabled live browser preview, an interactive terminal, the Swarm panel for remote swarms, and local skill upload for remote conversations in the desktop app.
+*   Enabled commenting on selected text inside full-page HTML artifacts and using Add to Chat on text selections in HTML artifacts and virtual file tabs.
+*   Expanded the built-in browser, built-in browser agent, and browser element picker to eligible Google Workspace business plans, and enabled MCP Apps across all Gemini Enterprise and Pay As You Go plans subject to organization MCP controls.
+*   Enabled pinned trusted CLI binaries and granular action permissions for the official Google Workspace Marketplace plugins (Gmail, Google Calendar, Google Drive, Google Docs, Google Sheets, and Google Slides) on personal accounts, reducing prompts for read-only actions while separating draft, send, write, and delete approvals.
+*   Added Save Image to the built-in browser context menu so you can right-click an image and select Save Image to save it directly to your configured download folder.
+*   Updated integrated terminal tabs and pane headers to display live titles set by running programs instead of staying on the executable name.
+*   Moved plugin entries in the redesigned sidebar into a collapsible Plugins section instead of taking up space in the fixed top navigation header.
+*   Updated local automations so clicking Run now immediately displays a Starting status with a spinner in the Last run column and runs list until the new run is recorded.
+*   Added support for exporting OpenTelemetry traces and logs to your own collector when enabled using environment variables, giving organizations visibility into token usage, latency, and errors.
+*   Updated the MCP Store to respect enterprise admin allowlists by hiding unapproved public servers, applying admin overrides, and listing custom organization MCP servers.
+*   Enabled Auto mode by default on fresh Antigravity installations in enterprise organizations whose admin policy allows Auto or Turbo permissions.
+*   Updated Google Workspace license cards during onboarding and in Settings under Account to be titled with your tier name followed by your organization's name.
+*   Added a Learn more link to prepaid credit exhaustion and disabled overage billing banners, and added a Get more access button for Google Workspace users.
+*   Updated Gemini API key error handling so Antigravity displays API error messages directly instead of showing generic errors or account upgrade and sign-in prompts.
+*   Added the PolicyMate partner plugin to the Marketplace, and updated the InVideo plugin to run as a hosted MCP server with no local installation required.
+
+**Fixes:**
+
+*   Fixed an issue where Windows used the macOS-style app icon instead of a Windows icon sized for each display scale, and kept the system tray icon visible when Run in background was turned off.
+*   Fixed an issue where sign-in and backend requests on Windows and macOS ignored OS system proxy settings and timed out unless proxy environment variables were set.
+*   Fixed an issue where the access-restricted error screen could trap you in a reload loop by adding a Sign Out button and making Reload refresh the full app.
+*   Fixed an issue where hitting your rolling 5-hour usage limit displayed a subscription upgrade prompt instead of 5-hour limit reset messaging.
+*   Fixed an issue where switching between Settings screens preserved the previous scroll position instead of starting at the top of the selected screen.
+*   Fixed an issue where pressing Left or Right Arrow after selecting across a mention chip in the message box snapped the cursor beside the chip instead of the edge of the selection.
+*   Fixed an issue where selecting Undo on a message that was still being sent could trigger a failed revert instead of staying disabled until the message was confirmed.
+*   Fixed an issue where side-question quotes inserted while a side panel overlay or maximized side panel was open could be lost when closing or unmaximizing the panel.
+*   Fixed an issue where in-progress task checkboxes inside spaced Markdown lists rendered as plain text instead of checkboxes.
+*   Fixed an issue where embedded HTML widgets and HTML artifact previews fell back to system fonts instead of matching your chosen Appearance typeface.
+*   Fixed an issue where copying a skill file path in Settings on Windows dropped the drive letter.
+*   Fixed an issue where canceling dictation before the microphone permission prompt was answered, or sending a message while the microphone was still starting, could leave the microphone active, and where pressing Ctrl+M outside the message box could start recording.
+*   Fixed an issue where signing out or switching accounts during an active Live Voice call could leave the microphone and voice session running in the background.
+*   Fixed an issue where Live Voice calls could stall when switching Bluetooth microphones, start without speaker audio, or cut transcripts mid-word on interruption.
+*   Fixed an issue where a failing user or project pre-tool hook aborted matching tool calls instead of logging the error and allowing the tool to run.
+*   Fixed an issue where running out of disk space could abort the app while writing logs or leave corrupted partial entries in saved conversation transcripts.
+*   Fixed an issue where a single empty or corrupted file in local conversation storage could prevent other items in that directory from loading.
+*   Fixed an issue where retrying a failed conversation start could permanently hide the conversation from the sidebar and search until you restarted Antigravity.
+*   Fixed an issue where holding Cmd or Ctrl in the sidebar rendered the 1-9 quick-switch badges shifted to the left of each row's status column.
+*   Fixed an issue where the Auto Pin info tooltip in the Customize Sidebar menu floated away from its icon instead of anchoring directly above it.
+*   Fixed an issue where the redesigned title bar could overlap native window controls on RTL Windows locales and Linux desktops with left-aligned window buttons.
+
+---
+
+### [v2.38.0](/releases?tab=hub&version=2.38.0 "View release 2.38.0")
+
+December 3, 2026
+
+### Continuing automations, account privacy toggle, and context quota indicator
+
+This release lets scheduled automations continue in the same conversation, adds a Hide name and email toggle for screen-sharing, and enables the context and quota indicator setting on personal plans. It also adds built-in browser tab muting and per-site cookie controls, and includes 12 improvements and 23 fixes.
+
+**Improvements:**
+
+*   Enabled scheduled automations on your computer to continue in the same conversation across runs instead of starting a new one each time. Choose Same conversation each run or New conversation each run in the Runs in dropdown when creating or editing an automation.
+*   Added a Hide name and email toggle in Settings under Account to mask your display name, email address, and profile photo across Antigravity when screen-sharing or streaming.
+*   Added a toggle for the message box context and quota indicator in Settings under Appearance and Advanced Settings. The toggle is available by default on personal plans and stays off until you enable it.
+*   Muted built-in browser tabs opened by an agent by default, and automatically muted user-opened tabs while an agent step is actively running on them.
+*   Added support in Settings under Browser for listing cookies by site, deleting cookies for an individual site, and clearing all built-in browser data for the signed-in account.
+*   Updated large-file attachments so dragging, pasting, or picking a local file larger than the attachment size limit inserts it as a path mention in your message for the agent to read directly from disk instead of rejecting it. Images, audio, and video files keep their existing size limits.
+*   Updated Cmd+F on macOS and Ctrl+F on Windows and Linux inside Settings to focus the search box and select any existing query so you can start typing immediately.
+*   Added seasonal Frost and Snow Dust effects on the message box through January 1, 2027, with a hover-reveal Hide snow button in the top-right corner of the snowfall area to dismiss them.
+*   Updated Workspace and Gemini Enterprise SaaS licenses to display your owning organization's name in Settings under Account and in the license picker instead of internal project IDs.
+*   Enabled the updated permissions interface in Antigravity for Gemini Enterprise organizations configured with an administrator permission preset, capped at the administrator's configured preset ceiling.
+*   Updated plugin theme previews to save as an overlay without overwriting your regular theme, so disabling or uninstalling the plugin restores your previous appearance.
+*   Added thumbs up and thumbs down buttons below the post-call transcript card to rate a Live Voice call.
+
+**Fixes:**
+
+*   Fixed an issue where only the Windows installer was signed while installed app files remained unsigned, which could cause security software to block Antigravity on Windows.
+*   Fixed an issue where WSL setup failed behind corporate proxy scripts by routing metadata and server downloads through the app's network stack and loading the WSL distribution's login-shell environment.
+*   Fixed an issue where Edit and View menu commands such as Reload, Copy, Paste, and Select All could target an embedded MCP App instead of the main Antigravity window.
+*   Fixed an issue where browser agents repeatedly reopened a collapsed side panel or stole tab focus between parallel browser tasks on every step.
+*   Fixed an issue where browser permission notifications showed a generic title and selecting them opened a subagent view where you could not approve or deny the request instead of focusing the parent conversation.
+*   Fixed an issue where opening the Review pane in a repository with thousands of changed or untracked files could freeze the interface. The file list now displays 200 rows at a time with a Show more button.
+*   Fixed an issue where voice dictation could stay active after closing an artifact comment popup, switching conversations, or maximizing the side panel, drop spoken words when submitting comments, or fail without showing an error banner.
+*   Fixed an issue where finished streamed responses remained split into per-word elements, causing VoiceOver to navigate word by word and ignoring the Reduce Motion accessibility setting.
+*   Fixed an issue where the remove button on attached images in the message box blended into thumbnails and appeared only on hover.
+*   Fixed an issue where stopping or failing a new conversation from the home screen and retrying within 30 seconds could leave the conversation stuck on Working.
+*   Fixed an issue where saving settings on a scheduled automation that runs a custom command could overwrite its command arguments.
+*   Fixed an issue where sandboxed commands failed to start when a file permission rule used a relative path such as .env or .git/.
+*   Fixed an issue where the Send Immediately option under Queued Messages incorrectly stated that it interrupts the agent instead of clarifying that it sends after the current tool call.
+*   Fixed an issue where following a Markdown heading or footnote link could jump to a matching target in an earlier message or fail on percent-encoded anchors.
+*   Fixed an issue where the Reconnect and Disconnect buttons on expired plugin accounts looked identical, making the primary recovery action hard to distinguish.
+*   Fixed an issue where Agent Plugins 1.1.0 plugins silently dropped their MCP servers or allowed pre-tool hooks to bypass confirmation prompts.
+*   Fixed an issue where rules excluded in a subdirectory's rules configuration could still be re-injected mid-conversation when the agent read files in that folder.
+*   Fixed an issue where deleting a conversation during an active Live Voice call could recreate local voice debug files and keep returning deleted call history, and restricted local voice recording and debug folders to user-only permissions.
+*   Fixed an issue where accounts blocked during a model request did not see the full-screen appeal page while cached sign-in status was still active.
+*   Fixed an issue where mobile push notifications could still fire when a run was canceled or when a background subagent finished before the main conversation.
+*   Fixed an issue where mobile push notifications were still sent while you were actively viewing the conversation in Antigravity on your computer.
+*   Fixed an issue where the desktop background service retained the full output of every finished command in memory for the lifetime of the session.
+*   Fixed an issue where focusing the file viewer drew a focus ring around the entire scrollable viewport.
+
+---
+
+### [v2.37.0](/releases?tab=hub&version=2.37.0 "View release 2.37.0")
+
+November 30, 2026
+
+### Model selector upgrade prompts and drag-in links and conversations
+
+This release adds plan upgrade prompts to the model selector and resolves links and conversations you drag into the message box. It includes 4 improvements and 7 fixes.
+
+**Improvements:**
+
+*   Updated the model selector to group models that are not included in your current plan under an upgrade prompt and show your current plan with an upgrade button in its footer. This appears only on plans that have an upgrade available.
+*   Updated the View Usage panel in the model selector to highlight any quota with 20% or less remaining, and to show an upgrade option when a quota is running low on plans that have an upgrade available.
+*   Updated dragged links in the message box to show their titles the same way pasted links do, and added support for dragging a conversation from the sidebar into the message box to mention it.
+*   Stopped suggesting plugins on the home screen or offering to add them from chat when an organization administrator disables the Marketplace, and updated plugin suggestions in chat to explain why they are unavailable.
+
+**Fixes:**
+
+*   Fixed an issue where conversations with a very large number of artifact files could stall for several seconds before every turn.
+*   Fixed an issue where pressing Send or Stop right after speaking quickly could cut the last word or two from your dictated prompt.
+*   Fixed an issue where the agent's reply could stay hidden inside the collapsed Worked for section when an MCP App appeared at the end of the same turn.
+*   Fixed an issue where some emoji and words in Persian, Urdu, Hindi, and Malayalam in your prompts were altered before they reached the agent.
+*   Fixed an issue where an Always allow rule that your organization's administrator had blocked could be restored during a turn and approve an action without asking.
+*   Fixed an issue where a plugin that needs sign-in showed no sign-in button and no explanation when its authorization link was missing. The plugin page now shows a notice with a Try again button.
+*   Fixed an issue where the Swarm panel could get stuck on Reconnecting in long-running swarms with hundreds of members.
+
+---
+
+### [v2.36.0](/releases?tab=hub&version=2.36.0 "View release 2.36.0")
+
+November 27, 2026
+
+### Floating composer in maximized panels, Auto mode edits, and voice context
+
+This release adds a floating composer with live status inside maximized side panels, expands Auto mode to approve safe file edits outside your current project, and carries spoken context from ended voice calls into local conversations. It includes 13 improvements and 26 fixes.
+
+**Improvements:**
+
+*   Added a floating composer pill at the bottom of maximized side panels with a live status bar showing agent progress, unread replies, and saved drafts; expand it to send follow-ups or start dictation without leaving the maximized view.
+*   Expanded Auto mode to automatically approve safe file edits in other version-controlled repositories and non-replacing file additions outside your current project without prompting for confirmation.
+*   Carried spoken context from live voice calls that end before handoff into the local conversation so the agent remembers what you discussed.
+*   Added discovery for custom skills stored in `~/.agents/skills`, with skills in `~/.gemini` taking precedence if two skills share the same name.
+*   Kept disabled plugin and Marketplace controls visible in Customizations as grayed-out options with an explanation tooltip when an organization administrator turns them off, while built-in plugins continue to work.
+*   Enabled authorizing cloud automations for remote agents directly from the desktop app using a Google sign-in prompt that opens in your system browser.
+*   Organized app logo menu actions on Windows and Linux into dedicated File and Zoom submenus.
+*   Updated the Installed tab in Customizations to display up to 16 plugins initially and reveal all remaining installed plugins at once when you select See more.
+*   Rendered LaTeX mathematical equations in subagent replies inside the main conversation thread instead of displaying raw TeX markup.
+*   Requested offline access during OAuth sign-in for MCP servers that support it, allowing refresh tokens to be issued automatically and reducing repeated sign-in prompts.
+*   Added a dashed circle icon alongside strikethrough text for skipped steps in task checklists so they stand out clearly from pending steps.
+*   Displayed a standalone info icon with a hover tooltip for models with descriptions in the model selector even when they do not have a status badge.
+*   Reduced disk reads and memory usage when updating conversation summaries during active turns.
+
+**Fixes:**
+
+*   Fixed an issue where typing `localhost` or a local port into the built-in browser address bar defaulted to HTTPS and failed to load local HTTP development servers.
+*   Fixed an issue where the default Open Keyboard Shortcuts binding did not work on macOS by changing it to `Option+Cmd+/` and removing the unreachable `?` shortcut.
+*   Fixed an issue where selecting the same model for both Orchestrator planner and executor fell back to a different default model instead of running as a single agent on the chosen model.
+*   Fixed an issue where selecting System default as your microphone could open a previously used physical microphone instead of following your operating system's default input device.
+*   Fixed an issue where LaTeX equations containing `\label` commands failed to render and displayed an error banner.
+*   Fixed an issue where unformatted shell variables in chat messages were mistakenly rendered as LaTeX math.
+*   Fixed an issue where copying text from raw markdown and code viewers collapsed blank lines.
+*   Fixed an issue where an empty organization prepaid wallet was misreported as a temporary model quota limit with retry prompts instead of showing a clear notice.
+*   Fixed an issue where attaching a truncated or corrupt image could cause subsequent turns in the conversation to fail repeatedly.
+*   Fixed an issue where long-running turns could fail with an authentication error when an OAuth token expired mid-session by preserving early token refresh and retrying once on expired credentials.
+*   Fixed an issue where, on Windows, installed plugins were not found when the active project lived on a different drive than your `.gemini` directory.
+*   Fixed an issue where failed plugin or skill actions showed error messages across other Customizations pages without a dismiss button and rendered in plain gray text.
+*   Fixed an issue where hovering over a running conversation in the sidebar showed a Stop button instead of the Archive action, and restored hover Archive on sidebar conversations outside Inbox Mode.
+*   Fixed an issue where an unsent message draft deleted in one tab or window could reappear when switching or closing another open tab.
+*   Fixed an issue where sending an immediate follow-up or using Send Now behind an in-flight message could fail to cancel the active generation.
+*   Fixed an issue where closing a maximized side panel or resizing the window could leave the conversation area blank.
+*   Fixed an issue where Enterprise accounts saw an empty agent selector and could not open the in-app Give Feedback screen from the command palette.
+*   Fixed an issue where allowing non-project file access under legacy permissions could bypass protections on sensitive configuration files.
+*   Fixed an issue where typing quickly in the Add MCP Server search box could display stale results from an earlier query or clear the loading spinner early.
+*   Fixed an issue where interrupted remote agent turns did not display an error card with a retry button.
+*   Fixed an issue where Markdown tables repeatedly re-measured their columns during sidebar resize animations.
+*   Fixed an issue where the collapsed Update Available icon in narrow windows had no tooltip on hover or keyboard focus.
+*   Fixed an issue where the empty middle area of the New Conversation title bar could not be dragged to move the window.
+*   Fixed an issue where opening a deep link to a specific setting failed to scroll to and highlight that row.
+*   Fixed an issue where switching between conversations caused the conversation navigator rail to briefly flash.
+*   Fixed an issue where dismissed onboarding suggestions containing commas could reappear after reloading the app.
+
+---
+
+### [v2.35.2](/releases?tab=hub&version=2.35.2 "View release 2.35.2")
+
+November 25, 2026
+
+### Switch models while a turn is running
+
+This release lets you change the selected model while a conversation turn is running, with a tooltip clarifying when the change takes effect. It includes 1 fix.
+
+**Fixes:**
+
+*   Fixed an issue where the model selector was locked while a turn was running, preventing you from switching models before sending a /btw side question or follow-up message. The selector now stays interactive with a tooltip noting when the change takes effect.
+
+---
+
+### [v2.35.1](/releases?tab=hub&version=2.35.1 "View release 2.35.1")
+
+November 24, 2026
+
+### Resume conversations after restart, auto-opening plugin panels, and compressed diagnostic uploads
+
+This release automatically resumes active conversations after an app restart or update, opens plugin panel links directly in the side panel, and compresses background diagnostic uploads to reduce upload bandwidth while capping upload batch sizes. It includes 2 improvements and 1 fix.
+
+**Improvements:**
+
+*   Added automatic resumption on startup for active conversations interrupted by an app restart or update.
+*   Updated plugin panel links in live agent replies to open their view automatically in the side panel.
+
+**Fixes:**
+
+*   Fixed an issue where background diagnostic uploads were sent uncompressed and without a batch size limit, using more upload bandwidth than necessary and causing oversized batches to fail.
+
+---
+
+### [v2.35.0](/releases?tab=hub&version=2.35.0 "View release 2.35.0")
+
+November 23, 2026
+
+### Unlimited conversation history, Conversation Management API, and HTML artifact search
+
+This release keeps your local conversation history unlimited by default, offers a conversation management API for agents to create and manage Antigravity conversations, and adds Cmd+F search inside full-page HTML artifacts. It includes 20 improvements and 19 fixes.
+
+**Improvements:**
+
+*   Antigravity now keeps your local conversation history unlimited by default instead of pruning older conversations after 500.
+*   Agents, scripts, plugins, and automations can now use the built-in Conversation Management API and conversations skill to create, list, inspect, rename, pin, star, archive, tag, group, and delete local Antigravity conversations.
+*   The message box now places the Environment selector ahead of Project and Branch, putting SSH Host directly in the environment menu and scoping project lists with cloning submenus when remote agents are enabled.
+*   Auto permission mode now approves file reads outside your current project automatically while keeping sensitive configuration directories protected.
+*   Permission prompts for writing files outside your project now suggest directory scopes instead of single files, and bold target paths and patterns for faster scanning.
+*   You can now search inside full-page HTML artifacts with Cmd+F (Ctrl+F on Windows and Linux), complete with match highlighting and navigation.
+*   Markdown and plain-text file tabs now include a per-tab RTL text direction toggle in the header for reading RTL prose without flipping code blocks or other open tabs.
+*   Opening large swarms in the Swarm board is now much faster with on-demand message paging, incremental board updates, and reduced background polling while hidden.
+*   ClickUp, Midpage Legal Research, and Descrybe Legal Engine partner plugins are now available in the Marketplace.
+*   Updated the official Gemini API Marketplace plugin to v2.8.0 with Gemini 4 Neon usage and migration guidance.
+*   The queued messages card now names any active background tasks or subagents holding delivery after a turn ends, so you can see why a message is waiting or choose Send Now.
+*   Consecutive parallel subagent launches now collapse into a single expandable row, and adjacent Worked for sections with no intervening output merge automatically.
+*   The model and permissions selectors in the message box now lock with explanatory tooltips while a turn is running so changes are not mistaken as taking effect mid-turn.
+*   Default Orchestrator and Executor models in Settings > Models now start at High thinking effort when available instead of the highest available effort level.
+*   Selecting a side-question match in conversation search now opens both the parent conversation and its side-question tab directly.
+*   The Installed tab in Customizations now starts non-plugin sections collapsed until you search, plugin detail pages show an Added badge once installed, and chat plugin cards display install errors inline.
+*   Running conversations now include Archive right below Stop in sidebar and history menus.
+*   The Open IDE header button is now borderless to match adjacent controls, and on Windows and Linux the menu bar uses a slimmer layout with muted labels and a muted app icon.
+*   The Other License auto-assign screen now suggests your discoverable Google Cloud projects in a searchable dropdown during onboarding and in Settings.
+*   Unbound the default Cmd+U (Ctrl+U on Windows and Linux) shortcut for Automations; you can still assign a custom shortcut in Settings > Shortcuts.
+
+**Fixes:**
+
+*   Fixed an issue where comments added on code artifacts did not appear in the Review button counter, sidebar badges, or combined review submissions.
+*   Fixed an issue where pressing Stop right after sending a follow-up could drop the message instead of returning it to the message box.
+*   Fixed an issue where using Send Now on a queued message could overwrite draft text in the message box or lose keyboard focus, and kept queue collapse state scoped per conversation.
+*   Fixed an issue where sending a follow-up to an idle conversation could briefly flash a pending send card, and where a message waiting to send during a running turn could appear below the working indicator.
+*   Fixed an issue where splitting a terminal in the side panel reloaded the pane and lost its scroll position and keyboard focus.
+*   Fixed an issue where selecting a quote pill inside a side-question tab did not scroll the parent conversation to the quoted passage, and where closed side-question tabs were not restored when navigating back to them.
+*   Fixed an issue where reconnecting to a conversation wiped edits made inside an open permission prompt.
+*   Fixed an issue where approving a permission or question prompt could cause the conversation to jump.
+*   Fixed an issue where shell commands containing dollar signs inside agent question cards rendered as math formulas.
+*   Fixed an issue where single-line command and file pills could misalign their first letter by one pixel at fractional display zoom levels.
+*   Fixed an issue where Fill conversation width left extra left padding in single-turn conversations and narrow views where the navigator rail is hidden.
+*   Fixed an issue where focus rings around the Google Cloud project field and license cards were cut off during license selection.
+*   Fixed an issue where closing media previews or the voice picker could move keyboard focus to the wrong control instead of returning to the button that opened it.
+*   Fixed an issue where installed plugins disappeared from Customizations when disabled by an organization policy instead of showing as blocked and removable.
+*   Fixed an issue where failed skill, rule, or agent loads in Project Customizations appeared as an empty list instead of displaying an error.
+*   Fixed an issue where a Marketplace plugin card could briefly revert from a spinner back to the Add button after installation before showing the installed menu.
+*   Fixed an issue where file tools or sandboxed commands could access internal session connection files, and where Auto mode safety checks inspected commands from the wrong working directory.
+*   Fixed an issue where enterprise sign-in could save a token with stale project or license metadata, and where cached account status did not refresh right away after access was revoked.
+*   Fixed an issue where the desktop app repeatedly polled unavailable remote Git status and retried permanent permission or request errors instead of stopping or backing off.
+
+---
+
+### [v2.34.0](/releases?tab=hub&version=2.34.0 "View release 2.34.0")
+
+November 20, 2026
+
+### Gemini 4 Neon, MCP Apps, and more
+
+This release brings MCP App support and Gemini 4 Neon to eligible paid consumer plans. It includes 15 improvements and 24 fixes.
+
+**Improvements:**
+
+*   Gemini 4 Neon and Orchestrator (Neon) are now available for eligible paid consumer plans, and Gemini 4 Neon is available with Gemini API keys and Application Default Credentials. Enterprise and Application Default Credentials accounts also now support the Orchestrator.
+*   You can now choose whether Enter or Ctrl+Enter (Cmd+Enter on macOS) sends messages under Settings > General > Input Box.
+*   You can now start a side question directly from selected output in the integrated terminal using Cmd+E (Ctrl+E on Windows and Linux) or the selection popup.
+*   Diff views now use a single-column line-number gutter with color-coded change strips, giving code more horizontal room before wrapping.
+*   You can now drag conversation tabs from the side panel directly into the message box to reference them in a prompt.
+*   URLs typed or pasted into the message box are now automatically formatted as interactive links.
+*   Selecting a skill pill in a conversation now opens its skill definition file in the side panel.
+*   The Antigravity Dock icon now adapts to Dark Mode and tinted icon styles on macOS 26 and later.
+*   Added Clerk, Docusign, and TestMu AI partner plugins to the Marketplace.
+*   The Installed tab in Customizations now shows the first two bundles above a See more toggle so your plugins stay near the top.
+*   Sign out buttons for plugin accounts and plugin MCP servers now show a loading indicator while sign-out finishes.
+*   The model selector effort submenu now includes a Thinking effort header with a tooltip explaining latency and quota tradeoffs.
+*   Improved Git status refresh speed in large repositories by reusing recent status checks and limiting diffs to changed files.
+*   Notifications now skip the banner and sound when you are already viewing the conversation that finished or asked for input.
+*   Your reading position now stays anchored after approving a command prompt instead of jumping when the approval card collapses.
+
+**Fixes:**
+
+*   Fixed an issue where closing Antigravity on Windows while an update was staged could corrupt the installation, and ensured background processes shut down before installing updates.
+*   Fixed an issue where maximizing, restoring, or entering full screen on Linux could leave window content sized incorrectly and cut off the bottom of the sidebar.
+*   Fixed an issue where overflowing tabs in the side panel on macOS could make the window title bar undraggable.
+*   Fixed an issue where desktop Antigravity sessions missing a required authentication scope were not signed out when idle so you could sign back in with the required permissions.
+*   Fixed an issue where a transient background status poll error could clear your loaded account state and display No Model Selected.
+*   Fixed an issue where scrolling up past the top of a long agent response could bounce the view back down.
+*   Fixed an issue where a failed step update or subagent wakeup could cause the turn step checklist to flash or disappear.
+*   Fixed an issue where canceled agent responses kept animating indefinitely and retried stream errors could show discarded partial text.
+*   Fixed an issue where streamed Chinese, Japanese, and other spaceless-script text appeared in abrupt chunks instead of fading in word by word.
+*   Fixed an issue where plugins whose manifest file started with a UTF-8 byte order mark installed without error but failed to load.
+*   Fixed an issue where skills without a name field in their frontmatter could collide with each other instead of taking their folder name.
+*   Fixed an issue where number or arrow keys could select disabled options in permission and question prompts.
+*   Fixed an issue where exiting an IME composition without a standard end event could cause follow-up keystrokes in the message box to be ignored.
+*   Fixed an issue where selecting a quote chip did not scroll to the quoted message in longer paginated conversations.
+*   Fixed an issue where a fade gradient in the title bar painted over the overview button even when the side panel was closed.
+*   Fixed an issue where the focus outline around the search bar in Settings > Shortcuts was cut off on the sides.
+*   Fixed an issue where the Learn more link in the Google Cloud project picker pointed to a broken page.
+*   Fixed an issue where newly opened file and artifact tabs showed their inner sidebar expanded by default.
+*   Fixed an issue where Settings > General could show an empty Advanced Settings toggle when no nested options were visible.
+*   Fixed an issue where stopping voice dictation immediately after starting it could leave the microphone active.
+*   Fixed an issue where network paths in project customization files on Windows could be probed instead of rejected immediately.
+*   Fixed an issue where loading older messages in long conversations showed no loading indicator or error feedback.
+*   Fixed an issue where Trello and Zoho Books plugin icons appeared tiny or low-contrast in dark themes.
+*   Fixed an issue where window minimize, maximize, and close icons on Windows and Linux rendered brighter than adjacent header icons.
+
+---
+
+Model launch·November 18, 2026
+
+### Gemini 4 Neon
+
+Gemini 4 Neon is now available on Google AI Ultra, Google AI Pro, and Gemini Enterprise, and it's the default model if you haven't chosen one, with four thinking levels and Orchestrator (Neon) for planning with Gemini 4 Neon and implementing with Gemini 4 Hydrogen.
+
+[ Read on the Antigravity blog](/blog/gemini-4-neon-in-google-antigravity)
+
+---
+
+### [v2.33.0](/releases?tab=hub&version=2.33.0 "View release 2.33.0")
+
+November 17, 2026
+
+### Connect over SSH and GitHub pull request integration
+
+This release adds SSH host connections for running projects and agents on remote Linux machines, along with live GitHub pull request status pills, hover cards, and an Overview Pull Requests section. It also brings in-page Cmd/Ctrl+F search to the built-in browser and opens /swarm and UI plugin panels to business and enterprise accounts. It includes 16 improvements and 21 fixes.
+
+**Improvements:**
+
+*   You can now connect the Antigravity App to a remote 64-bit Linux machine over SSH from the sidebar, the project menu (SSH Host...), or the command palette (Connect to SSH Host...). Antigravity installs its remote server automatically over OpenSSH using your ~/.ssh/config so projects, Git worktrees, agents, and terminals run on the host and keep working even after you close the window.
+*   GitHub pull request links in chat and URL artifact cards now render as live status pills with hover cards, alongside a new Pull Requests section in the Overview panel and an optional conversation sidebar indicator.
+*   Finished /btw side-question answers now include an Insert into main conversation action, and you can start a side question from selected subagent text or promote a subagent tab to Full View when running /btw.
+*   You can now search within pages in the built-in browser with Cmd/Ctrl+F from either the browser toolbar or the page itself, while web apps with their own search keep handling the shortcut.
+*   You can now choose the Nord dark theme and matching syntax palette in Settings > Appearance.
+*   Added syntax highlighting for R and R Markdown (.R, .Rmd, .Rprofile, .Renviron, and NAMESPACE), including YAML frontmatter and inline or fenced R code chunks.
+*   Business and enterprise accounts can now use /swarm and open UI plugin panels from the side panel, Overview, New Tab, and title bar when allowed by organization admin settings.
+*   Added Cloudflare, Grafana Cloud, SonarQube, incident.io, Better Stack, Tavily, and Levels.fyi to the partner plugin marketplace, and updated the Gemini API plugin and 15 partner plugins.
+*   You can now open and play audio and video files up to 200 MB in the side panel instead of hitting a 20 MB limit, and attach .amr voice recordings in Gemini conversations.
+*   Text-heavy and dense PDFs now open and scroll faster in the side panel by deferring text-layer rendering, with a toolbar toggle to turn text selection on for very large documents.
+*   Settings > Shortcuts now lists additional navigation, conversation, and layout shortcuts for customization and stops showing false conflict warnings for inactive bindings.
+*   Messages sent immediately while the agent is working now appear as sent without pulsing and keep the turn above them steady on delivery. Agent response actions are now left-aligned below the status line, and a single running subagent opens from the status line in one step.
+*   Improved performance when switching conversations, typing in long chats, scrolling large file diffs in Review, reverting turns, and playing the welcome intro.
+*   Selected conversations now have stronger contrast in light themes, disabled Download and Export actions stay visible with a reason when a file cannot load, and shell commands run in the first listed project folder.
+*   Device management policies in admin\_settings.json can now lock sign-in and project settings, enforce permission ceilings, disable remote control, and restrict plugins or marketplace access.
+*   If you use remote agents, editing env-setup.sh now shows Saved setup routine with an Open in settings link, project setup scripts are labeled Environment, and multiple open windows share a single cloud polling loop.
+
+**Fixes:**
+
+*   Fixed an issue where the Continue button on the Terms of Service dialog could be pushed off screen in shorter windows and where the Creating a Project tip overlapped the welcome dialog on first launch.
+*   Fixed an issue where opening Antigravity offline or hitting a temporary network failure signed you out instead of keeping your saved session.
+*   Fixed an issue where macOS could repeatedly show Keychain Not Found dialogs every hour after a keychain write failed.
+*   Fixed an issue where Workforce Identity Federation (SSO) accounts had to re-enter their sign-in configuration after token expiry or an app restart.
+*   Fixed an issue where refreshing models or restarting after an enterprise license was revoked left the model selector empty instead of reopening subscription selection, and where top-tier Google AI plans still showed Upgrade links.
+*   Fixed an issue where, on Windows, timed-out Git status checks could leave background git.exe processes running and consuming gigabytes of memory.
+*   Fixed an issue where, on Windows, custom agent, rule, and hooks.json files saved with a UTF-8 byte order mark were ignored, command hooks with quoted paths failed, and multi-line scheduled automation prompts were truncated to the first line.
+*   Fixed an issue where attaching an empty text, Markdown, JSON, or HTML file caused that turn and every later message in the conversation to fail.
+*   Fixed an issue where sent voice memos and audio attachments showed 0:00 without playing, and where removing an audio attachment in the composer transferred its playback state to the next recording.
+*   Fixed an issue where dragging a file onto the edge padding of the message box failed with an editor error, and where moving up to another choice in a single-select question card erased your custom Other answer.
+*   Fixed an issue where @ and / menus in a split-view new-conversation pane were cut off at the top edge, and where pressing Ctrl+D on Windows or Linux split the pane instead of canceling an active turn or prompt.
+*   Fixed an issue where switching between View File and View Diff could leave the diff pane blank, where files over 500 KB showed a false trailing change, and where resizing the side panel briefly shifted Markdown scroll position.
+*   Fixed an issue where custom file viewers from plugins and MCP apps still showed non-working Preview, Raw, Word Wrap, and Export as PDF controls in the side panel.
+*   Fixed an issue where built-in browser approval prompts from the browser agent timed out after 60 seconds while you were away, where Comment and Quote missed text in same-origin iframes, and where the desktop app opened a local debug port on startup.
+*   Fixed an issue where remote MCP servers using OAuth signed you out after an hour when tokens refreshed, where configured MCP headers were sent across cross-origin redirects, and where OAuth sign-in callbacks failed on IPv6-only machines.
+*   Fixed an issue where empty internal plugin projects appeared in project pickers, where Create with Prompt on the Automations page could target a remote project instead of This Computer, and where /learn appended past rule file size limits.
+*   Fixed an issue where Mark all as read failed if an older conversation file was missing on disk, where files opened in the side panel were missing from Recent Files, and where renaming a conversation in the sidebar lost keyboard focus.
+*   Fixed an issue where long reasoning turns timed out after five minutes of thinking, where stale pooled network connections failed retries, and where a corrupt queued message file could block later messages in a conversation.
+*   Fixed an issue where unanswered microphone permission prompts in Voice mode waited indefinitely instead of timing out with a retryable error.
+*   Fixed an issue where organization file-access policies reset Always Proceed terminal settings on admin-managed accounts, and where hooks or wildcard rules could bypass enforced command or outside-project file review.
+*   Fixed an issue where, in remote conversations, post-clone setup scripts left the status stuck on Cloning repositories or Copying files instead of showing Setting up environment.
+
+---
+
+### [v2.32.2](/releases?tab=hub&version=2.32.2 "View release 2.32.2")
+
+November 16, 2026
+
+### Multi-turn /btw side-question tabs and diagnostic logging fix
+
+This release brings multi-turn /btw side-question tabs with read-only tool access to the Antigravity App and fixes an issue that could truncate diagnostic logs. It includes 1 improvement and 1 fix.
+
+**Improvements:**
+
+*   Side questions (/btw) now open in a dedicated Side Question tab in the side panel where you can ask multi-turn follow-up questions and let the agent read files, search your workspace, and run read-only commands without interrupting the main conversation.
+
+**Fixes:**
+
+*   Fixed an issue that could truncate diagnostic logs.
+
+---
+
+### [v2.32.1](/releases?tab=hub&version=2.32.1 "View release 2.32.1")
 
 November 13, 2026
 
@@ -1558,9 +1975,258 @@ Antigravity 2.0 Launch bug fixes.
 
 ## Antigravity CLI
 
-### [v1.5.9](/releases?tab=cli&version=1.5.9 "View release 1.5.9")
+### [v1.5.16](/releases?tab=cli&version=1.5.16 "View release 1.5.16")
 
 Latest
+
+November 24, 2026
+
+### Live step checklist, `-r` resume alias, `~/.agents/skills` discovery, and Auto mode updates.
+
+Version 1.5.16 introduces a live step checklist during multi-step turns, `-r` and `--resume` CLI flags, discovery of user-global skills in `~/.agents/skills`, and refined Auto mode permissions, alongside several fixes for macOS SSH keychain sign-in, `agy acp` subagent prompts, and Remote Control voice dictation.
+
+**Improvements:**
+
+*   Added `-r` and `--resume` command-line flag aliases for `--conversation` so you can resume a specific conversation by ID with `agy -r <id>` or `agy --resume <id>`.
+*   Added a live step checklist under the status line above the prompt during multi-step interactive turns: when the agent tracks its steps with `update_steps`, the status line shows `N/M steps` (plus any skipped or failed count) and an open checklist of up to seven steps (`⋮ N earlier` and `⋮ N more` on longer lists) that hides automatically once all steps finish.
+*   Added discovery of user-global skills in `~/.agents/skills`, so cross-tool Agent Skills appear in `/skills`, `/` autocomplete, and agent turns, with skills in `~/.gemini` taking precedence on name collisions.
+*   Improved elapsed timers while the agent is working: the status line above the prompt now times thinking (`Thinking... 12s`) and each running tool (`Running command... 18s`) separately, resetting between phases and tools, and `Thought for \<duration\>` headers in the transcript now count only thinking time instead of including tool runs and response streaming.
+*   Improved model quota tracking during turns lasting a minute or longer by refreshing your quota periodically while the agent streams, so `/usage`, `/quota`, and custom `statusLine` commands stay current before the turn finishes.
+*   Improved the `full screen (altscreen)` rendering mode to keep the prompt bar anchored at the bottom of the terminal on new, short, or `Ctrl+L`\-cleared conversations instead of starting near the top and sliding down as messages arrive.
+*   Changed Auto mode (the default `Agent Mode`) to allow creating or editing files outside the workspace without asking when the file is inside a version-controlled repository (such as Git, Jujutsu, or Mercurial) or when the change only adds new content (creating a new file, appending, or inserting text without replacing existing lines); previously Auto mode asked before every outside-workspace file write or edit. Overwriting or replacing lines outside a repository, hidden paths, VCS and hook metadata such as `.git` and `hooks.json`, and system and startup folders still ask for approval, and your `ask` and `deny` permission rules and organization policies still apply.
+*   Changed `pluginControls.pluginsDisabled` in managed admin settings and Gemini Enterprise plugin controls to keep built-in plugins enabled while still blocking installed, workspace, and marketplace plugins and plugin commands; previously it disabled built-in plugins as well.
+
+**Fixes:**
+
+*   Fixed failed and timed-out shell commands showing a green status dot instead of a red one in `low` and `high` verbosity, `/thinking`, and expanded (`Ctrl+O`) transcript views, while keeping canceled commands gray.
+*   Fixed typing a custom write-in answer to an agent or subagent question hiding the terminal cursor at the bottom of the screen and misplacing IME composition text (such as Korean, Japanese, or Chinese); the hardware cursor now tracks your editing position.
+*   Fixed running `agy` over SSH on macOS always bypassing your existing macOS Keychain sign-in and asking you to sign in again; when your login Keychain is unlocked, `agy` now reuses it and falls back to file-based token storage when locked.
+*   Fixed `agy acp` stalling for 60 seconds when a subagent or workflow agent requested tool approval or asked a question in `default` or `accept-edits` mode; subagent permission requests, form prompts, and questions now forward to the editor and route your answers back to the subagent.
+*   Fixed `/swarm` board wakeup notifications being attributed to whichever swarm member last opened the swarm instead of `"system"`, which could cancel member-scoped timers early and crowd out coordinator instructions when a worker's conversation compacted.
+*   Fixed voice dictation in the Remote Control browser view recording an audio file attachment instead of transcribing speech into the message box (and hiding the microphone button in comment boxes), or failing to start microphone capture under the browser's content security policy.
+*   Fixed voice dictation failing or timing out when starting in long conversations with large file reads or command outputs, and stalling when stopping a recording in the Remote Control browser view after out-of-order audio chunks.
+*   Fixed opening, playing, or downloading audio and video files larger than 20 MB (up to 200 MB) in remote conversations in the Remote Control browser view failing with `File exceeds the 20MB display limit`.
+*   Fixed navigating back from a conversation to the mobile home screen in the Remote Control browser view resetting the projects and conversations list to the top instead of restoring your scroll position.
+
+---
+
+### [v1.5.15](/releases?tab=cli&version=1.5.15 "View release 1.5.15")
+
+November 23, 2026
+
+### Auto-compaction threshold controls, Remote Control UI refinements, and ACP session fixes.
+
+Antigravity CLI 1.5.15 adds customizable auto-compaction thresholds across eligible models, updates default Orchestrator thinking effort and conversation retention policies, refines the Remote Control browser view and Tokyo Night color scheme, and resolves multiple issues with ACP session handling, `/config` rendering warnings, and `/btw` side questions.
+
+**Improvements:**
+
+*   Added an auto-compaction threshold row under the capacity header in `/context`, and updated `AGY_CLI_AUTO_COMPACT_OVERRIDE` to support all eligible models: pass a token count (`700000`), a `K` or `M` shorthand (`800K`, `0.5M`), or a percentage (`80%`) up to the model's context window to set when conversations compact, and see the active override in `/context` and `/model`.
+*   Improved text contrast in the `tokyo night` color scheme so expanded thoughts, tool output, and dimmed hints stand apart from agent responses while staying easy to read.
+*   Improved the project picker on the home screen and new-conversation panes of the Remote Control browser view: it now shows a flat, scrollable list of projects sorted by recency instead of a three-item `Recent` group and nested submenus, and when remote environments are available, places the `This Computer` / `Remote` picker ahead of the project picker to filter projects by environment, remember your last-used project in each one, and open local GitHub projects remotely from `Clone from This Computer`.
+*   Improved the queued-messages card in the Remote Control browser view when the agent's main turn has finished but background work is still holding the queue: instead of `Sends after agent finishes working`, the header now shows `Waiting on ...` with the active subagent count and up to two non-daemon background task or timer titles, while daemon tasks such as dev servers don't hold the queue and `Send Now` still sends right away.
+*   Improved permission prompts in the Remote Control browser view by bolding the target folder path, command pattern, or domain in "always allow" option labels, updating live when you edit the target, so the scope a rule grants stands out at a glance.
+*   Changed the default thinking `Effort` for the `Orchestrator` row's `Planner` and `Executor` roles in `/model` to `high` when available (falling back to the model family's highest offered level otherwise); previously unset roles and newly selected model families defaulted to the family's highest level, such as `xhigh` or `max`. Your saved `"orchestrator"` choices in `settings.json` are unchanged.
+*   Changed local conversation storage to keep all saved conversations in `~/.gemini/antigravity-cli/conversations` by default; previously the CLI pruned older saved conversations beyond the `500` most recent at startup.
+
+**Fixes:**
+
+*   Fixed `/btw` side questions in conversations using `Orchestrator` dropping plan-and-execute instead of inheriting your configured `Planner` and `Executor` models and thinking `Effort`.
+*   Fixed `/config` showing a false `⚠ terminal does not support alt screen` warning under `Rendering Mode` in Windows PowerShell and Command Prompt consoles when `TERM` is unset.
+*   Fixed `/config` running `Rendering Mode` warnings (such as `⚠ alt screen unavailable - run ssh -t`) into the setting description in dim text, saying `terminal "unknown"` when the terminal name is unavailable, and cutting off multi-line setting descriptions past three lines.
+*   Fixed `agy acp` replying to `session/load` before finishing history replay (or cutting off replay after 2 seconds on long conversations), dropping active permission or question prompts when attaching to a running session, and returning JSON-RPC error `-32603` instead of `-32002` when a session ID does not exist.
+*   Fixed `agy acp` skipping leading slash commands or skills (such as `/plan` or `/compact`) when the editor attached files, selections, images, or links ahead of the prompt text, dropping empty (`0`\-byte) attached files, and treating web URLs or line-range resource links as local file paths.
+*   Fixed `agy acp` ending a `session/prompt` turn as soon as the agent's initial reply finished while non-daemon background tasks or subagents were still running; the turn now stays open across background wake-ups until that work finishes and reports the combined token usage, while daemon tasks such as dev servers still let the turn end right away.
+*   Fixed `agy acp` leaving in-progress tool calls stuck open in the editor when a turn is interrupted or canceled with `session/cancel`, and omitting error messages on failed tool calls that produced no command or diff output.
+*   Fixed splitting a terminal tab in the side panel of the Remote Control browser view reloading the terminal and losing its scroll position and focus, kept the oldest pane as the group's lead pane and tab title when new split panes are added, and moved off an exited terminal tab when another terminal opened at the same time.
+*   Fixed the keyboard- and screen-reader-focusable `Load older messages` pill at the top of long conversations in the Remote Control browser view clipping against the mobile title bar, scrolling back to the bottom of the chat when focused or clicked, and letting `Esc` close an enclosing mobile drawer instead of dismissing the pill.
+
+---
+
+### [v1.5.14](/releases?tab=cli&version=1.5.14 "View release 1.5.14")
+
+November 21, 2026
+
+### Live thinking stream, swarm board overview, remote plan mode, and Orchestrator model controls
+
+Antigravity CLI 1.5.14 adds `/thinking` for live thinking streaming, a live `Overview` section in `/swarm board`, `plan` mode for `--remote-agent` sessions, and configurable `Planner` and `Executor` models for the Orchestrator, alongside security and stability fixes.
+
+**Improvements:**
+
+*   Added `/thinking` (`/thinking [on|off]`, saved as `"showThinking"` in `settings.json` and off by default) to stream the model's full thinking live in the transcript while it thinks and keep finished thoughts expanded without pressing `Ctrl+O`.
+*   Added a live `Overview` section to `/swarm board` on terminals at least 28 rows tall, showing the swarm's goal, overall task progress (`Overview · N of M tasks done` and any blocked count), and up to six workstream threads with status indicators for which workers are working, in review, waiting on a peer, failed, or done.
+*   Added `plan` mode to `--remote-agent` sessions, so a remote agent can research and write a plan for your review before editing files or running commands: switch to it with `Shift+Tab`, start in it with `--mode plan`, or choose `plan` under `Agent Mode` on the `Remote Agent` tab of `/config`.
+*   Added an `Agent Mode` setting (`default`, `accept-edits`, and `plan`) to the `Remote Agent` tab of `/config` in `--remote-agent` sessions: choosing a mode saves it as your default for new remote sessions and updates the current conversation, while `Shift+Tab` switches modes for the session without changing your saved default and `--mode` overrides a resumed conversation's saved mode.
+*   Added a `Switch to RTL text direction` button to the header of Markdown (`.md`, `.markdown`) and `.txt` file tabs in the side panel of the Remote Control browser view, so right-to-left prose renders cleanly without paragraphs that start with English words snapping left, while code blocks and line numbers stay left-to-right.
+*   Improved the `Orchestrator` row in `/model` on consumer plans in local sessions so you can pick both its `Planner` and `Executor` models and each one's thinking `Effort` (saved under `"orchestrator"` in `settings.json` and `--settings`): press `Tab` or `Shift+Tab` to move between `Planner`, `Executor`, and their `Effort` sliders, use `←` and `→` to change the focused choice, and see the active planner next to `Orchestrator` in the status line.
+*   Improved expanded tool groups in `medium` verbosity: expanding a group with `Ctrl+O` or by clicking now keeps the summary header's colors, including red status markers on failed runs, instead of dimming it to gray, and indents the expanded tool calls behind a `│` gutter.
+*   Improved permission prompts for creating or editing a file outside the workspace in the Remote Control browser view: the "always allow" options now suggest the enclosing repository or project folder (or the parent folder when there is none) instead of only that single file, while sensitive files such as `.env` or SSH keys and broad folders such as your home directory or `/tmp` stay limited to the exact file, and editing the target path in the prompt overrides the suggestion.
+*   Improved turns that launch several subagents in a row in the Remote Control browser view: consecutive subagent launches now collapse into a single `Started N subagents` row (`Starting N subagents` while launching) that you can expand to see and open each subagent.
+*   Changed Auto mode (the default `Agent Mode`) to allow reading files outside the workspace without asking for approval; previously Auto mode prompted before reading outside the workspace unless `Non-Workspace Access` was turned on in `/config`. Writing or editing files outside the workspace still asks for approval, and your `ask` and `deny` permission rules, protected configuration files such as `mcp_config.json`, other projects' conversations, and organization policies requiring outside-workspace file review still apply.
+
+**Fixes:**
+
+*   Fixed a security issue on Windows where network (UNC), device, and NT object paths in workspace permission rules, `@` file mentions, plugins, `sidecars.json`, and custom agents could trigger a lookup that sent Windows credentials to a remote host; those paths are now rejected without being accessed.
+*   Fixed model responses that error out, are canceled, or are cut off partway through running partial tool calls from the incomplete response or resending that broken attempt on retry, which could make later turns fail with thinking-signature validation errors.
+*   Fixed wide Markdown tables in agent responses cutting off column headers with `…` and squeezing text columns until words broke mid-word on narrow terminals; headers now wrap and columns are sized to keep words intact while breaking long paths and URLs.
+*   Fixed `/plugin`, `agy plugin list`, `agy plugin enable`, and `agy plugin install` listing the wrong skills, subagents, MCP servers, and hooks for plugins whose `plugin.json` declares an Agent Plugins `$schema` (such as reading `mcp_config.json` instead of `mcp.json` or reporting `hooks.json` as hooks named `$schema` and `hooks`), and fixed the `agy plugin install` summary cutting off subagent names at a `.`.
+*   Fixed `agy plugin install \<plugin\>@\<marketplace\>` failing with `unknown marketplace` when you connect with a `GEMINI_API_KEY` instead of a saved sign-in.
+*   Fixed plugin suggestions in agent responses telling you `The <id> plugin needs you to sign in. Open /plugin to sign in.` with a raw marketplace catalog ID even when the plugin was not installed; they now say `Open /plugin to install or sign in to this plugin.`
+*   Fixed the status line permanently showing a red `AI: Out of credits` warning when AI credits are enabled and your credit balance is `0`, even while normal model quota is still available; the status line now shows AI credits only when you have a positive balance.
+*   Fixed `--remote-agent` sessions offering local-only and custom models that remote agents cannot run, and showing an unexplained error when a model is unavailable remotely: `/model` now marks models that remote agents don't support as `not available for remote agents` and omits local custom models, and requests with an unsupported model report `\<model\> isn't available for remote conversations yet. Choose another model and try again.`
+*   Fixed pressing `Esc` right after submitting a message, while the CLI already showed `esc to cancel` during pre-send checks, failing to stop the message from being sent and running a full agent turn; canceling in that window now aborts the send and shows `Message not sent: canceled before it was sent`.
+*   Fixed pressing `Esc` to cancel a turn while it is still tearing down clearing the `Interrupted` status hint and rejecting an immediate follow-up message with `executor has not processed the previous input yet`; the `Interrupted` hint now stays visible and follow-up messages queue until cancellation finishes.
+*   Fixed command hooks in `hooks.json` on Linux and macOS leaving child processes running in the background after a hook times out or is canceled; stopping a hook now terminates its entire process group.
+*   Fixed `run_workflow` failing with `workflow syntax error: 'return' outside function` when a Python workflow script ends with a top-level `return` statement; a trailing `return` is now evaluated as the workflow's result.
+*   Fixed pressing `Stop` right after submitting a follow-up message in the Remote Control browser view, before the message finished sending, dropping your message; it is now put back in the message box with its `@` mentions, attachments, and review comments, after anything new you've started typing.
+*   Fixed clicking `Send Now` on a queued message in the Remote Control browser view clearing or overwriting a draft, attachments, or review comments you were typing in the message box, and kept multiple `Send Now` clicks in order.
+*   Fixed inline comments added to code and other non-Markdown artifacts in the side panel of the Remote Control browser view leaving the `Review` button at zero comments, missing comment-count badges in the sidebar and Overview Panel, and splitting into separate pills when you click `Proceed`.
+*   Fixed the message box in the Remote Control browser view on iPhone either sliding behind the on-screen keyboard or floating with a blank gap above it in conversations, on the home screen, and in side-panel drawers such as subagent tabs.
+
+---
+
+### [v1.5.13](/releases?tab=cli&version=1.5.13 "View release 1.5.13")
+
+November 19, 2026
+
+### Gemini 4 Neon support, column-aware table selection, faster multi-step tasks, and ACP fixes.
+
+Antigravity CLI 1.5.13 adds support for Gemini 4 Neon via ADC and enterprise model gateways, introduces column-aware mouse selection for Markdown tables, and speeds up multi-step agent tasks by batching independent operations. This release also resolves several issues across custom model configurations, non-QWERTY keyboard shortcuts, ACP editor integrations, and the Remote Control browser view.
+
+**Improvements:**
+
+*   Added Gemini 4 Neon (Low, Medium, High, and XHigh) to `/model` and `--model` when you sign in with Application Default Credentials (`AGY_ADC_AUTH`), and added support for Gemini 4 Neon through an enterprise model gateway.
+*   Improved mouse selection in Markdown tables in the `full screen (altscreen)` rendering mode and the artifact viewer: a drag that starts in a table now follows its columns, so you copy only the text of the column you drag in, or whole cells separated by tabs when you drag across columns, instead of the borders and the text of neighboring columns.
+*   Improved how the agent works through multi-step tasks: it now runs independent searches, file reads, and edits together in one step and chains related shell commands into a single command, so tasks take fewer turns.
+
+**Fixes:**
+
+*   Fixed custom models in `settings.json` ignoring `modelFeatures` flags set to `false`, such as `supportsThinking` and `supportsToolCalls`, so the CLI no longer requests thinking or tool calls from a model you've marked as not supporting them.
+*   Fixed agents starting a swarm on their own when you hadn't typed `/swarm`, which can use far more of your quota than a single agent; the swarm skill is no longer offered to the agent, and `/swarm` works as before.
+*   Fixed `Ctrl` and `Alt` shortcuts, such as `Ctrl+C` and `Ctrl+D`, acting as a different key on non-QWERTY keyboard layouts like Neo2, Dvorak, AZERTY, or German QWERTZ in terminals such as Ghostty; shortcuts now follow your keyboard layout.
+*   Fixed `Enter` adding a new line instead of running the command in `!` shell mode when Vim mode is on.
+*   Fixed `agy update` on Android (Termux) failing with a `directory /apex/com.android.runtime/bin is not fully accessible` error.
+*   Fixed the `/config` hint for the `Send Immediately` option of `Queued Messages`, which said it interrupts the agent; it now says your message joins the current turn and the agent reads it after its current step.
+*   Fixed the `status` of `--output-format json` and `stream-json` results reading `ERROR`, with the error of a failed attempt, for runs that succeeded after the CLI retried a model request; they now report `SUCCESS`.
+*   Fixed `agy acp` running the agent's shell commands in the directory the editor launched it from, such as your home directory, instead of the session's project folder.
+*   Fixed `agy acp` ignoring the file contents an editor attaches to a prompt, such as a file with unsaved changes in Zed; the agent now sees the editor's copy instead of the last saved version on disk.
+*   Fixed model pickers in editors connected through `agy acp`, such as Zed and JetBrains AI Chat, showing internal `MODEL_PLACEHOLDER_...` IDs and several rows with the same name when you use an enterprise model gateway; each model is now listed once under its model ID, and models that share a name show their ID next to it.
+*   Fixed `agy acp` showing an `API error (attempt N)` message in the editor's chat each time the CLI retried a model request, even when the retry succeeded; retries are now silent, as in the terminal, and the chat shows an error only when every retry fails.
+*   Fixed the built-in `/antigravity-guide` skill reading a redirect notice instead of the page when the agent looked up the Antigravity docs or changelog to answer your questions, such as what's new in the latest release.
+*   Fixed the Remote Control browser view jumping when you answer a permission prompt; the conversation now stays where you were reading instead of sliding down as the prompt closes.
+*   Fixed permission prompts in the Remote Control browser view resetting after a brief connection drop, which lost the option you had picked, your edits to the command or path, and anything you had typed for the `No` option.
+
+---
+
+### [v1.5.12](/releases?tab=cli&version=1.5.12 "View release 1.5.12")
+
+November 19, 2026
+
+### Remote Control split view, Gemini 4 Neon API key support, and faster conversation forking.
+
+Antigravity CLI 1.5.12 introduces split view in the Remote Control browser view, adds Gemini 4 Neon support when connecting with a `GEMINI_API_KEY`, improves `/fork` speed for large conversations, and resolves several network retry, rendering, and Remote Control bugs.
+
+**Improvements:**
+
+*   Added split view to the Remote Control browser view, so you can keep several conversations open side by side: choose `Split Right` or `Split Down` from the `Split` submenu of a conversation's menu in the sidebar or of the ⋮ menu in its title bar (not available on phones).
+*   Added Gemini 4 Neon (Low, Medium, High, and XHigh) to `/model` and `--model` when you connect with a `GEMINI_API_KEY`.
+*   Added a scroll position indicator to the `full screen (altscreen)` rendering mode: while you're scrolled up, the line above the prompt shows how much of the conversation is below what you're reading, such as `↓ 25 lines · 2 turns`.
+*   Improved Markdown headings in agent responses and artifacts, which now show only their text, set apart by bold, italic, or underline, instead of starting with `##` to `######` markers that looked like Markdown that failed to render.
+*   Improved `/fork` for conversations whose artifact folder has grown large, for example after the agent cloned a repository or kept build output in `scratch/`: the fork now leaves those files with the original conversation and points the forked agent to them instead of copying every file, so forking takes seconds instead of up to an hour, and deleting the original conversation also deletes those files.
+*   Improved scrolling back through a long conversation in the Remote Control browser view: `Loading older messages…` now shows while earlier messages load, and if they fail to load, `Couldn't load older messages · Retry` lets you try again instead of the view retrying silently every time you scroll up.
+*   Improved Auto mode's review of commands that would leave the terminal sandbox so it decides faster, times out less often, and asks you to approve safe commands less often: when the review runs on Gemini 4 Hydrogen, it now uses medium instead of high thinking.
+
+**Fixes:**
+
+*   Fixed agent turns stopping with an error after a brief connection problem, such as a connection the server reset, a model response that broke off partway through, or the network not being ready yet right after your computer wakes from sleep; the CLI now retries these requests automatically.
+*   Fixed Remote Control, `--remote-agent`, and voice dictation being offered when you connect with a `GEMINI_API_KEY`, where they could only fail, for example with a Remote Control link that never connected: `--remote-control` and `--remote-agent` now exit with code 2 at launch, and `/remote-control`, `/voice`, and `/record` are left out of autocomplete and `/help` and explain that they aren't available with a Gemini API key.
+*   Fixed the status line showing a red `AI: Out of credits` when you connect with a `GEMINI_API_KEY` and AI credits are turned on in your settings; API keys don't use AI credits, so that status and the `Use AI Credits` setting in `/config` no longer appear.
+*   Fixed copying a long prompt with the mouse in the `full screen (altscreen)` rendering mode putting a line break wherever the prompt wrapped on screen; a prompt you sent, or the text in the prompt box, now copies as you typed it.
+*   Fixed bold text next to Chinese, Japanese, or Korean text showing its `**` markers when the bold part starts or ends with punctuation, such as `**注意：**这里`.
+*   Fixed the Remote Control browser view crashing on a conversation that contains `@` mentions pasted back from a Markdown export, such as Google Docs' Copy as Markdown; such mentions now paste as plain text, and affected conversations open normally again.
+*   Fixed pressing `Enter` in the Remote Control browser view sending your message while the send button was disabled, such as before an attachment finished uploading or while the conversation was still loading; `Enter` now waits until you can send, and your draft stays in the message box.
+
+---
+
+Model launch·November 18, 2026
+
+### Gemini 4 Neon
+
+Gemini 4 Neon is now available on Google AI Ultra, Google AI Pro, and Gemini Enterprise, and it's the default model if you haven't chosen one, with four thinking levels and Orchestrator (Neon) for planning with Gemini 4 Neon and implementing with Gemini 4 Hydrogen.
+
+[ Read on the Antigravity blog](/blog/gemini-4-neon-in-google-antigravity)
+
+---
+
+### [v1.5.11](/releases?tab=cli&version=1.5.11 "View release 1.5.11")
+
+November 18, 2026
+
+### Drag-to-mention subagents, native Vim undo behavior, and remote plugin validation
+
+This release introduces drag-to-mention for subagent tabs in the Remote Control browser view, refines Vim mode undo behavior, and expands `agy plugin validate` to support `.zip` files and GitHub URLs, alongside fixes for API key quota commands, UTF-8 BOM plugin manifests, and large file uploads.
+
+**Improvements:**
+
+*   Added dragging a subagent's tab from the side panel into the message box in the Remote Control browser view, which adds an `@` mention of that subagent's conversation to your message.
+*   Improved undo in Vim mode to work like Vim: `u` now undoes one command at a time instead of grouping edits made close together, a change that enters Insert mode, such as `cw` or `o`, undoes together with everything you typed before `Esc`, and undoing or redoing an operator such as `dd` or `diw` puts the cursor at the start of the changed text.
+*   Improved `agy plugin validate` so you can check a plugin before you install it: besides a local folder, it now accepts a plugin `.zip` file, an `https://` link to one, or a GitHub repository URL, using `https://github.com/\<owner\>/\<repo\>/tree/<branch>/\<path\>` for a plugin in a subfolder.
+*   Changed file and artifact tabs in the side panel of the Remote Control browser view to open with their sidebar closed, so the file or artifact gets the panel's full width; previously the file tree or artifact list opened on its own whenever the panel was wide enough, and you can still open it with `Toggle sidebar` in the tab's header.
+
+**Fixes:**
+
+*   Fixed `/usage`, `/quota`, and `/credits` loading forever or showing an empty quota when you connect with a `GEMINI_API_KEY`, which has no account quota to show; they are now left out of autocomplete and `/help`, running one explains why and points you to the key's usage in AI Studio, and in `-p` runs they exit with code 2.
+*   Fixed plugins whose `plugin.json` starts with a UTF-8 byte order mark (BOM), as some Windows editors save it, not loading even though `agy plugin install` reported success, and `agy plugin validate` rejecting them.
+*   Fixed files larger than a few megabytes, such as photos and videos, failing to upload when you attach them in the Remote Control browser view; attachments up to 20 MB now upload.
+*   Fixed clicking a quote in one of your messages in the Remote Control browser view doing nothing when the quoted passage was too far back in a long conversation to have loaded yet; the view now loads that part of the conversation and scrolls to the passage.
+*   Fixed installing the CLI printing routine progress messages as lines starting with `ERROR: logging before google.Init`, which made a successful install look like it had failed.
+
+---
+
+### [v1.5.10](/releases?tab=cli&version=1.5.10 "View release 1.5.10")
+
+November 17, 2026
+
+### Remote agent accept-edits mode, Orchestrator for Enterprise/ADC, and Remote Control updates
+
+Version 1.5.10 adds accept-edits mode for remote agent sessions, enables the Orchestrator model for Gemini Enterprise and ADC accounts, and introduces new navigation, quoting, and overview features to the Remote Control browser view alongside memory, rate-limit, and sandbox improvements.
+
+**Improvements:**
+
+*   Added `accept-edits` mode to `--remote-agent` sessions: `Shift+Tab` now switches between the default mode and `accept-edits` instead of doing nothing. Sessions still start in the default mode, where the remote agent now asks before each file edit in its workspace, so you may see edit approval prompts you didn't get before; switch to `accept-edits` to let edits go ahead without asking.
+*   Added the Orchestrator model to `/model` for Gemini Enterprise accounts and sign-ins with Application Default Credentials (`AGY_ADC_AUTH`): it plans with Gemini 4 Carbon (High) and hands the plan's execution to Gemini 4 Hydrogen (High), and it appears when you can select both of those models.
+*   Added a conversation navigator to the Remote Control browser view: a rail with a mark for each of your prompts previews the prompt when you hover over it and jumps to it when you click, and `[` and `]` jump to the previous or next prompt.
+*   Added a `Quote` button to the Remote Control browser view: select text in an agent response and click `Quote` to add it to your next message as a quote.
+*   Added clickable links to the message box and your sent messages in the Remote Control browser view: a web address you type or paste opens with `Cmd+click` (`Ctrl+click` on Windows and Linux) or a middle-click, while a plain click still places the cursor.
+*   Added the time left to timers the agent sets, in the Remote Control browser view: each running timer in `Background Tasks` shows a countdown such as `59m left`, and when a timer is all that's running, the status line reads, for example, `Waiting for 1h timer · 59m left`.
+*   Improved rate-limit handling: when the model API asks the CLI to wait before retrying, the CLI now waits and retries for delays of up to 4 minutes instead of stopping the turn when the delay is longer than 30 seconds, so per-minute rate and capacity limits no longer end your turn, while spend-cap, prepaid-balance, and weekly quota errors now stop the turn right away.
+*   Improved `/model` when your plan offers more than one Orchestrator planner: the separate `Orchestrator (Carbon)` and `Orchestrator (Argon)` rows are now a single `Orchestrator` row with a `Planner` choice that you change with `←`/`→` or `Tab`, while `--model` and saved settings keep using the full names.
+*   Improved switching to a conversation that's already open in long sessions: `/resume <id>` back to it and the switch after `/fork` no longer load the conversation's whole history first, so they no longer pause for a second or more, and `/btw` and `/help` side questions start faster too.
+*   Improved memory use in long sessions: the CLI now keeps only recently used conversation steps in memory and reloads older ones from disk when it needs them, instead of holding every step for as long as the conversation is open, and it no longer loads every earlier subagent's full history at the start of each turn, which could take several GiB in sessions that ran many subagents.
+*   Improved click-to-expand in the `full screen (altscreen)` rendering mode: items you can click, such as `(ctrl+o to expand)` hints, thoughts, expanded tool groups, and the pinned prompt, now highlight when you hover over them.
+*   Improved the side panel in the Remote Control browser view: files and reviews open in tabs that come back when you reload the page, and a new Overview Panel, opened from the title bar or with `Cmd+Option+O` (`Ctrl+Alt+O` on Windows and Linux), lists the conversation's artifacts, modified files, subagents, and background tasks.
+*   Changed the terminal sandbox to block sandboxed commands from reading `~/.config` (or your `XDG_CONFIG_HOME`) and, on Windows, `AppData\Roaming` by default, since other programs keep settings and tokens there; previously they were readable. The settings of common developer tools such as Git, Go, npm, and Python stay readable, `~/.git-credentials` is now blocked, and you can still allow other paths explicitly in your sandbox rules.
+
+**Fixes:**
+
+*   Fixed Auto mode asking for approval to read files outside the workspace even when `Non-Workspace Access` is turned on in `/config`; Auto mode now honors that setting.
+*   Fixed long, high-effort model responses being canceled and restarted from scratch when the model went more than 5 minutes without sending anything while it was still thinking; the CLI now waits up to 10 minutes before it treats a silent response as stalled.
+*   Fixed turns failing with `model output must contain either output text or tool calls`, or the conversation compacting far earlier than needed, after the agent read very large files, such as multi-megabyte PDFs, before the conversation's first compaction.
+*   Fixed a rare race that could leave a new conversation unusable, with every message failing with `trajectory not found` even after a restart, when the conversation was created while the CLI was listing saved conversations, such as at startup or when an editor connected through `agy acp` refreshed its session list.
+*   Fixed `agy acp` holding back what the agent did after a turn ended: when a background task or subagent finishes and wakes the agent, its replies, tool calls, and permission requests now reach the editor right away instead of at your next prompt, so the agent no longer waits on a permission request the editor never showed.
+*   Fixed `agy acp` leaving a session's subagents and background tasks, such as dev servers, running after the editor canceled a prompt or closed the session, where they could keep working and wake the conversation again; canceling or closing now stops them, and closing does so even when no prompt is running.
+*   Fixed signing in to a plugin right after installing it from `/plugin`, where pasting the code from its sign-in page could fail with "The sign-in link changed. Open the new one above, then paste its code."
+*   Fixed plugins running while your organization turns them off with `pluginsDisabled` in managed admin settings: plugin MCP servers and other plugin processes no longer start before sign-in finishes, and they now stop as soon as an administrator turns plugins off during a session.
+*   Fixed skills whose `SKILL.md` has no `name` in its frontmatter: they were all named `SKILL`, so only the first one loaded and the rest were silently dropped; each is now named after its folder, and `agy plugin validate` reports that name.
+*   Fixed the agent writing LF line endings when it appends to a file that uses CRLF line endings, as is common on Windows, which left the file with mixed line endings and made later multi-line edits to it fail with `target content not found`; appended text now uses the file's own line endings.
+*   Fixed OSC 7501 terminal status showing the session as done while the agent was paused waiting for background subagents or tasks to finish; the terminal's tab or window now shows it as working until that work ends, and daemon tasks such as dev servers don't count.
+*   Fixed typing in the Remote Control browser view: with Chrome on Android, `Backspace` on the on-screen keyboard could stop deleting characters and later text could land in the middle of a word, and after typing with an input method or a phone keyboard's suggestions, `Enter` could add a new line instead of sending your message.
+*   Fixed scrolling up through a long agent turn in the Remote Control browser view, where the view could jump back down instead of reaching your prompt.
+*   Fixed the permission prompt in the Remote Control browser view letting the number or arrow keys select and submit an unavailable "always allow" option when one of your ask rules or a hook requires you to confirm each time; the keyboard now skips those options, as clicking already did.
+*   Fixed the model selector in the Remote Control browser view switching to `No Model Selected` after a brief connection or server error; it now keeps your account and model list until the next successful refresh.
+
+---
+
+### [v1.5.9](/releases?tab=cli&version=1.5.9 "View release 1.5.9")
 
 November 14, 2026
 
@@ -4188,11 +4854,110 @@ Initial public release of the Antigravity CLI.
 
 ---
 
-## IDE Extensions
+## IDE extensions
 
 VS CodeVisual StudioJetBrainsZedXcodeEclipse
 
 [Extension docs→](/docs/ide/extensions/vscode)
+
+### [v1.14.0](/docs/ide/extensions/vscode "View Visual Studio Code extension docs")
+
+Latest
+
+November 30, 2026
+
+### Download Logs for Support, chat link detection, Ctrl+Enter send option, subagent grouping, and conversation scrolling fixes
+
+Introduces a **Download Logs for Support** command, adds automatic link detection and an optional Ctrl+Enter send shortcut in chat, groups subagent launches, and resolves scrolling, queued message, inline diff, and rendering issues.
+
+**Improvements:**
+
+*   Download Logs for Support: Added an **Antigravity: Download Logs for Support** command that saves a redacted diagnostics archive locally, including chat interface logs.
+*   Chat Link Detection: Added automatic linking of URLs typed or pasted into the chat input and shown in sent messages.
+*   Send Message Shortcut: Added an optional setting to send messages with `Ctrl+Enter` / `Cmd+Enter` so `Enter` inserts a new line.
+*   Older Message Loading: Added loading and error indicators, with a retry option, when loading earlier messages in long conversations.
+*   Subagent Launch Grouping: Added a single collapsible row that groups consecutive subagent launches in the conversation.
+*   Queued Message Status: Updated the queued messages card to show what a waiting message is blocked on, such as running tasks.
+
+**Fixes:**
+
+*   Provide Feedback Reliability: Fixed **Provide Feedback** sending a report without opening the feedback form while the extension reconnected.
+*   Inline Diff Syntax Highlighting: Fixed inline diff reviews breaking syntax highlighting when agent edits touched multi-line comment or docstring boundaries.
+*   Editor Comment Delivery: Fixed editor comments for the agent being dropped when the chat panel was opened after creating them.
+*   Middle-Click Links: Fixed middle-clicking links and conversation pills in chat doing nothing.
+*   Model Selection Persistence: Fixed the model selector showing **No Model Selected** after temporary connection errors.
+*   Step Checklist Visibility: Fixed the agent's step checklist flickering or disappearing during long turns.
+*   Conversation Scrolling: Fixed the conversation bouncing back down when scrolling up past the start of a long agent response.
+*   Scroll Position After Approval: Fixed the conversation jumping after approving a command or permission request.
+*   Input Method Typing: Fixed keys being ignored in the chat input after typing with an input method editor.
+*   Quote Navigation: Fixed clicking quoted-text chips not jumping to the original passage in long conversations or math content.
+*   Failed Response Cleanup: Fixed failed partial responses lingering after automatic retries and canceled responses continuing to animate.
+*   Pasted Mention Links: Fixed the chat breaking when pasting prompts containing mention links escaped by external Markdown tools.
+*   File Change Actions Layout: Fixed **Accept all** and **Reject all** buttons and file counts clipping in narrow sidebars.
+*   Screen Reader Accessibility: Fixed duplicate link announcements and added screen reader announcements when copying content.
+*   Stopped Follow-Up Recovery: Fixed follow-up messages being lost when generation was stopped right after sending them.
+*   Queued Message Send Now: Fixed sending a queued message immediately clearing the chat input.
+*   Permission Prompt Selections: Fixed permission prompts resetting a chosen scope or edited details after a connection refresh.
+*   Question Card Formatting: Fixed text containing dollar signs in agent questions rendering as math formulas.
+*   Math Rendering: Fixed labeled equations failing to render, shell variables displaying as math, and equations in subagent replies showing raw.
+*   Voice Dictation Endings: Fixed the last spoken words being cut off when sending or stopping dictation immediately after speaking.
+*   Code Copy Formatting: Fixed blank lines being dropped when copying from code blocks and raw Markdown views.
+*   MCP Server Search: Fixed MCP server search results showing stale matches from earlier queries while typing.
+*   Chat Header Menu: Fixed the chat header showing extra source control controls and missing **Settings** in its overflow menu.
+*   Addressed other minor user interface issues.
+
+---
+
+Model launch·November 18, 2026
+
+### Gemini 4 Neon
+
+Gemini 4 Neon is now available on Google AI Ultra, Google AI Pro, and Gemini Enterprise, and it's the default model if you haven't chosen one, with four thinking levels and Orchestrator (Neon) for planning with Gemini 4 Neon and implementing with Gemini 4 Hydrogen.
+
+[ Read on the Antigravity blog](/blog/gemini-4-neon-in-google-antigravity)
+
+---
+
+### [v1.13.0](/docs/ide/extensions/vscode "View Visual Studio Code extension docs")
+
+November 16, 2026
+
+### Keybinding scheme selector, standardized shortcuts, voice dictation, file attachments, and inline diff fixes
+
+Introduces a keybinding scheme selector in **Shortcuts** settings with standardized commands and shortcuts, adds microphone voice dictation and Explorer file attachment actions, and resolves image download, inline diff, authentication, and layout issues.
+
+**Improvements:**
+
+*   Keybinding Scheme Selector: Added a **Shortcuts** settings page with **VS Code Default** and **Antigravity (AGY) Style** schemes and a native shortcuts link.
+*   Standardized Commands & Shortcuts: Added keyboard shortcuts for conversation search, settings, model selection, history navigation, and canceling generation under consistent command titles.
+*   Voice Dictation Support: Added microphone capture support in the chat input for dictating prompts directly inside the extension.
+*   Context Menu Attachment: Added **Antigravity: Add to Antigravity Chat** to Explorer menus, editor tabs, and `Ctrl+L` / `Cmd+L` without a selection.
+*   Proxy Certificate Fallback: Added fallback support for standard Node.js trusted certificate environment variables during extension sign-in and proxy connections.
+*   Turn Navigation Shortcuts: Added keyboard shortcuts (`Ctrl+Alt+[` / `Ctrl+Alt+]` or `Cmd+Option+[` / `Cmd+Option+]`) to jump between conversation prompts.
+*   Skill Pill Navigation: Updated skill pills so clicking a pill opens its definition file directly.
+
+**Fixes:**
+
+*   Chat File Drag-and-Drop: Fixed dragging and dropping local files, folders, and remote workspace items into chat.
+*   Image & Diagram Downloads: Fixed downloading agent-generated images and diagrams from the chat preview modal.
+*   Editor Find Shortcuts: Fixed `Alt+Enter` and `Option+Enter` shortcuts in the Find widget and terminal being intercepted during active chats.
+*   Startup Connection Reliability: Fixed an issue where premature startup failure screens could appear while loading.
+*   External File Reverts: Fixed inline diff reviews staying active and causing save conflicts after reverting files externally.
+*   Background Inline Diffs: Fixed files with deletions opening as unsaved tabs when auto-opening edited files is disabled.
+*   Auto-Open Edited Files: Fixed newly edited files not opening automatically when the auto-open files setting is enabled.
+*   Integration Sign-In Links: Fixed authentication links for extensions and MCP servers failing to open in the system browser.
+*   Subscription Selection Recovery: Fixed an issue where refreshing models could get stuck instead of reopening subscription selection.
+*   Offline Sign-In Persistence: Fixed an issue where transient offline startups could sign out saved sessions.
+*   Follow-Up Message Delivery: Fixed follow-up messages in new workspace conversations queuing instead of sending immediately.
+*   Narrow Sidebar Layout: Fixed header controls, greeting text, and the chat input clipping in narrow sidebars.
+*   Mention Menu Positioning: Fixed `@` and `/` suggestion menus clipping off-screen in top-docked new-conversation panels.
+*   Question Input Drafts: Fixed custom text entered in single-select prompts clearing when switching between options.
+*   Voice Permission Timeouts: Fixed voice capture hanging indefinitely when microphone permission prompts remain pending.
+*   Voice Shortcut Focus: Fixed the voice dictation shortcut targeting the wrong input when comment boxes or side panes are open.
+*   Screen Reader Accessibility: Fixed UI freezes on Markdown dividers and restored native link announcements for inline entities.
+*   Addressed other minor user interface issues.
+
+---
 
 Model launch·November 12, 2026
 
@@ -4215,8 +4980,6 @@ Gemini 4 Carbon is our strongest model for long-horizon software engineering, kn
 ---
 
 ### [v1.12.0](/docs/ide/extensions/vscode "View Visual Studio Code extension docs")
-
-Latest
 
 November 9, 2026
 
@@ -4613,6 +5376,52 @@ Introduces the 1.0.0 release of Antigravity for VS Code, bringing an agentic AI 
 
 ---
 
+### [v1.0.261130.0](/docs/ide/extensions/visual-studio "View Visual Studio extension docs")
+
+Latest
+
+December 1, 2026
+
+### Multiline chat pasting fixes, inline diff review updates, and keyboard navigation fixes.
+
+Fixes keyboard navigation and multiline pasting in the chat input, and improves reliability when rejecting suggested edits in the editor.
+
+**Fixes:**
+
+*   Keyboard Navigation: Fixed an issue where pressing the Home or End keys in the chat input switched tool window tabs.
+*   Chat Input Formatting: Fixed an issue where pasting multiline text into the chat prompt stripped line breaks.
+*   Diff Review: Fixed an issue where rejecting suggested edits could fail to revert changes in the editor.
+
+---
+
+Model launch·November 18, 2026
+
+### Gemini 4 Neon
+
+Gemini 4 Neon is now available on Google AI Ultra, Google AI Pro, and Gemini Enterprise, and it's the default model if you haven't chosen one, with four thinking levels and Orchestrator (Neon) for planning with Gemini 4 Neon and implementing with Gemini 4 Hydrogen.
+
+[ Read on the Antigravity blog](/blog/gemini-4-neon-in-google-antigravity)
+
+---
+
+### [v1.0.261116.0](/docs/ide/extensions/visual-studio "View Visual Studio extension docs")
+
+November 16, 2026
+
+### Voice dictation support in the chat interface, and improved reliability when reviewing inline diffs.
+
+Introduces microphone-based voice dictation in the chat interface and improves inline diff review reliability across editor sessions.
+
+**Improvements:**
+
+*   Voice Dictation Support: Added microphone support for voice dictation in the chat interface.
+
+**Fixes:**
+
+*   Inline Diff Review: Fixed an issue where rejecting suggested code changes in the editor could fail.
+
+---
+
 Model launch·November 12, 2026
 
 ### Gemini 4 Hydrogen
@@ -4634,8 +5443,6 @@ Gemini 4 Carbon is our strongest model for long-horizon software engineering, kn
 ---
 
 ### [v1.0.261109.0](/docs/ide/extensions/visual-studio "View Visual Studio extension docs")
-
-Latest
 
 November 9, 2026
 
@@ -4917,6 +5724,16 @@ Introduces the initial release of the Google Antigravity extension for Visual St
 
 ---
 
+Model launch·November 18, 2026
+
+### Gemini 4 Neon
+
+Gemini 4 Neon is now available on Google AI Ultra, Google AI Pro, and Gemini Enterprise, and it's the default model if you haven't chosen one, with four thinking levels and Orchestrator (Neon) for planning with Gemini 4 Neon and implementing with Gemini 4 Hydrogen.
+
+[ Read on the Antigravity blog](/blog/gemini-4-neon-in-google-antigravity)
+
+---
+
 Model launch·November 12, 2026
 
 ### Gemini 4 Hydrogen
@@ -5170,6 +5987,16 @@ Introduces the Google Antigravity Agent Client Protocol (ACP) server (`antigravi
 
 *   Fixed session reliability and workspace hygiene by storing conversation artifacts under `\<GEMINI_HOME\>/antigravity-acp` instead of the user's project directory, expanding `~` in session `cwd` paths, automatically recovering sessions from closed local backend WebSocket connections, stripping stale thought signatures on session resume, removing the 60-second request timeout on long-running permission prompts, and sending `.json` attachments as `text/plain` on Gemini Enterprise.
 *   Fixed duplicate or spurious permission prompts on file edits and `ask_question`, suppressed internal policy-denial text and MCP schema cache reads from streaming into assistant responses, and surfaced actionable error messages for MCP server initialization failures, missing `GEMINI_API_KEY` or Gemini Enterprise license setup, and quota exhaustion.
+
+---
+
+Model launch·November 18, 2026
+
+### Gemini 4 Neon
+
+Gemini 4 Neon is now available on Google AI Ultra, Google AI Pro, and Gemini Enterprise, and it's the default model if you haven't chosen one, with four thinking levels and Orchestrator (Neon) for planning with Gemini 4 Neon and implementing with Gemini 4 Hydrogen.
+
+[ Read on the Antigravity blog](/blog/gemini-4-neon-in-google-antigravity)
 
 ---
 
@@ -5429,6 +6256,16 @@ Introduces the Google Antigravity Agent Client Protocol (ACP) server (`antigravi
 
 ---
 
+Model launch·November 18, 2026
+
+### Gemini 4 Neon
+
+Gemini 4 Neon is now available on Google AI Ultra, Google AI Pro, and Gemini Enterprise, and it's the default model if you haven't chosen one, with four thinking levels and Orchestrator (Neon) for planning with Gemini 4 Neon and implementing with Gemini 4 Hydrogen.
+
+[ Read on the Antigravity blog](/blog/gemini-4-neon-in-google-antigravity)
+
+---
+
 Model launch·November 12, 2026
 
 ### Gemini 4 Hydrogen
@@ -5685,6 +6522,37 @@ Introduces the Google Antigravity Agent Client Protocol (ACP) server (`antigravi
 
 ---
 
+### [v1.2.0](/docs/ide/extensions/eclipse "View Eclipse extension docs")
+
+Latest
+
+November 19, 2026
+
+### In-IDE issue reporting and retry actions, improved mid-session crash recovery, and sign-in flow reliability improvements
+
+Introduces in-IDE issue reporting and recovery actions on error panels alongside reliability fixes for browser authentication and session stability.
+
+**Improvements:**
+
+*   In-IDE Feedback Reporting: Added direct issue reporting and retry actions to error views across chat, settings, and artifact panels.
+
+**Fixes:**
+
+*   Service Crash Recovery: Fixed an issue where unexpected service terminations were not detected and displayed across open tool views.
+*   Sign-In Experience: Fixed an issue where completing sign-in prompted to launch an external desktop application instead of returning to the editor.
+
+---
+
+Model launch·November 18, 2026
+
+### Gemini 4 Neon
+
+Gemini 4 Neon is now available on Google AI Ultra, Google AI Pro, and Gemini Enterprise, and it's the default model if you haven't chosen one, with four thinking levels and Orchestrator (Neon) for planning with Gemini 4 Neon and implementing with Gemini 4 Hydrogen.
+
+[ Read on the Antigravity blog](/blog/gemini-4-neon-in-google-antigravity)
+
+---
+
 Model launch·November 12, 2026
 
 ### Gemini 4 Hydrogen
@@ -5706,8 +6574,6 @@ Gemini 4 Carbon is our strongest model for long-horizon software engineering, kn
 ---
 
 ### [v1.1.0](/docs/ide/extensions/eclipse "View Eclipse extension docs")
-
-Latest
 
 November 10, 2026
 
@@ -5784,9 +6650,38 @@ Gemini 3.8 Flash builds on 3.7 Flash as an everyday model for agentic developmen
 
 ## Antigravity SDK
 
-### [v0.1.23](/download#antigravity-sdk "View release 0.1.23")
+### [v0.1.24](/download#antigravity-sdk "View release 0.1.24")
 
 Latest
+
+November 16, 2026
+
+### Default model gemini-4-hydrogen, LiteRT vision and prefix caching, and cancellation cleanup.
+
+Antigravity SDK v0.1.24 updates the default model to gemini-4-hydrogen and maps ThinkingLevel.EXTRA\_HIGH to xhigh, expands LiteRTAgentConfig with on-device vision support, multi-turn KV prefix caching, and thought-channel streaming, and strengthens runtime reliability with deterministic subprocess and transport cleanup on cancellation, structured LocalOpenAIConnection error and usage reporting, and multi-turn state isolation.
+
+**Improvements:**
+
+*   **Default Model (`gemini-4-hydrogen`) & `ThinkingLevel.EXTRA_HIGH` Mapping**: Updated the SDK default model (`DEFAULT_MODEL`) from `"gemini-3.8-flash"` to `"gemini-4-hydrogen"` and mapped `ThinkingLevel.EXTRA_HIGH` to `"xhigh"` across Gemini API, Vertex AI, and Interactions API surfaces (normalizing per-request `"extra_high"` overrides in `localharness`). Override the default anytime via `model` or `ModelTarget` on `LocalAgentConfig`.<pre><code>from google.antigravity import (
+*   **On-Device Vision Support (`LiteRTAgentConfig`)**: Added automatic vision capability and hardware backend detection (`"gpu"` / `"cpu"`) via `litert_lm.ModelInfo` (with optional `vision_backend` override) and OpenAI-to-LiteRT multimodal image translation (`from_file`, `Image`) for vision-capable `.litertlm` checkpoints such as Gemma 4 26B (requires `litert-lm >= 0.19.1`).<pre><code>from google.antigravity import Agent, LiteRTAgentConfig, from\_file
+*   **LiteRT Multi-Turn Prefix Caching**: Reuses the active `LiteRT-LM` conversation KV cache across sequential loopback turns when message prefixes and tool schemas match, prefilling only newly added prompts and tool responses.
+*   **`LocalOpenAIConnection` Usage, Latency, and Retry Metadata**: Populates token usage (`Usage`) and latency metadata on streaming SSE chunks for OpenAI Chat Completions and Responses APIs, and parses HTTP `Retry-After` headers to support automatic retries on transient 429 and 5xx responses.
+*   **Tool Media Return Values (`struct_converter`)**: Added support for returning SDK media primitives (`Image`, `Audio`, `Video`, `Document`) and Pydantic models directly from custom tools, serializing them as `Content` protos while summarizing inline binary media cleanly in JSON step content.
+*   **Callable Tool Wrapping (`ToolRunner`)**: Preserved underlying function names, docstrings, and deferred stringified type hints (`from __future__ import annotations`) when wrapping `functools.partial` callables and callable class instances as tools.
+
+**Fixes:**
+
+*   **Reliable Subprocess and Transport Cleanup on Cancellation**: Session startup, cancellation via `asyncio.CancelledError`, and disconnection now reliably terminate and reap local runtime subprocesses and close stdio pipes and WebSocket or loopback transports without blocking on non-UTF-8 `stderr` or child file descriptors. Non-zero runtime exits during teardown now surface `AntigravityExecutionError` directly (resolving GitHub issue #279).<pre><code>import asyncio
+*   **LiteRT Thought Channel Streaming**: Resolved an issue where model thought tokens were omitted from LiteRT responses by emitting the thought channel as `reasoning` and `reasoning_content` fields in streaming SSE deltas and synchronous payloads (GitHub issue #267).
+*   **`LocalOpenAIConnection` Error Classification**: Non-200 HTTP responses now surface as `AntigravityConnectionError` (consistent with Gemini local connections) rather than generic execution errors, marking transient 429 and 5xx errors as retryable.
+*   **`ToolCall.canonical_path` Path Traversal Normalization**: Wire path normalization now resolves `.` and `..` segments for `file://` URIs and plain paths so traversal paths cannot bypass prefix-based workspace checks in user hooks.
+*   **Conversation Compaction Tracking**: `Conversation.compaction_indices` now records only root-level (`depth == 0`) `StepType.COMPACTION` steps once they reach `StepStatus.DONE`, ignoring in-progress `ACTIVE` updates and subagent compactions (`depth > 0`).
+*   **Multi-Turn `ChatResponse` & `Conversation` State Isolation**: Isolated per-turn response state by snapshotting `structured_output()`, `usage_metadata`, and `stop_reason` on turn completion, scoping `Conversation.get_last_structured_output()` to root (`depth == 0`) steps of the current turn, re-raising stream errors on repeat `structured_output()` calls, and draining any active unconsumed `ChatResponse` before starting a new turn.
+*   **Documentation & Examples**: Fixed the `types.AntigravityCancelledError` import in the cancellation guide, updated prioritized inference documentation to pass `GeminiAPIEndpoint` via `ModelTarget`, clarified default tool permissions (`confirm_run_command` gating `run_command`) in `README.md`, and updated Gemini documentation URLs to `aistudio.google.com`.
+
+---
+
+### [v0.1.23](/download#antigravity-sdk "View release 0.1.23")
 
 October 26, 2026
 
@@ -6349,6 +7244,133 @@ This release focuses on significant enhancements to the Model Context Protocol (
 
 ## Antigravity IDE
 
+### [v2.10.0](/releases?tab=ide&version=2.10.0 "View release 2.10.0")
+
+Latest
+
+December 4, 2026
+
+### Download Logs for Support, chat link detection, Ctrl+Enter send option, subagent grouping, and conversation scrolling fixes
+
+This release introduces a **Download Logs for Support** command, adds automatic link detection and an optional `Ctrl+Enter` / `Cmd+Enter` send shortcut in chat, groups consecutive subagent launches, and resolves scrolling, queued message, inline diff, and rendering issues.
+
+**Improvements:**
+
+*   Download Logs for Support: Added an **Antigravity: Download Logs for Support** command that saves a redacted diagnostics archive locally, including chat interface logs.
+*   Chat Link Detection: Added automatic linking of URLs typed or pasted into the chat input and shown in sent messages.
+*   Send Message Shortcut: Added an optional setting to send messages with `Ctrl+Enter` / `Cmd+Enter` so `Enter` inserts a new line.
+*   Older Message Loading: Added loading and error indicators, with a retry option, when loading earlier messages in long conversations.
+*   Subagent Launch Grouping: Added a single collapsible row that groups consecutive subagent launches in the conversation.
+*   Queued Message Status: Updated the queued messages card to show what a waiting message is blocked on, such as running tasks.
+
+**Fixes:**
+
+*   Provide Feedback Reliability: Fixed **Provide Feedback** sending a report without opening the feedback form while reconnecting.
+*   Inline Diff Syntax Highlighting: Fixed inline diff reviews breaking syntax highlighting when agent edits touched multi-line comment or docstring boundaries.
+*   Editor Comment Delivery: Fixed editor comments for the agent being dropped when the chat panel was opened after creating them.
+*   Middle-Click Links: Fixed middle-clicking links and conversation pills in chat doing nothing.
+*   Model Selection Persistence: Fixed the model selector showing **No Model Selected** after temporary connection errors.
+*   Step Checklist Visibility: Fixed the agent's step checklist flickering or disappearing during long turns.
+*   Conversation Scrolling: Fixed the conversation bouncing back down when scrolling up past the start of a long agent response.
+*   Scroll Position After Approval: Fixed the conversation jumping after approving a command or permission request.
+*   Input Method Typing: Fixed keys being ignored in the chat input after typing with an input method editor.
+*   Quote Navigation: Fixed clicking quoted-text chips not jumping to the original passage in long conversations or math content.
+*   Failed Response Cleanup: Fixed failed partial responses lingering after automatic retries and canceled responses continuing to animate.
+*   Pasted Mention Links: Fixed the chat breaking when pasting prompts containing mention links escaped by external Markdown tools.
+*   File Change Actions Layout: Fixed **Accept all** and **Reject all** buttons and file counts clipping in narrow sidebars.
+*   Screen Reader Accessibility: Fixed duplicate link announcements and added screen reader announcements when copying content.
+*   Stopped Follow-Up Recovery: Fixed follow-up messages being lost when generation was stopped right after sending them.
+*   Queued Message Send Now: Fixed sending a queued message immediately clearing the chat input.
+*   Permission Prompt Selections: Fixed permission prompts resetting a chosen scope or edited details after a connection refresh.
+*   Question Card Formatting: Fixed text containing dollar signs in agent questions rendering as math formulas.
+*   Math Rendering: Fixed labeled equations failing to render, shell variables displaying as math, and equations in subagent replies showing raw.
+*   Voice Dictation Endings: Fixed the last spoken words being cut off when sending or stopping dictation immediately after speaking.
+*   Code Copy Formatting: Fixed blank lines being dropped when copying from code blocks and raw Markdown views.
+*   MCP Server Search: Fixed MCP server search results showing stale matches from earlier queries while typing.
+*   Chat Header Menu: Fixed the chat header showing extra source control controls and missing **Settings** in its overflow menu.
+*   Addressed other minor user interface issues.
+
+---
+
+### [v2.9.0](/releases?tab=ide&version=2.9.0 "View release 2.9.0")
+
+November 25, 2026
+
+### Keybinding scheme selector, standardized shortcuts, voice dictation, file attachments, and inline diff fixes
+
+This release adds a keybinding scheme selector in **Shortcuts** settings with standardized commands and shortcuts, microphone voice dictation in the Agent panel, and Explorer file attachment actions. It also resolves image download, inline diff, authentication, voice capture, and layout issues.
+
+**Improvements:**
+
+*   Keybinding Scheme Selector: Added a **Shortcuts** settings page with **VS Code Default** and **Antigravity (AGY) Style** schemes and a native shortcuts link.
+*   Standardized Commands & Shortcuts: Added keyboard shortcuts for conversation search, settings, model selection, history navigation, and canceling generation under consistent command titles.
+*   Voice Dictation Support: Added microphone capture support in the chat input for dictating prompts directly inside the Agent panel.
+*   Context Menu Attachment: Added **Antigravity: Add to Antigravity Chat** to Explorer menus, editor tabs, and `Ctrl+L` / `Cmd+L` without a selection.
+*   Proxy Certificate Fallback: Added fallback support for standard Node.js trusted certificate environment variables during sign-in and proxy connections.
+*   Turn Navigation Shortcuts: Added keyboard shortcuts (`Ctrl+Alt+[` / `Ctrl+Alt+]` or `Cmd+Option+[` / `Cmd+Option+]`) to jump between conversation prompts.
+*   Skill Pill Navigation: Updated skill pills so clicking a pill opens its definition file directly.
+
+**Fixes:**
+
+*   Chat File Drag-and-Drop: Fixed dragging and dropping local files, folders, and remote workspace items into chat.
+*   Image & Diagram Downloads: Fixed downloading agent-generated images and diagrams from the chat preview modal.
+*   Editor Find Shortcuts: Fixed `Alt+Enter` and `Option+Enter` shortcuts in the Find widget and terminal being intercepted during active chats.
+*   Startup Connection Reliability: Fixed an issue where premature startup failure screens could appear while loading.
+*   External File Reverts: Fixed inline diff reviews staying active and causing save conflicts after reverting files externally.
+*   Background Inline Diffs: Fixed files with deletions opening as unsaved tabs when auto-opening edited files is disabled.
+*   Auto-Open Edited Files: Fixed newly edited files not opening automatically when the auto-open files setting is enabled.
+*   Integration Sign-In Links: Fixed authentication links for extensions and MCP servers failing to open in the system browser.
+*   Subscription Selection Recovery: Fixed an issue where refreshing models could get stuck instead of reopening subscription selection.
+*   Offline Sign-In Persistence: Fixed an issue where transient offline startups could sign out saved sessions.
+*   Follow-Up Message Delivery: Fixed follow-up messages in new workspace conversations queuing instead of sending immediately.
+*   Narrow Sidebar Layout: Fixed header controls, greeting text, and the chat input clipping in narrow sidebars.
+*   Mention Menu Positioning: Fixed `@` and `/` suggestion menus clipping off-screen in top-docked new-conversation panels.
+*   Question Input Drafts: Fixed custom text entered in single-select prompts clearing when switching between options.
+*   Voice Permission Timeouts: Fixed voice capture freezing indefinitely when microphone permission prompts remain pending.
+*   Voice Shortcut Focus: Fixed the voice dictation shortcut targeting the wrong input when comment boxes or side panes are open.
+*   Screen Reader Accessibility: Fixed UI freezes on Markdown dividers and restored native link announcements for inline entities.
+*   Addressed other minor user interface issues.
+
+---
+
+### [v2.8.0](/releases?tab=ide&version=2.8.0 "View release 2.8.0")
+
+November 19, 2026
+
+### Background update checks, instant startup, remote sign-in port forwarding, and Windows recovery fixes
+
+This release adds recurring background update checks with instant backend startup, automatic port forwarding for remote sign-in, keyboard shortcuts to search within conversations, and custom certificate and proxy support during sign-in. It also fixes Windows logoff recovery loops, multi-window task notification routing, and unintended backend binary downgrades or re-downloads.
+
+**Improvements:**
+
+*   Increased the default backend startup readiness timeout from 30 to 60 seconds to improve startup reliability on Windows.
+*   Added automatic port forwarding and authorization code fallback for sign-in across remote development environments.
+*   Enabled immediate startup on installed backend binaries without blocking editor activation on release checks.
+*   Added recurring background release checks and a notification prompt to restart when an update is ready.
+*   Added keyboard shortcuts to search within conversations when the Agent panel is focused.
+*   Added visually hidden semantic headings to conversation messages to improve turn-by-turn navigation for screen readers.
+*   Added support for custom root certificate authorities and proxy configurations during sign-in.
+
+**Fixes:**
+
+*   Fixed background recovery loops attempting doomed restarts during Windows desktop logoff or system shutdown.
+*   Fixed an issue where opening multiple editor windows on shared release channels could cause unintended backend binary downgrades.
+*   Fixed an issue where transient recovery timeouts could wipe local metadata and trigger unnecessary binary re-downloads.
+*   Fixed task completion notifications on Windows focusing the incorrect window across multi-window workspaces.
+*   Addressed other minor user interface issues.
+
+---
+
+Model launch·November 18, 2026
+
+### Gemini 4 Neon
+
+Gemini 4 Neon is now available on Google AI Ultra, Google AI Pro, and Gemini Enterprise, and it's the default model if you haven't chosen one, with four thinking levels and Orchestrator (Neon) for planning with Gemini 4 Neon and implementing with Gemini 4 Hydrogen.
+
+[ Read on the Antigravity blog](/blog/gemini-4-neon-in-google-antigravity)
+
+---
+
 Model launch·November 12, 2026
 
 ### Gemini 4 Hydrogen
@@ -6360,8 +7382,6 @@ Gemini 4 Hydrogen brings fast, dependable coding and agentic execution across fo
 ---
 
 ### [v2.7.0](/releases?tab=ide&version=2.7.0 "View release 2.7.0")
-
-Latest
 
 November 12, 2026
 
@@ -6807,11 +7827,11 @@ January 23, 2026
 
 ### Terminal Sandboxing
 
-MacOS users can now execute agent terminal commands within [a sandbox](/docs/cli/sandbox) to prevent damage to files outside the workspace.
+macOS users can now execute agent terminal commands within [a sandbox](/docs/cli/sandbox) to prevent damage to files outside the workspace.
 
 **Improvements:**
 
-*   Terminal commands can now be executed within a sandbox for MacOS users.
+*   Terminal commands can now be executed within a sandbox for macOS users.
 
 ---
 

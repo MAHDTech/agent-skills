@@ -177,3 +177,4 @@ No new security concerns:
 3. **User Visibility**: Default values are visible to users who can modify them before submission
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

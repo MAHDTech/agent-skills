@@ -149,3 +149,4 @@ Servers **SHOULD** return standard JSON-RPC errors for common failure cases:
    * Monitor for sensitive content
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

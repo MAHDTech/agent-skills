@@ -8,6 +8,156 @@
 
 This page tracks lifecycle changes for ACP Requests for Dialog. For broader ACP announcements, see [Updates](https://agentclientprotocol.com/updates.md).
 
+**December 7, 2026**
+
+## Agent Authentication State Query RFD moves to Completed
+
+The [Agent Authentication State Query RFD](https://agentclientprotocol.com/rfds/get-auth-state.md) has moved to Completed. `auth/status`, `auth/status_update`, and the Agent's `auth.status` capability are part of the default v1 and v2 schemas.
+
+**December 7, 2026**
+
+## Quotas and Limits RFD moves to Draft stage
+
+The RFD for reporting account quota and limits has moved to Draft. Agents that advertise the `quota` capability return a snapshot of quota pools and their meters from `quota/status`, and send a `quota/status_update` notification when it changes. A `Quota exceeded` error says which limit was reached and when it resets. Please review the [RFD](https://agentclientprotocol.com/rfds/quotas-and-limits.md) and provide feedback.
+
+**December 7, 2026**
+
+## Session options RFD moves to Preview stage
+
+The [Session options RFD](https://agentclientprotocol.com/rfds/session-options.md) has moved to Preview. Clients can call `session/options` before creating or resuming a session and send the user's choices in `configOptions` on setup. Please try selecting a model and a reasoning level together, compare the values you sent with the ones the Agent returns, and share feedback before stabilization.
+
+**December 3, 2026**
+
+## Client-Set Session Titles RFD moves to Preview stage
+
+The [Client-Set Session Titles RFD](https://agentclientprotocol.com/rfds/session-set-title.md) has moved to Preview. Please try `session/set_title` in your Agent or Client and share feedback before stabilization.
+
+**November 26, 2026**
+
+## Speed config option category RFD moves to Completed
+
+The default v1 and v2 schemas now include `speed` for fast mode toggles and speed selectors. See the [Speed config option category RFD](https://agentclientprotocol.com/rfds/speed-config-category.md).
+
+**November 20, 2026**
+
+## ACP v2 RFDs move to Preview
+
+The [ACP v2 proposal](https://agentclientprotocol.com/rfds/v2/overview) and the fifteen RFDs it tracks have moved to Preview. Their changes are in the v2 schema and protocol pages, and the Rust and TypeScript SDKs and the Claude and Codex adapters implement them. Please build against v2 and share feedback before it is stabilized.
+
+**November 20, 2026**
+
+## Subagent Sessions RFD moves to Completed
+
+The [Subagent Sessions RFD](https://agentclientprotocol.com/rfds/subagents.md) has moved to Completed. `subagent_update`, `session_message`, `session_message_chunk`, and `session` tool call content are part of the default schemas. V1 retains the Client's `subagents` opt-in. V2 requires no capability.
+
+**November 20, 2026**
+
+## auth/status RFD moves to Preview stage
+
+The RFD for querying an Agent's authentication state with `auth/status` and following changes with `auth/status_update` has moved to Preview. Please review the [RFD](https://agentclientprotocol.com/rfds/get-auth-state.md) and provide feedback before stabilization.
+
+**November 20, 2026**
+
+## Speed config option category RFD moves to Preview
+
+The [speed config option category RFD](https://agentclientprotocol.com/rfds/speed-config-category.md) has moved to Preview. Please try the category in your Agent or Client and share feedback before stabilization.
+
+**November 20, 2026**
+
+## Plan Operations Support RFD moves to Completed
+
+The [Plan Operations Support RFD](https://agentclientprotocol.com/rfds/plan-operations.md) has moved to Completed. `plan_update` and `plan_removed` are part of the default schemas. V1 retains the Client's `plan` opt-in and the legacy `plan` update. V2 requires no capability.
+
+**November 17, 2026**
+
+## Plan Operations Support RFD moves to Preview stage
+
+The Plan Operations Support RFD has moved to Preview. Agents can send identified plans as structured items or Markdown, and remove plans with `plan_removed`. Please review the [RFD](https://agentclientprotocol.com/rfds/plan-operations.md) and provide feedback before stabilization.
+
+**November 16, 2026**
+
+## Session Cursors RFD moves to Draft stage
+
+The RFD for session cursors has moved to Draft. A cursor names a position in a session where a Client can run a method, such as forking the session there. Agents announce cursors with a `cursor_update` session update that says which methods accept each one. Please review the [RFD](https://agentclientprotocol.com/rfds/session-cursors.md) and provide feedback.
+
+**November 14, 2026**
+
+## Agent Skills RFD moves to Draft stage
+
+The RFD for Agent Skills in ACP v2 has moved to Draft. Agents advertise skills as `skill` entries in `availableCommands` to Clients that advertise the `session.commands.skill` capability. Clients invoke a skill with a `skill` content block. Please review the [RFD](https://agentclientprotocol.com/rfds/agent-skills.md) and provide feedback.
+
+**November 13, 2026**
+
+## Subagent Sessions RFD moves to Preview stage
+
+The Subagent Sessions RFD has moved to Preview. The schema covers ACP v1 and
+v2. Please review the [RFD](https://agentclientprotocol.com/rfds/subagents.md), and provide Agent/Client interoperability feedback before
+stabilization.
+
+**November 13, 2026**
+
+## Prompt Suggestions RFD moves to Draft stage
+
+The RFD for a `prompt_suggestions_update` session update has moved to Draft. Agents use it to send prompts they predict the user will send next. Clients that advertise the `promptSuggestions` capability offer them in the composer. Please review the [RFD](https://agentclientprotocol.com/rfds/prompt-suggestions.md) and provide feedback.
+
+**November 13, 2026**
+
+## Speed config option category RFD moves to Draft stage
+
+The RFD for a `speed` session config option category has moved to Draft. Agents use the category to tag fast mode toggles and speed selectors. Clients use it to render them the same way for every Agent. Please review the [RFD](https://agentclientprotocol.com/rfds/speed-config-category.md) and provide feedback.
+
+**November 13, 2026**
+
+## Active RFD stage removed
+
+The RFD lifecycle no longer has an Active stage. RFDs that were in Active are now in Draft, including the v2 collection. Proposals stay in Draft until they are fully implemented and ready for Preview. Draft does not indicate whether work is currently underway. See the [RFD process](https://agentclientprotocol.com/rfds/about.md) for the lifecycle.
+
+**November 6, 2026**
+
+## Client-Provided System Prompt RFD moves to Completed
+
+The Client-Provided System Prompt RFD has been stabilized and is now included in
+the protocol schemas and guides for ACP v1 and v2. See the
+[v1 guide](https://agentclientprotocol.com/protocol/v1/session-setup.md#system-prompt), the
+[v2 guide](https://agentclientprotocol.com/protocol/v2/session-setup.md#system-prompt), and the
+[RFD](https://agentclientprotocol.com/rfds/client-system-prompt.md) for delivery modes, lifecycle, and error
+semantics.
+
+**October 30, 2026**
+
+## Client-Provided System Prompt RFD moves to Preview stage
+
+The Client-Provided System Prompt RFD has moved to Preview. Clients can send
+`systemPrompt` on session setup in `append` mode, or in `override` mode when the
+Agent advertises it. The protocol implementation covers ACP v1 and v2, and
+implementations have landed in the Claude Agent and Codex adapters. The feature
+remains unstable. Please review the [RFD](https://agentclientprotocol.com/rfds/client-system-prompt.md) and provide
+Agent/Client interoperability feedback before stabilization.
+
+**October 29, 2026**
+
+## Delete in Diff RFD removed
+
+The Delete in Diff RFD has been removed. Its proposed `deleted` flag on v1 diffs was never added to the schema, and ACP v2 covers file deletions through the diff change operations in the [Diff File States RFD](https://agentclientprotocol.com/rfds/v2/diff-file-states.md).
+
+**October 28, 2026**
+
+## Session Archive RFD moves to Draft stage
+
+The RFD for `session/archive` and `session/unarchive` methods, which let Clients reversibly hide sessions from default history and restore them later, has moved to Draft stage. Please review the [RFD](https://agentclientprotocol.com/rfds/session-archive.md) for more information and provide feedback on the list filter and active-session semantics.
+
+**October 26, 2026**
+
+## Client-Set Session Titles RFD moves to Draft stage
+
+The RFD for a `session/set_title` method, which lets Clients set a session's title, has moved to Draft stage. Please review the [RFD](https://agentclientprotocol.com/rfds/session-set-title.md) and provide feedback.
+
+**October 26, 2026**
+
+## Session Status RFD moves to Draft stage
+
+The RFD for a side-effect-free `session/status` method, which reports whether an Agent has a session in memory, knows it but has not loaded it, or does not know it at all, has moved to Draft stage. Please review the [RFD](https://agentclientprotocol.com/rfds/session-status.md) for more information and provide feedback on the status values and connection semantics.
+
 **October 12, 2026**
 
 ## Client-Provided System Prompt RFD moves to Draft stage
@@ -401,7 +551,7 @@ The RFD for adding boolean config options to the protocol has been moved to Draf
 
 ## Delete in Diff RFD moves to Draft stage
 
-The RFD for indicating whether a diff resulted in a file deletion has been moved to Draft stage. Please review the [RFD](https://agentclientprotocol.com/rfds/diff-delete.md) for more information on the current proposal and provide feedback as work on the implementation begins.
+The RFD for indicating whether a diff resulted in a file deletion has been moved to Draft stage. (This RFD was later removed — see the October 29, 2026 update.)
 
 **February 18, 2026**
 

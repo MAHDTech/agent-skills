@@ -75,3 +75,4 @@ sequenceDiagram
 * Implementations **SHOULD** log ping failures for diagnostics
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

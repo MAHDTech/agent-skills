@@ -14,6 +14,8 @@ A snapshot hold covers records created through its metadata generation. It does 
 
 ## Conditional publication
 
+Scripts can use `root set NAME TARGET --if-absent` to claim an unregistered name, or `root set NAME TARGET --if-target KEY` to replace a value they read earlier. A failed condition changes neither the root nor its retention policy and exits nonzero. See [`root set`](../../reference/cli/#root-set).
+
 `MutationSession::publish_if_roots_match` can publish staged objects and root changes only while every watched name still has its expected target, including expected absence. An unrelated state change is retried; a watched name change returns `RootMismatch` without publishing those logical changes.
 
 This protects a service from overwriting a root that changed since it was read. The service still needs to control who may write its names. The check compares the current target, not the name’s full history: after removal, a delayed create may succeed again. To reject that replay, advance an owner fence root in the same commit. See [Share an S3 Repository Across Owners](../../guides/s3-multi-owner/) for an example.

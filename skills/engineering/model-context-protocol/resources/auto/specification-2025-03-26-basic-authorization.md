@@ -407,3 +407,5 @@ implementation of dynamic client registration. This allows applications to autom
 register with the MCP server, and removes the need for users to obtain client ids
 manually.
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

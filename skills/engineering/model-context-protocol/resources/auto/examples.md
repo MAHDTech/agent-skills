@@ -28,13 +28,9 @@ Visit the [servers-archived repository](https://github.com/modelcontextprotocol/
 
 They are provided for historical reference only.
 
-## Official integrations
+## More servers
 
-Visit the [MCP Servers Repository (Official Integrations section)](https://github.com/modelcontextprotocol/servers?tab=readme-ov-file#%EF%B8%8F-official-integrations) for a list of MCP servers maintained by companies for their platforms.
-
-## Community implementations
-
-Visit the [MCP Servers Repository (Community section)](https://github.com/modelcontextprotocol/servers?tab=readme-ov-file#-community-servers) for a list of MCP servers maintained by community members.
+Visit the MCP Registry at [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/) for servers published by companies and community members.
 
 ## Getting started
 
@@ -43,19 +39,21 @@ Visit the [MCP Servers Repository (Community section)](https://github.com/modelc
 TypeScript-based servers can be used directly with `npx`:
 
 ```bash theme={null}
-npx -y @modelcontextprotocol/server-memory
+npx -y @modelcontextprotocol/server-memory@2.2.2
 ```
 
 Python-based servers can be used with `uvx` (recommended) or `pip`:
 
 ```bash theme={null}
 # Using uvx
-uvx mcp-server-git
+uvx mcp-server-git@2026.11.27
 
 # Using pip
-pip install mcp-server-git
+pip install mcp-server-git==2026.11.27
 python -m mcp_server_git
 ```
+
+Always specify an exact version, as shown above. Check the package's npm or PyPI page for the current version, and update the pin when a security fix is released. The pin doesn't cover the package's dependencies. See [Local Server Security](https://modelcontextprotocol.io/docs/tutorials/security/local-server-security.md#check-provenance-before-you-install).
 
 ### Configuring with Claude
 
@@ -66,22 +64,18 @@ To use an MCP server with Claude, add it to your configuration:
   "mcpServers": {
     "memory": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-memory"]
+      "args": ["-y", "@modelcontextprotocol/server-memory@2.2.2"],
+      "env": {
+        "MEMORY_FILE_PATH": "/path/to/memory.jsonl"
+      }
     },
     "filesystem": {
       "command": "npx",
       "args": [
         "-y",
-        "@modelcontextprotocol/server-filesystem",
+        "@modelcontextprotocol/server-filesystem@2.4.1",
         "/path/to/allowed/files"
       ]
-    },
-    "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "<YOUR_TOKEN>"
-      }
     }
   }
 }
@@ -89,7 +83,7 @@ To use an MCP server with Claude, add it to your configuration:
 
 ## Additional resources
 
-Visit the [MCP Servers Repository (Resources section)](https://github.com/modelcontextprotocol/servers?tab=readme-ov-file#-resources) for a collection of other resources and projects related to MCP.
-
 Visit our [GitHub Discussions](https://github.com/modelcontextprotocol/modelcontextprotocol/discussions) to engage with the MCP community.
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

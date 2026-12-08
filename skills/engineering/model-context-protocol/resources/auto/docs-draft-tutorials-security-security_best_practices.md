@@ -12,7 +12,7 @@
 
 This document provides security considerations for the Model Context
 Protocol (MCP), complementing the
-[MCP Authorization](https://modelcontextprotocol.io/specification/latest/basic/authorization.md)
+[MCP Authorization](https://modelcontextprotocol.io/specification/draft/basic/authorization.md)
 specification. This document identifies security risks, attack vectors,
 and best practices specific to MCP implementations.
 
@@ -36,6 +36,10 @@ vulnerabilities. This attack allows malicious clients to obtain
 authorization codes without proper user consent by exploiting the
 combination of static client IDs, dynamic client registration, and
 consent cookies.
+
+> [!NOTE]
+>
+> Dynamic Client Registration is [deprecated](https://modelcontextprotocol.io/specification/draft/deprecated.md) as of protocol version `2026-07-28`. The attack still applies to MCP proxy servers that support it.
 
 #### Terminology
 
@@ -152,7 +156,7 @@ possible:
    consent screen
 6. The MCP authorization code is redirected to the attacker's server
    (specified in the malicious `redirect_uri` parameter during
-   [dynamic client registration](https://modelcontextprotocol.io/specification/latest/basic/authorization.md#dynamic-client-registration))
+   [dynamic client registration](https://modelcontextprotocol.io/specification/draft/basic/authorization/client-registration.md#dynamic-client-registration))
 7. The attacker exchanges the stolen authorization code for access
    tokens for the MCP server without the user's explicit approval
 8. The attacker now has access to the third-party API as the compromised
@@ -307,7 +311,7 @@ This vulnerability has two critical dimensions:
 #### Risks
 
 Token passthrough is explicitly forbidden in the
-[authorization specification](https://modelcontextprotocol.io/specification/latest/basic/authorization.md)
+[authorization specification](https://modelcontextprotocol.io/specification/draft/basic/authorization.md)
 as it introduces a number of security risks, that include:
 
 * **Security Control Circumvention**
@@ -498,7 +502,7 @@ has access to.
 The mitigations described above, such as blocking private IP ranges
 and using egress proxies, apply equally to authorization servers
 fetching client metadata documents. See
-[Server Side Request Forgery (SSRF) Attacks](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-client-id-metadata-document-00#name-server-side-request-forgery)
+[Server Side Request Forgery (SSRF) Attacks](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-client-id-metadata-document-03#name-server-side-request-forgery)
 in the Client ID Metadata Document specification for further
 guidance.
 
@@ -643,7 +647,7 @@ mitigate potential code execution attack vectors:
 * Keep sandboxing solutions up-to-date to account for emerging
   vulnerabilities
 
-MCP servers intending for their servers to be run locally **SHOULD**
+MCP server developers intending for their servers to be run locally **SHOULD**
 implement measures to prevent unauthorized usage from malicious
 processes:
 
@@ -869,9 +873,9 @@ client IDs to accept:
 Servers maintain full control over their access policies. See
 [Trust Policies](https://modelcontextprotocol.io/specification/draft/basic/authorization/security-considerations.md#trust-policies)
 in the authorization specification, along with
-[Section 6.4](https://www.ietf.org/archive/id/draft-ietf-oauth-client-id-metadata-document-00.html#section-6.4)
+[Section 10.6](https://www.ietf.org/archive/id/draft-ietf-oauth-client-id-metadata-document-03.html#section-10.6)
 and
-[Section 6.8](https://www.ietf.org/archive/id/draft-ietf-oauth-client-id-metadata-document-00.html#section-6.8)
+[Section 10.8](https://www.ietf.org/archive/id/draft-ietf-oauth-client-id-metadata-document-03.html#section-10.8)
 of the Client ID Metadata Document specification, for more details.
 
 ### Scope Minimization
@@ -986,3 +990,5 @@ least privilege.
 Proper minimization constrains compromise impact, improves audit
 clarity, and reduces consent churn.
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

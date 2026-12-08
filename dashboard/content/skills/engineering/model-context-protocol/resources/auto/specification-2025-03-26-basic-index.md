@@ -134,3 +134,4 @@ which is automatically generated from the TypeScript source of truth, for use wi
 various automated tooling.
 
 
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

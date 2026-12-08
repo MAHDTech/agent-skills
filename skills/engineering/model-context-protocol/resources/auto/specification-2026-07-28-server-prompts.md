@@ -16,7 +16,7 @@ prompts, retrieve their contents, and provide arguments to customize them.
 > `io.modelcontextprotocol/clientInfo`, and
 > `io.modelcontextprotocol/clientCapabilities`). Every request **MUST** include
 > the required `_meta` fields; see
-> [`_meta`](https://modelcontextprotocol.io/specification/2026-07-28/basic/index#meta).
+> [`_meta`](https://modelcontextprotocol.io/specification/2026-07-28/basic/index#_meta).
 
 ## User Interaction Model
 
@@ -174,7 +174,12 @@ capability **SHOULD** send a notification to clients that have opened a
 ```json theme={null}
 {
   "jsonrpc": "2.0",
-  "method": "notifications/prompts/list_changed"
+  "method": "notifications/prompts/list_changed",
+  "params": {
+    "_meta": {
+      "io.modelcontextprotocol/subscriptionId": "listen-1"
+    }
+  }
 }
 ```
 
@@ -335,3 +340,5 @@ Servers **SHOULD** return standard JSON-RPC errors for common failure cases:
 Implementations **MUST** carefully validate all prompt inputs and outputs to prevent
 injection attacks or unauthorized access to resources.
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

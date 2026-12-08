@@ -372,3 +372,5 @@ to explicitly specify the target resource for which the token is being requested
 [RFC 9728 Section 7.4](https://datatracker.ietf.org/doc/html/rfc9728#section-7.4). This ensures that access tokens are bound to their intended resources and
 cannot be misused across different services.
 
+
+This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

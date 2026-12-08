@@ -131,6 +131,10 @@ DATABASE_URL = { description = "Database URL", providers = ["team"] }
 
 ## Storage model
 
+**Changed in version 0.22**
+
+New items created by `secretspec set` or `secretspec import` use a concealed `value` field. Existing text fields stay readable, and updating a value conceals its field.
+
 SecretSpec creates Secure Notes named `secretspec/{project}/{profile}/{key}` in the selected vault. The secret value is stored in the note’s `value` field.
 
 ## Use existing secrets
