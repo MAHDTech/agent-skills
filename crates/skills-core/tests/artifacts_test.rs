@@ -208,6 +208,9 @@ fn test_readme_contains_badges_install_docs_and_catalog() {
     let output = fs::read_to_string(&readme_file).unwrap();
 
     assert!(output.contains("https://skills.sh/b/MAHDTech/agent-skills"));
+    assert!(output.contains(
+        "<p align=\"center\">\n  <img src=\"./docs/images/skill-issues.png\" alt=\"skill issues\" width=\"400\">\n</p>"
+    ));
     assert!(output.contains("## Status"));
     assert!(output.contains("[![CI][badge-ci]][workflow-ci]"));
     assert!(output.contains("npx skills add MAHDTech/agent-skills"));
