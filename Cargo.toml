@@ -21,8 +21,8 @@ skills-core = { path = "crates/skills-core", version = "0.1.64" }
 skills-tui = { path = "crates/skills-tui", version = "0.1.64" }
 
 # Serialization and data models
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 serde_yaml = "0.9.34"
 chrono = { version = "0.4.45", features = ["serde"] }
 typed-builder = "0.23.2"
@@ -47,13 +47,13 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }
 thiserror = "2.0.21"
 
 # Filesystem and System Utilities
-walkdir = "2.5.1"
+walkdir = "3.0.0"
 dirs = "7.0.0"
-sha2 = "0.11.1"
+sha2 = "0.11.3"
 
 # Test and Development Dependencies
 assert_cmd = "2.2.2"
-cargo-crap = "0.9.0"
+cargo-crap = "0.11.0"
 predicates = "3.1.4"
 tempfile = "3.27.0"
 wiremock = "0.6.5"

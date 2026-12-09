@@ -2015,7 +2015,7 @@ pub fn collect_file_entries(
 
                 #[cfg(unix)]
                 let permissions_mode = {
-                    use std::os::unix::fs::PermissionsExt;
+                    use walkdir::os::unix::PermissionsExt;
                     Some(metadata.permissions().mode())
                 };
                 #[cfg(not(unix))]
@@ -2109,7 +2109,7 @@ pub fn copy_dir_all(
 
             #[cfg(unix)]
             let permissions_mode = {
-                use std::os::unix::fs::PermissionsExt;
+                use walkdir::os::unix::PermissionsExt;
                 Some(metadata.permissions().mode())
             };
             #[cfg(not(unix))]
