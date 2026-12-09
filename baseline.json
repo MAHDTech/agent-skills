@@ -488,8 +488,8 @@
       ]
     },
     {
-      "coverage": 100.0,
-      "crap": 1.0,
+      "coverage": null,
+      "crap": 2.0,
       "crate": "ask-cli",
       "cyclomatic": 1.0,
       "file": "crates/ask-cli/src/commands/dashboard_site.rs",
@@ -1114,31 +1114,31 @@
       "cyclomatic": 17.6,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "ArtifactsEngine::generate_archive_section",
-      "line": 797,
+      "line": 799,
       "uncovered": [
         {
-          "end": 844,
-          "start": 843
+          "end": 846,
+          "start": 845
         },
         {
-          "end": 856,
-          "start": 856
+          "end": 858,
+          "start": 858
         },
         {
-          "end": 877,
-          "start": 874
+          "end": 879,
+          "start": 876
         },
         {
-          "end": 893,
-          "start": 893
+          "end": 895,
+          "start": 895
         },
         {
-          "end": 923,
-          "start": 923
+          "end": 925,
+          "start": 925
         },
         {
-          "end": 979,
-          "start": 979
+          "end": 981,
+          "start": 981
         }
       ]
     },
@@ -1149,7 +1149,7 @@
       "cyclomatic": 5.2,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "ArtifactsEngine::generate_dashboard_content",
-      "line": 572
+      "line": 574
     },
     {
       "coverage": 100.0,
@@ -1158,7 +1158,7 @@
       "cyclomatic": 6.4,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "ArtifactsEngine::generate_discovery_index",
-      "line": 505
+      "line": 507
     },
     {
       "coverage": 95.0413223140496,
@@ -1167,19 +1167,19 @@
       "cyclomatic": 16.4,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "ArtifactsEngine::generate_live_categories",
-      "line": 650,
+      "line": 652,
       "uncovered": [
         {
-          "end": 702,
-          "start": 702
+          "end": 704,
+          "start": 704
         },
         {
-          "end": 711,
-          "start": 708
+          "end": 713,
+          "start": 710
         },
         {
-          "end": 790,
-          "start": 790
+          "end": 792,
+          "start": 792
         }
       ]
     },
@@ -1209,7 +1209,7 @@
       "cyclomatic": 6.2,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "ArtifactsEngine::generate_skills_sh_json",
-      "line": 462
+      "line": 464
     },
     {
       "coverage": 100.0,
@@ -1245,7 +1245,7 @@
       "cyclomatic": 1.6,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "ArtifactsEngine::render_dashboard_content",
-      "line": 609
+      "line": 611
     },
     {
       "coverage": 100.0,
@@ -1254,7 +1254,7 @@
       "cyclomatic": 3.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "ArtifactsEngine::skill_md_sha256",
-      "line": 563
+      "line": 565
     },
     {
       "coverage": 100.0,
@@ -1263,7 +1263,7 @@
       "cyclomatic": 5.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "ArtifactsEngine::stage_files",
-      "line": 986
+      "line": 988
     },
     {
       "coverage": 100.0,
@@ -1305,15 +1305,15 @@
       "cyclomatic": 3.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "atomic_write",
-      "line": 1739,
+      "line": 1741,
       "uncovered": [
         {
-          "end": 1742,
-          "start": 1742
+          "end": 1744,
+          "start": 1744
         },
         {
-          "end": 1749,
-          "start": 1749
+          "end": 1751,
+          "start": 1751
         }
       ]
     },
@@ -1324,7 +1324,7 @@
       "cyclomatic": 1.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "catalog_categories",
-      "line": 1844
+      "line": 1846
     },
     {
       "coverage": 100.0,
@@ -1333,7 +1333,7 @@
       "cyclomatic": 1.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "contains_mermaid",
-      "line": 1784
+      "line": 1786
     },
     {
       "coverage": 100.0,
@@ -1342,7 +1342,7 @@
       "cyclomatic": 24.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "escape_zola_shortcodes",
-      "line": 1198
+      "line": 1200
     },
     {
       "coverage": 90.0,
@@ -1351,11 +1351,11 @@
       "cyclomatic": 3.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "extract_yaml_frontmatter",
-      "line": 1771,
+      "line": 1773,
       "uncovered": [
         {
-          "end": 1780,
-          "start": 1780
+          "end": 1782,
+          "start": 1782
         }
       ]
     },
@@ -1366,7 +1366,7 @@
       "cyclomatic": 1.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "generate_nonce",
-      "line": 1760
+      "line": 1762
     },
     {
       "coverage": 90.47619047619048,
@@ -1375,15 +1375,15 @@
       "cyclomatic": 6.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "infer_roots_from_src",
-      "line": 1550,
+      "line": 1552,
       "uncovered": [
         {
-          "end": 1559,
-          "start": 1559
+          "end": 1561,
+          "start": 1561
         },
         {
-          "end": 1565,
-          "start": 1565
+          "end": 1567,
+          "start": 1567
         }
       ]
     },
@@ -1394,7 +1394,7 @@
       "cyclomatic": 4.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "is_body_open_shortcode",
-      "line": 1353
+      "line": 1355
     },
     {
       "coverage": 100.0,
@@ -1412,7 +1412,7 @@
       "cyclomatic": 4.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "is_inline_shortcode_call",
-      "line": 1342
+      "line": 1344
     },
     {
       "coverage": 100.0,
@@ -1421,7 +1421,7 @@
       "cyclomatic": 4.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "is_valid_shortcode_ident",
-      "line": 1364
+      "line": 1366
     },
     {
       "coverage": 80.0,
@@ -1430,11 +1430,11 @@
       "cyclomatic": 5.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "matches_skill_filter",
-      "line": 1788,
+      "line": 1790,
       "uncovered": [
         {
-          "end": 1790,
-          "start": 1790
+          "end": 1792,
+          "start": 1792
         }
       ]
     },
@@ -1445,19 +1445,19 @@
       "cyclomatic": 12.8,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "mirror_tree",
-      "line": 1016,
+      "line": 1018,
       "uncovered": [
         {
-          "end": 1038,
-          "start": 1038
+          "end": 1040,
+          "start": 1040
         },
         {
-          "end": 1046,
-          "start": 1046
+          "end": 1048,
+          "start": 1048
         },
         {
-          "end": 1055,
-          "start": 1053
+          "end": 1057,
+          "start": 1055
         }
       ]
     },
@@ -1468,7 +1468,7 @@
       "cyclomatic": 1.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "normalize_crlf",
-      "line": 1767
+      "line": 1769
     },
     {
       "coverage": 92.3076923076923,
@@ -1477,11 +1477,11 @@
       "cyclomatic": 7.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "posix_normalize",
-      "line": 1821,
+      "line": 1823,
       "uncovered": [
         {
-          "end": 1831,
-          "start": 1831
+          "end": 1833,
+          "start": 1833
         }
       ]
     },
@@ -1492,19 +1492,19 @@
       "cyclomatic": 4.8,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "prepare_dashboard_dir",
-      "line": 1075,
+      "line": 1077,
       "uncovered": [
         {
-          "end": 1078,
-          "start": 1078
+          "end": 1080,
+          "start": 1080
         },
         {
-          "end": 1088,
-          "start": 1088
+          "end": 1090,
+          "start": 1090
         },
         {
-          "end": 1091,
-          "start": 1091
+          "end": 1093,
+          "start": 1093
         }
       ]
     },
@@ -1515,15 +1515,15 @@
       "cyclomatic": 8.2,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "resolve_resource_file_type",
-      "line": 1573,
+      "line": 1575,
       "uncovered": [
         {
-          "end": 1580,
-          "start": 1580
+          "end": 1582,
+          "start": 1582
         },
         {
-          "end": 1599,
-          "start": 1588
+          "end": 1601,
+          "start": 1590
         }
       ]
     },
@@ -1534,15 +1534,15 @@
       "cyclomatic": 7.4,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "rewrite_single_link_target",
-      "line": 1376,
+      "line": 1378,
       "uncovered": [
         {
-          "end": 1408,
-          "start": 1408
+          "end": 1410,
+          "start": 1410
         },
         {
-          "end": 1416,
-          "start": 1416
+          "end": 1418,
+          "start": 1418
         }
       ]
     },
@@ -1553,7 +1553,7 @@
       "cyclomatic": 18.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "rewrite_skill_links",
-      "line": 1427
+      "line": 1429
     },
     {
       "coverage": 100.0,
@@ -1571,7 +1571,7 @@
       "cyclomatic": 7.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "should_include_skill",
-      "line": 1796
+      "line": 1798
     },
     {
       "coverage": 78.94736842105263,
@@ -1580,23 +1580,23 @@
       "cyclomatic": 10.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "strip_legacy_raw_wrapper",
-      "line": 1167,
+      "line": 1169,
       "uncovered": [
         {
-          "end": 1173,
-          "start": 1173
+          "end": 1175,
+          "start": 1175
         },
         {
-          "end": 1181,
-          "start": 1181
+          "end": 1183,
+          "start": 1183
         },
         {
-          "end": 1185,
-          "start": 1185
+          "end": 1187,
+          "start": 1187
         },
         {
-          "end": 1188,
-          "start": 1188
+          "end": 1190,
+          "start": 1190
         }
       ]
     },
@@ -1607,27 +1607,27 @@
       "cyclomatic": 12.6,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "sync_resources",
-      "line": 1613,
+      "line": 1615,
       "uncovered": [
         {
-          "end": 1623,
-          "start": 1623
+          "end": 1625,
+          "start": 1625
         },
         {
-          "end": 1637,
-          "start": 1637
+          "end": 1639,
+          "start": 1639
         },
         {
-          "end": 1668,
-          "start": 1668
+          "end": 1670,
+          "start": 1670
         },
         {
-          "end": 1687,
-          "start": 1687
+          "end": 1689,
+          "start": 1689
         },
         {
-          "end": 1720,
-          "start": 1718
+          "end": 1722,
+          "start": 1720
         }
       ]
     },
@@ -1638,7 +1638,7 @@
       "cyclomatic": 1.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "to_posix_path",
-      "line": 1817
+      "line": 1819
     },
     {
       "coverage": 100.0,
@@ -1647,7 +1647,7 @@
       "cyclomatic": 1.0,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "to_toml_string",
-      "line": 1840
+      "line": 1842
     },
     {
       "coverage": 100.0,
@@ -1656,7 +1656,7 @@
       "cyclomatic": 1.4,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "write_pretty_json",
-      "line": 1726
+      "line": 1728
     },
     {
       "coverage": 95.65217391304348,
@@ -1665,15 +1665,15 @@
       "cyclomatic": 9.4,
       "file": "crates/skills-core/src/artifacts.rs",
       "function": "write_sibling_docs",
-      "line": 1111,
+      "line": 1113,
       "uncovered": [
         {
-          "end": 1117,
-          "start": 1117
+          "end": 1119,
+          "start": 1119
         },
         {
-          "end": 1131,
-          "start": 1131
+          "end": 1133,
+          "start": 1133
         }
       ]
     },
@@ -3718,8 +3718,8 @@
       "line": 2243
     },
     {
-      "coverage": 91.17647058823529,
-      "crap": 13.11609505393853,
+      "coverage": 85.29411764705883,
+      "crap": 13.53747710156727,
       "crate": "skills-core",
       "cyclomatic": 13.0,
       "file": "crates/skills-core/src/installer.rs",
@@ -3731,7 +3731,11 @@
           "start": 1010
         },
         {
-          "end": 1040,
+          "end": 1031,
+          "start": 1031
+        },
+        {
+          "end": 1043,
           "start": 1040
         }
       ]
@@ -6988,5 +6992,5 @@
     }
   ],
   "try_weight": 0.2,
-  "version": "0.9.0"
+  "version": "0.11.0"
 }
