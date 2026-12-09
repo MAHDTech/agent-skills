@@ -1,7 +1,33 @@
 <!-- markdownlint-disable MD024 -->
 # Changelog
 
-### [v0.1.64](https://github.com/MAHDTech/agent-skills/compare/v0.1.63...e53545ded37edb0e4d632fe2037f526cb4290524) (2026-12-03)
+### [v0.1.65](https://github.com/MAHDTech/agent-skills/compare/v0.1.64...b7e59a5b16f3bdae0c981387a0eaafcb1c636045) (2026-12-09)
+
+#### Features
+
+* **skills:** add generic slingshot engineering skill (#374)
+([b16996d](https://github.com/MAHDTech/agent-skills/commit/b16996d573b0ef53e745fb76a2cf941f9c25343e)),
+closes [#374](https://github.com/MAHDTech/agent-skills/issues/374)
+* **skills:** add gh-author-pr and refactor ship-it as meta-skill (#373)
+([37bc764](https://github.com/MAHDTech/agent-skills/commit/37bc764a75691c63bb6b26fad6d0ad90df008cb0)),
+closes [#373](https://github.com/MAHDTech/agent-skills/issues/373)
+* **skills:** Move Dreamwork UAT to PR and gate ship-it on Draft CI (#370)
+([7f25223](https://github.com/MAHDTech/agent-skills/commit/7f25223d7bd886cd439fd3afebf139c75eba8767)),
+closes [#370](https://github.com/MAHDTech/agent-skills/issues/370)
+
+#### Fixes
+
+* **devenv:** Exempt vendor skills from every commit hook (#379)
+([79b0e14](https://github.com/MAHDTech/agent-skills/commit/79b0e14e33ba26b90d7aa7d110e3ce42ea07d370)),
+closes [#379](https://github.com/MAHDTech/agent-skills/issues/379)
+* **ci:** stage refreshed skill docs in the weekly skills update (#378)
+([2d5561b](https://github.com/MAHDTech/agent-skills/commit/2d5561be406fb48c82988e02dcc27ae67555ba57)),
+closes [#378](https://github.com/MAHDTech/agent-skills/issues/378)
+* **devenv:** exclude auto resources from hooks and skills lint (#372)
+([1cb4f46](https://github.com/MAHDTech/agent-skills/commit/1cb4f4615b3b2e451b46fe861f3f6d49fd6ad941)),
+closes [#372](https://github.com/MAHDTech/agent-skills/issues/372)
+
+### [v0.1.64](https://github.com/MAHDTech/agent-skills/compare/v0.1.63...v0.1.64) (2026-12-03)
 
 #### Features
 
