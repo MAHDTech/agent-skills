@@ -113,6 +113,7 @@ devenv --no-tui test
 
 The core build, debug, and delivery loop.
 
+- **[a2a](skills/engineering/a2a/SKILL.md)** - Build, integrate, or debug Agent2Agent (A2A) protocol agents and clients against the v1.0 spec. Use for Agent Cards, tasks, streaming, push notifications, protocol bindings, or SDKs.
 - **[acp](skills/engineering/acp/SKILL.md)** - Build, integrate, or debug Agent Client Protocol agents and clients with official SDKs. Use for ACP sessions, tool calls, schemas, transports, or protocol migrations.
 - **[agent-router](skills/engineering/agent-router/SKILL.md)** - Configure, route, or troubleshoot AgentRouter AI gateways, unified LLM endpoints, and MCP or A2A servers, including the gateway powering Nutanix Enterprise AI (NAI).
 - **[casita](skills/engineering/casita/SKILL.md)** - Store, sync, and verify immutable content-addressed object graphs with the Casita CLI or Rust API. Use for imports, named roots and retention, sync, Casitar archives, integrity checks, or garbage collection.

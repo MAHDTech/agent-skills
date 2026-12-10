@@ -117,6 +117,7 @@ Beyond `/code-review` on the main flow:
 
 ## Protocols, platforms, and AI models
 
+- `/a2a` - reach for this when building, integrating, or debugging Agent2Agent (A2A) protocol v1.0 agents, clients, Agent Cards, bindings, or SDKs.
 - `/acp` - reach for this when building, integrating, or debugging Agent Client Protocol (ACP) agents, clients, or SDKs.
 - `/model-context-protocol` - reach for this when building or debugging MCP servers against the current stateless spec, including transports and Inspector testing.
 - `/agent-router` - reach for this when configuring or troubleshooting AgentRouter AI gateways, unified LLM endpoints, or MCP and A2A routing (including the gateway inside Nutanix Enterprise AI).

@@ -2,6 +2,13 @@
   "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
   "skills": [
     {
+      "name": "a2a",
+      "type": "skill-md",
+      "description": "Build, integrate, or debug Agent2Agent (A2A) protocol agents and clients against the v1.0 spec. Use for Agent Cards, tasks, streaming, push notifications, protocol bindings, or SDKs.",
+      "url": "/.well-known/agent-skills/a2a/SKILL.md",
+      "digest": "sha256:fdf6ed02b99d0658f2f5b536569767110ce092c61ea7ddebc387fe95c91f3f78"
+    },
+    {
       "name": "acp",
       "type": "skill-md",
       "description": "Build, integrate, or debug Agent Client Protocol agents and clients with official SDKs. Use for ACP sessions, tool calls, schemas, transports, or protocol migrations.",
@@ -489,7 +496,7 @@
       "type": "skill-md",
       "description": "Browse the skill catalog and choose a workflow for a task, with a map of delivery stages and specialist skills grouped by topic. Use only when the user explicitly requests routing or browsing the catalog.",
       "url": "/.well-known/agent-skills/skill-router/SKILL.md",
-      "digest": "sha256:80b571859ea5938e8393f60529dba16aa3816126f9c796335f6afcfa2ac75c5f"
+      "digest": "sha256:bd54950dd15f2cbf0e74a42c4f8b8ef4ec4a4f9aa8b107ebdd9e435d6fd530e5"
     },
     {
       "name": "slingshot",

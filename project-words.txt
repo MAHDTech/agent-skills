@@ -1,3 +1,4 @@
+a2aproject
 agentclientprotocol
 agentic
 allssh
@@ -238,6 +239,7 @@ pbakaus
 peaceiris
 permessage
 pgrep
+pkce
 pkgs
 plistlib
 plutil
@@ -286,6 +288,7 @@ rodata
 romilly
 rootfs
 roundrect
+rsplit
 rustc
 rustdoc
 rustflags
