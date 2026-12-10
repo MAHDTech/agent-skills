@@ -1,7 +1,16 @@
 <!-- markdownlint-disable MD024 -->
 # Changelog
 
-### [v0.1.65](https://github.com/MAHDTech/agent-skills/compare/v0.1.64...b7e59a5b16f3bdae0c981387a0eaafcb1c636045) (2026-12-09)
+### [v0.1.66](https://github.com/MAHDTech/agent-skills/compare/v0.1.65...a8e514752c889f8b2203760ced642260b644987b) (2026-12-10)
+
+#### Features
+
+* **skills:** add A2A skill, apply audit fixes, and archive retired skills
+(#382)
+([a8e5147](https://github.com/MAHDTech/agent-skills/commit/a8e514752c889f8b2203760ced642260b644987b)),
+closes [#382](https://github.com/MAHDTech/agent-skills/issues/382)
+
+### [v0.1.65](https://github.com/MAHDTech/agent-skills/compare/v0.1.64...v0.1.65) (2026-12-09)
 
 #### Features
 
