@@ -114,6 +114,11 @@ the Agent advertises config options).
 [Delete a session](https://agentclientprotocol.com/protocol/v2/session-delete.md) (requires the `session.delete`
 capability).
 
+**session/set\_title**
+
+[Set the title of a session](https://agentclientprotocol.com/protocol/v2/session-titles.md) (requires the
+`session.title` capability).
+
 **tool\_call/cancel**
 
 [Cancel one tool call](https://agentclientprotocol.com/protocol/v2/tool-calls.md#cancelling-tool-calls)
@@ -205,6 +210,7 @@ Requests the Client sends:
 | `session/list` | Idempotent | Read-only. |
 | `session/close` | Idempotent | Succeeds. |
 | `session/delete` | Idempotent | Succeeds. A Client treats `-32002` as a successful delete. |
+| `session/set_title` | Idempotent | Sets the same value again. |
 | `tool_call/cancel`, `terminal/cancel` | Idempotent | Has no second effect. Once the tool call is final or the terminal has exited, the retry gets `-32602`, and the `tool_call_update` or `terminal_update` reports what happened. |
 
 Requests the Agent sends:

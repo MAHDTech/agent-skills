@@ -58,6 +58,7 @@ v2 keeps the underlying JSON-RPC framing, except that request IDs can no longer 
 | `session/list` | Required. No capability |
 | `session/close` | Required. No capability. Cancels ongoing work like `session/cancel`: the final updates and idle `cancelled` state come before the close response, and prompts not yet inserted get `-32800` |
 | `session/delete` | Still optional via `session.delete`. Deleting a session now cancels its ongoing work, as if closed when it is active on a connection, and later requests for it, including `session/resume`, fail with `-32002` |
+| `session/set_title` | Unchanged. Still optional via `session.title` |
 | `session/prompt` | Gains optional `idempotencyKey`. **Response semantics redesigned** (see [Prompt lifecycle](#the-new-prompt-lifecycle)) |
 | `session/cancel` | Unchanged name. Completion now reported via `state_update` instead of the prompt response. Prompts not yet inserted get `-32800` |
 | `session/set_mode` | **Removed**. Use `session/set_config_option` |
@@ -95,7 +96,7 @@ v2 keeps the underlying JSON-RPC framing, except that request IDs can no longer 
 | `available_commands_update` | Kept. Commands and their `input` now carry a required `type` discriminator |
 | `config_option_update` | Kept. Options use `configId` instead of `id` and groups use `groupId` instead of `group` |
 | `session_info_update` | Kept. Top-level `_meta` is now a key-level [patch](https://agentclientprotocol.com/protocol/v2/extensibility.md#metadata-patches) |
-| `usage_update` | Kept. `cost` is a patch: omitted leaves it unchanged, `null` clears it. Top-level `_meta` is now a key-level [patch](https://agentclientprotocol.com/protocol/v2/extensibility.md#metadata-patches) |
+| `usage_update` | Kept. `used`, `size`, and `cost` are patch fields: omission leaves a value unchanged and `null` clears it. Top-level `_meta` is now a key-level [patch](https://agentclientprotocol.com/protocol/v2/extensibility.md#metadata-patches) |
 | `notice` | Kept. No Client capability required |
 | `compaction_update`, `compaction_summary_chunk` | Kept. No Client capability required. `status` on `compaction_update` is a patch field and can be omitted. Top-level `_meta` on `compaction_update` is a key-level [patch](https://agentclientprotocol.com/protocol/v2/extensibility.md#metadata-patches) |
 | - | **New:** `replay_complete` marks the end of a history replay requested by `session/resume` |
@@ -232,13 +233,13 @@ Convert a boolean support marker from `true` to `{}` and from `false` to an omit
 | `sessionCapabilities.resume` | Marker removed. `session/resume` is required when `session` is advertised. |
 | `sessionCapabilities.close` | Marker removed. `session/close` is required when `session` is advertised. |
 | `sessionCapabilities.delete` | `session.delete`. |
+| `sessionCapabilities.title` | `session.title`. |
 | `sessionCapabilities.additionalDirectories` | `session.additionalDirectories`. |
 | `sessionCapabilities.systemPrompt`, including `mode.override` | `session.systemPrompt`, including `mode.override`. Object markers unchanged. |
 | `sessionCapabilities.fork` | **Draft only.** `session.fork`. |
 | `sessionCapabilities.archive` | **Draft only.** `session.archive`. |
 | `sessionCapabilities.options` | **Draft only.** `session.options`. |
 | `sessionCapabilities.status` | **Draft only.** `session.status`. |
-| `sessionCapabilities.title` | **Draft only.** `session.title`. |
 | `auth.logout` | Marker removed. A non-empty `authMethods` list requires both `auth/login` and `auth/logout`. |
 | `auth.status` | `auth.status`. Object marker unchanged. |
 | `auth` | `auth` remains a group for authentication-related extensions, not method availability. |

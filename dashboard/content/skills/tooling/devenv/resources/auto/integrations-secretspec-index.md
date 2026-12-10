@@ -45,6 +45,18 @@ This approach:
 
 If you do need secrets in your devenv environment, you can configure via `devenv.yaml` or CLI flags.
 
+### Shell output redaction
+
+**New in version 2.4.1**
+
+When SecretSpec integration is enabled, interactive shells supervised through devenv’s PTY mask exact secret values with `[REDACTED]` before displaying or storing them in terminal scrollback. This includes the original contents of file-backed secrets. No additional setting is required.
+
+Redaction applies to the interactive PTY shell, including commands started inside it. Direct commands such as `devenv shell -- command`, shells with reload disabled, direnv exports, and output during environment setup do not pass through this filter. With SecretSpec 0.22+, use `secretspec run -- command` to filter a command outside the interactive PTY session.
+
+The terminal-aware filter preserves control syntax for bracketed paste, colors, and terminal capability queries, even when a valid parameter matches a secret. It masks text in window titles and hyperlinks. For OSC 52 clipboard writes, it decodes the contents, masks secret values, and encodes the result again. It discards malformed color, clipboard, and capability query payloads.
+
+Masking matches literal bytes within text regions. Other encodings, styling that splits a value across escape boundaries, eight-bit C1 controls, or line ending conversions can prevent a match. A supervised interactive shell fails to start when distinct nonempty secret values exceed 64 KiB combined. Reduce the total secret size to use PTY redaction, or run `devenv shell --no-reload` to open a shell without it.
+
 ### Via CLI flags (devenv 2.0+)
 
 Override the provider and profile directly from the command line:
@@ -53,7 +65,7 @@ Override the provider and profile directly from the command line:
 $ devenv --secretspec-provider dotenv --secretspec-profile dev shell
 ```
 
-This automatically enables secretspec. You can also use environment variables:
+These flags enable the integration when `devenv.yaml` has no `secretspec` section. If you configure SecretSpec in YAML, set `enable: true`. You can also select the provider and profile with environment variables:
 
 ```bash
 $ SECRETSPEC_PROVIDER=dotenv SECRETSPEC_PROFILE=dev devenv shell
@@ -84,6 +96,30 @@ The resolved profile applies both while evaluating `devenv.nix` and to `secretsp
   env.DATABASE_URL = config.secretspec.secrets.DATABASE_URL or "";
 }
 ```
+
+### Using SecretSpec with devenv profiles
+
+devenv resolves SecretSpec settings before evaluating `devenv.nix`. The Nix options `secretspec.enable`, `secretspec.profile`, and `secretspec.provider` are read-only, including inside profile modules.
+
+Use `--profile` to select a devenv profile and `--secretspec-profile` to select a profile from `secretspec.toml`. You can pass both flags together:
+
+```bash
+$ devenv --profile backend --secretspec-profile staging shell
+```
+
+### Secrets delivered as files
+
+**Changed in version 2.4.1**
+
+File secrets use process-owned memory-backed storage on Linux and macOS.
+
+SecretSpec owns the storage and lifecycle of secrets declared with `as_path = true`. On Linux it uses sealed, read-only anonymous memory-backed files. The keeper releases its descriptors when the consuming process exits, including after `SIGKILL`. The kernel releases storage when the last open reference closes. Secret contents are never written to disk. When a suffix is requested, a private temporary directory contains a symlink to the memory-backed file; the lease removes that link when it ends.
+
+On macOS, SecretSpec creates read-only files in a private RAM disk and watches the consuming process for exit. It removes the leased paths after owner exit and detaches RAM volumes once they are unused, without elevated privileges. Overlapping leases, including exports from separate processes for the same shell, can share a volume. An independent guardian recovers orphaned volumes after storage-helper failures. This does not install a background service or require user setup. Volume tools have 10-second deadlines, and failed cleanup is retried. If both helpers are killed or cleanup keeps failing, a subsequent lease retries orphan recovery; the volume can remain attached until recovery or reboot. Recovery journals contain only process and volume metadata; secret contents are written only into the RAM disk.
+
+`devenv shell` and commands run through devenv own their file leases automatically. Each resolution has independent files, so changing profiles or reloading an environment does not overwrite secrets used by another process.
+
+Direnv and `print-dev-env` automatically discover the consuming shell, skipping short-lived export processes, command substitutions, and GNU `timeout`. For other intermediary executables, the process that invokes the exporter may own the lease. Existing shells retain their leases until they exit, including after a configuration reload disables SecretSpec. Platforms without a memory-backed backend are unsupported; SecretSpec reports an error instead of falling back to disk files.
 
 ### Cachix auth token
 

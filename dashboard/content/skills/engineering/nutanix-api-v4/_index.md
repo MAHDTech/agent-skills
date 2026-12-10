@@ -15,7 +15,7 @@ mermaid = false
 Nutanix v4 APIs deliver a modern, standardized, and scalable RESTful interface for automating and operating the Nutanix Cloud Platform. Built on Open API specifications, v4 APIs introduce OData query semantics, language-specific SDKs (Python, Go, Java, JavaScript), granular versioning, and modular namespace architecture spanning AOS 7.0+ and Prism Central pc.2024.3+.
 
 > [!IMPORTANT]
-> Target v4 APIs for all new integrations and custom tooling. As of the March 2026 v4 API documentation, Nutanix planned to deprecate legacy API versions (v0.8, v1, v2, v3) starting with the AOS and PC release planned for Q4-CY2026; check `resources/manual/overview-and-versioning.md` and current Nutanix release notes for the status.
+> Target v4 APIs for all new integrations and custom tooling. Nutanix scheduled legacy API versions (v0.8, v1, v2, v3) for deprecation starting with the Q4-CY2026 AOS and Prism Central releases; confirm current lifecycle status against your target release notes and `resources/manual/overview-and-versioning.md`.
 
 ---
 

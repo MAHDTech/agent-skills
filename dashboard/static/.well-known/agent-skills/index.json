@@ -13,7 +13,7 @@
       "type": "skill-md",
       "description": "Build, integrate, or debug Agent Client Protocol agents and clients with official SDKs. Use for ACP sessions, tool calls, schemas, transports, or protocol migrations.",
       "url": "/.well-known/agent-skills/acp/SKILL.md",
-      "digest": "sha256:2e557e5acfd3159b31147d9010c2637921a0a66d9cea97b859826080cc6d78b8"
+      "digest": "sha256:7941e33cb13cd5847cc8ba2cb11244c769e9f8639e482851b442fafb7f1972f0"
     },
     {
       "name": "agent-guidelines",
@@ -34,7 +34,7 @@
       "type": "skill-md",
       "description": "Look up Google Antigravity/AGY CLI, IDE, and SDK behavior. Use for its settings, commands, keybindings, agent permissions, hooks, or plugin integration.",
       "url": "/.well-known/agent-skills/antigravity/SKILL.md",
-      "digest": "sha256:1ae28ef136b4a2c85d6e3d3ac1369b48e54c9f1fa28020c5de6388bc821534dc"
+      "digest": "sha256:a5b25f6560ab2333756b85dfd6817b6e060949f5932fd211eac9d2646e40da1d"
     },
     {
       "name": "bevy-development",
@@ -55,7 +55,7 @@
       "type": "skill-md",
       "description": "Verify Rust crate APIs with local cargo doc output or docs.rs. Use to inspect exact signatures, methods, traits, and feature-gated items for the project version.",
       "url": "/.well-known/agent-skills/cargo-doc/SKILL.md",
-      "digest": "sha256:ee92bf67d3f9a5ed4763ae1819df9ee333d1de5638b17ffe4819705fdc71592b"
+      "digest": "sha256:90d7d50934ec787dce232c48e656daa2dc43acdc71ea0473a67d9c543b41b71d"
     },
     {
       "name": "casita",
@@ -104,7 +104,7 @@
       "type": "skill-md",
       "description": "Manage shells, dependencies, SecretSpec, hooks, and tests in devenv projects. Use when a repository has devenv.nix or devenv.yaml, or when running devenv commands.",
       "url": "/.well-known/agent-skills/devenv/SKILL.md",
-      "digest": "sha256:d6cfecee35ba7ace54b5a7083dec5c2580a7b2ff276a6c604c2db924cea4e40f"
+      "digest": "sha256:ef6696b92dd6a3fa8baa2ac1257740f9211bf97cce64d23f3c51cb842979626f"
     },
     {
       "name": "diagnosing-bugs",
@@ -116,9 +116,9 @@
     {
       "name": "dreamwork",
       "type": "skill-md",
-      "description": "Plan GitHub Issues or a Milestone with the human, implement and council-review them autonomously in T3 Code worktrees, and deliver a CI-green, bot-reviewed pull request for human UAT and merge. Use only when the user explicitly requests Dreamwork in T3 Code.",
+      "description": "Plan GitHub Issues or a Milestone, implement and council-review them in T3 Code worktrees, and deliver a CI-green PR for human UAT. Use only when explicitly invoked in T3 Code.",
       "url": "/.well-known/agent-skills/dreamwork/SKILL.md",
-      "digest": "sha256:7445ba0691c6d46587fe8af5a68d6e080d64b0b08815dfd9406dd671d6f1ecf6"
+      "digest": "sha256:2963a1d6f8bbf0ed7d6fde561a64bf8f19a5ec8bb6a739c90b29ab7a14c3df04"
     },
     {
       "name": "estimate-work",
@@ -132,7 +132,7 @@
       "type": "skill-md",
       "description": "Draft GitHub pull request titles and descriptions using repo templates and rules first, falling back to the standard problem-first format. Use whenever drafting, opening, or updating a PR.",
       "url": "/.well-known/agent-skills/gh-author-pr/SKILL.md",
-      "digest": "sha256:fb1f1dca464f085c29823c1157aa34e57f0a9a87d5f25f40237a92b5eeff8f29"
+      "digest": "sha256:730cad62f3e8e05ed4e8fbdded6ed3d0c40c2a6f65825ad5a1146eb9d1b28a4a"
     },
     {
       "name": "gh-babysit-pr",
@@ -167,7 +167,7 @@
       "type": "skill-md",
       "description": "Curate release notes from commits and merged PRs since the last tag, then create a GitHub release. Use when asked to cut or publish a versioned release, with draft and prerelease options.",
       "url": "/.well-known/agent-skills/gh-release-notes/SKILL.md",
-      "digest": "sha256:76bfb75ce13da435ea5a6074e97ded9c9c73931145641df6b7b0f5e3c6477d6e"
+      "digest": "sha256:f6bfc08db68b82c3c838d213dfec697f8b6d0a04ff8ad6cea1b3ecc32637570d"
     },
     {
       "name": "gh-resolve-pr-comments",
@@ -181,7 +181,7 @@
       "type": "skill-md",
       "description": "Publish a GitHub PR review with verdict, inline findings, secret scanning, and human-account attribution. Use when asked to submit a completed PR review.",
       "url": "/.well-known/agent-skills/gh-submit-review/SKILL.md",
-      "digest": "sha256:38d9a92ace477a7abee5de9ed63f1f8b74c31ba8bf349afa0f0a51df23e5a898"
+      "digest": "sha256:b1ca67d21afa697cf5ecd1b210d79a264fb1d7c0c87b24db76405cfe5eae1959"
     },
     {
       "name": "gh-takeover",
@@ -219,27 +219,6 @@
       "digest": "sha256:a48300c5127630656a25ac01da1519a5c7c6b5b5cec6aa581d7d6c2812ca0e05"
     },
     {
-      "name": "guards-debug",
-      "type": "skill-md",
-      "description": "Diagnose and recover stuck or failing agy-guards sessions, hooks, spokes, or factory shifts from outside an active run. Use only when the user explicitly requests GUARDS debugging.",
-      "url": "/.well-known/agent-skills/guards-debug/SKILL.md",
-      "digest": "sha256:4ea2dad1fcaa8f0f630448a45c384569d4ab94f12957751ca8ef50decae01d8c"
-    },
-    {
-      "name": "guards-goal",
-      "type": "skill-md",
-      "description": "Set or resume a persistent goal and pursue it until every requirement is verified or blocked. Use only when the user explicitly asks for a goal that persists across turns.",
-      "url": "/.well-known/agent-skills/guards-goal/SKILL.md",
-      "digest": "sha256:02ce52e3a971ca7fbb0cc9dcc4376567cec6987bb1de21a61a3383e4710029c5"
-    },
-    {
-      "name": "guards-run-factory",
-      "type": "skill-md",
-      "description": "Run the GUARDS factory unattended over a single repository backlog, single-repo chores, or a parallel multi-repo chores fleet through headless agy batches, peer review, and rework. Use when explicitly starting a bounded factory shift or fleet chores run.",
-      "url": "/.well-known/agent-skills/guards-run-factory/SKILL.md",
-      "digest": "sha256:189de89cff1c801cd46784c96418584fdf984d717fa1e3f515e60050196d4e4f"
-    },
-    {
       "name": "handoff",
       "type": "skill-md",
       "description": "Summarize the current conversation into a temporary handoff for another agent or session. Use when transferring unfinished work; reference durable artifacts, suggest relevant skills, and redact secrets.",
@@ -258,14 +237,7 @@
       "type": "skill-md",
       "description": "Build, secure, and deploy Internet Computer (ICP) canisters and dapps in Motoko, Rust, or TypeScript. Use for canister state and upgrades, ICRC or chain-key tokens, identity, HTTPS outcalls, or icp CLI work.",
       "url": "/.well-known/agent-skills/icp/SKILL.md",
-      "digest": "sha256:8a003004e7bbe283e37717f7e3e48d9c500700578c107f2730fbff6f98fae8f2"
-    },
-    {
-      "name": "install-skills",
-      "type": "skill-md",
-      "description": "Install, update, remove, or troubleshoot agent skill collections with the skills.sh CLI when explicitly requested, including runtime wiring and install verification.",
-      "url": "/.well-known/agent-skills/install-skills/SKILL.md",
-      "digest": "sha256:b32ac1046e6870c80c7c2bcaf309a450cf28cf1e6c7a84d635090cf78f314456"
+      "digest": "sha256:b921d66df796fac6a0eb44873855b10e3fe73a049cf590dbe70bab7b48e258ef"
     },
     {
       "name": "interface-design",
@@ -300,14 +272,14 @@
       "type": "skill-md",
       "description": "Apply the No AI Slop Manifesto principles across code, docs, plans, reviews, and messages. Use when the user says \"no slop\" or asks to prevent AI slop, not for copy-editing existing prose.",
       "url": "/.well-known/agent-skills/noslop/SKILL.md",
-      "digest": "sha256:d55958409bd0489733ff4a53cd419bb81a882942a3c75941462a088f7c5ffe5c"
+      "digest": "sha256:18a48d66f53aabaae2c979dd3ef6a6c1c32bc59b7a0f17a755b2e5f323f005c7"
     },
     {
       "name": "nutanix-api-v4",
       "type": "skill-md",
       "description": "Integrate or debug Nutanix v4 REST APIs and official SDKs. Use for OData queries, namespaces, version compatibility, or migrating legacy Nutanix API integrations.",
       "url": "/.well-known/agent-skills/nutanix-api-v4/SKILL.md",
-      "digest": "sha256:b2b02c6ea892be81a3df93fb24eee43f1af0d2d7beea6449cfc89c3bfbea915b"
+      "digest": "sha256:ebf048aad7e99b9e138a5e3c3c288fa6e41f7cce9e1541b6ba5f13c2370787b4"
     },
     {
       "name": "nutanix-enterprise-ai",
@@ -496,14 +468,7 @@
       "type": "skill-md",
       "description": "Browse the skill catalog and choose a workflow for a task, with a map of delivery stages and specialist skills grouped by topic. Use only when the user explicitly requests routing or browsing the catalog.",
       "url": "/.well-known/agent-skills/skill-router/SKILL.md",
-      "digest": "sha256:bd54950dd15f2cbf0e74a42c4f8b8ef4ec4a4f9aa8b107ebdd9e435d6fd530e5"
-    },
-    {
-      "name": "slingshot",
-      "type": "skill-md",
-      "description": "Operate, diagnose, and develop Slingshot UEFI boot, NixOS rollout, SecretSpec delivery, and dashboard services. Use for /api/v1 telemetry, worker CLI commands, or Slingshot contracts.",
-      "url": "/.well-known/agent-skills/slingshot/SKILL.md",
-      "digest": "sha256:0b0f48ab88b795a601193243d75cdeb1790da6c9b3e979022111cdc23eb99396"
+      "digest": "sha256:f8298dab452d10d76043b81b2487f5a1008885d465e0e3e094e0bdf47c9a0056"
     },
     {
       "name": "store-plan",
@@ -541,13 +506,6 @@
       "digest": "sha256:ce778d2fc2fb6f23b8a154201e08845715db30c8f69092b1a4de08a0a633aa37"
     },
     {
-      "name": "total-recall",
-      "type": "skill-md",
-      "description": "Maintain an append-only TSV decision trail and audit its evidence against the transcript. Use when explicitly requesting a persistent audit trail for autonomous work, multi-phase migrations, or risky refactors.",
-      "url": "/.well-known/agent-skills/total-recall/SKILL.md",
-      "digest": "sha256:e11a5433199cb7f1801d3a63c88ad0e42de8b7b11175799b7cfbf71c70d692fc"
-    },
-    {
       "name": "understand-codebase",
       "type": "skill-md",
       "description": "Analyze a source codebase into an evidence-backed architecture teardown, critique, and transferable learnings report when explicitly requested. Skip for shallow PR briefings or compiled binaries.",
@@ -576,18 +534,11 @@
       "digest": "sha256:2b05267b1c2243bba4e57b95b966cb30aebf386ab1828cc3e3ec2acb17ceb6be"
     },
     {
-      "name": "wtf",
-      "type": "skill-md",
-      "description": "Rewrite your own last response more briefly and plainly when the user signals confusion, such as \"huh\" or \"in English\". Use for confusion about your message, not requests to explain an error, output, or regex.",
-      "url": "/.well-known/agent-skills/wtf/SKILL.md",
-      "digest": "sha256:26356a41ac88745dd8a2c95574607d38b58c8d8194d212016bf9eb58ea9b8bb6"
-    },
-    {
       "name": "xai",
       "type": "skill-md",
       "description": "Integrate or debug xAI/Grok APIs and SDKs. Use for client configuration, model capabilities, streaming, tool calling, structured output, vision, or search integration.",
       "url": "/.well-known/agent-skills/xai/SKILL.md",
-      "digest": "sha256:e4d82b0667f8519be76e520f8a930cc7a2e2faa33fb2e9ffb1a90cdb715d81d5"
+      "digest": "sha256:a2cdb20748ccd6eea22cd14d4ac9b669ea479c41649b2c0b09833eddcfe047f8"
     },
     {
       "name": "zed",

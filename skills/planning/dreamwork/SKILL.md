@@ -1,6 +1,6 @@
 ---
 name: dreamwork
-description: Plan GitHub Issues or a Milestone with the human, implement and council-review them autonomously in T3 Code worktrees, and deliver a CI-green, bot-reviewed pull request for human UAT and merge. Use only when the user explicitly requests Dreamwork in T3 Code.
+description: Plan GitHub Issues or a Milestone, implement and council-review them in T3 Code worktrees, and deliver a CI-green PR for human UAT. Use only when explicitly invoked in T3 Code.
 disable-model-invocation: true
 ---
 

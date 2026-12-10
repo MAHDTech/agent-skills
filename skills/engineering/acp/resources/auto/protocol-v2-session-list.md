@@ -39,7 +39,9 @@ additional workspace roots for listed sessions.
 >
 > If the Agent advertises the `session.delete` capability, Clients can remove
 > sessions from future `session/list` results with
-> [`session/delete`](https://agentclientprotocol.com/protocol/v2/session-delete).
+> [`session/delete`](https://agentclientprotocol.com/protocol/v2/session-delete). If it advertises
+> `session.title`, Clients can rename sessions with
+> [`session/set_title`](https://agentclientprotocol.com/protocol/v2/session-titles).
 
 ## Listing sessions
 
@@ -161,7 +163,10 @@ When no sessions match the criteria, the Agent **MUST** return an empty `session
 
 ## Updating session metadata
 
-Agents **SHOULD** send a `session_info_update` notification via `session/update` on each connection where the session is [active](https://agentclientprotocol.com/protocol/v2/session-setup.md#session-lifecycle) whenever session metadata changes.
+Agents **SHOULD** send a `session_info_update` notification via `session/update` on each connection where the session is [active](https://agentclientprotocol.com/protocol/v2/session-setup.md#session-lifecycle) whenever session metadata changes, including changes
+requested by a Client. The same response and notification ordering guidance as
+[`config_option_update`](https://agentclientprotocol.com/protocol/v2/session-config-options#from-the-agent)
+applies here.
 
 ```json theme={null}
 {

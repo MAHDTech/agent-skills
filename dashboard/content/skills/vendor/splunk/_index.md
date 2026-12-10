@@ -3,5 +3,5 @@ title = "splunk"
 description = "Skills maintained by this vendor."
 sort_by = "title"
 template = "section.html"
-weight = 13
+weight = 12
 +++

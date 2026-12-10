@@ -82,13 +82,13 @@ The request takes the same workspace parameters as `session/new`, plus an option
 ```
 
 * `cwd` is required and **MUST** be an absolute path.
-* `additionalDirectories` is optional. Omitted and `null` are equivalent to an empty list.
+* `additionalDirectories` lists workspace roots alongside `cwd`. If a Client includes this field, it **MUST** send an array of absolute paths. Omit the field or send `[]` to use `cwd` as the only workspace root.
 * `sessionId` is optional. Omitted and `null` are equivalent and mean a new session.
 * There is no `mcpServers` parameter. See [Why doesn't `session/options` take MCP servers?](#why-doesnt-sessionoptions-take-mcp-servers)
 
 When `sessionId` is present, the Agent returns what restoring that session with the same `cwd` and `additionalDirectories` would return (`session/load` or `session/resume` in v1, `session/resume` in v2). The same `cwd` rules as those methods apply. If the session does not exist, the Agent **MUST** return `-32002` (Resource not found).
 
-The response contains the config options the session would start with:
+The response contains the config options the session would start with. The example uses v1 field names. v2 names the option ID `configId`:
 
 ```json theme={null}
 {
@@ -122,7 +122,7 @@ The response is a snapshot. The options a session actually starts with are the o
 
 ### Initial values on session setup
 
-Session setup requests gain an optional `configOptions` field. Omitted and `null` are equivalent to an empty list. Each entry uses the same value shape as `session/set_config_option`:
+If a Client includes `configOptions` in a session setup request, it **MUST** send an array of initial option values. A Client with no values to set can omit the field or send `[]`. Each entry uses the parameters of `session/set_config_option` except `sessionId`.
 
 ```json theme={null}
 {
@@ -168,7 +168,7 @@ Error handling:
 * The capability is `sessionCapabilities.options`, behind an unstable feature.
 * `session/options` returns `configOptions` and `modes`, with the same types and optionality as on `NewSessionResponse`.
 * `configOptions` is accepted on `session/new`, `session/load`, `session/resume`, and, when the Agent supports it, `session/fork`. As on v1 `session/set_config_option`, `type` is optional and defaults to `id`.
-* The existing rules for boolean options still apply. Agents only return `type: "boolean"` options from `session/options`, and Clients only send `type: "boolean"` entries in `configOptions`, when the Client advertises `sessionCapabilities.configOptions.boolean`.
+* Boolean options stay gated on `clientCapabilities.session.configOptions.boolean`. Agents **MUST NOT** return `type: "boolean"` options from `session/options` unless the Client advertised it. Clients **MUST NOT** send `type: "boolean"` entries in `configOptions` unless they advertised it.
 * Clients **MUST NOT** send `sessionId` on `session/options` unless the Agent supports `session/load` (`loadSession`), `session/resume` (`sessionCapabilities.resume`), or `session/fork` (`sessionCapabilities.fork`).
 * Modes do not get an initial value field. Agents that expose modes as a config option (category `mode`) can receive the mode through `configOptions`.
 * There is no `availableCommands` in the response. v1 session setup responses do not include `availableCommands`. Agents send them in a `session/update` notification after the session exists.

@@ -29,7 +29,6 @@
         "reverse-engineer-binary",
         "rig",
         "sculpt-code",
-        "slingshot",
         "tdd",
         "understand-codebase",
         "upgrade-dependencies",
@@ -94,9 +93,7 @@
       "skills": [
         "critical-thinking",
         "scope-sweep",
-        "self-review",
-        "total-recall",
-        "wtf"
+        "self-review"
       ]
     },
     {
@@ -127,7 +124,6 @@
         "cargo-doc",
         "devenv",
         "herdr",
-        "install-skills",
         "jj",
         "nix-shell",
         "noslop",
@@ -137,15 +133,6 @@
         "tailwind",
         "zed",
         "zola"
-      ]
-    },
-    {
-      "title": "GUARDS",
-      "description": "Autonomous GUARDS software factory, debugging, and persistent goal workflows.",
-      "skills": [
-        "guards-debug",
-        "guards-goal",
-        "guards-run-factory"
       ]
     },
     {
@@ -167,6 +154,7 @@
         "gateway-workers",
         "k2",
         "nextjs-on-cloudflare",
+        "programmable-flow-protection",
         "sandbox-migrate-to-next",
         "sandbox-next",
         "sandbox-stable",

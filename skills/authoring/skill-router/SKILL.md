@@ -81,8 +81,6 @@ Not new features - working on code that already exists:
 - `/self-review` - reach for this right after implementing, to surface unfinished work and code that breaks project conventions.
 - `/scope-sweep` - reach for this as a final completeness pass before calling a scope done, to catch missed requirements and unfinished tasks.
 - `/critical-thinking` - reach for this when you want your own last response analysed for flaws, biases, and unstated assumptions.
-- `/wtf` - reach for this when your last message did not land, to re-pitch it in plain language rather than explain it again.
-- `/total-recall` - reach for this when you want an append-only TSV decision trail recorded during long-running or autonomous work.
 
 ## Reviewing deeper
 
@@ -127,7 +125,6 @@ Beyond `/code-review` on the main flow:
 - `/nutanix-kubernetes-platform` - reach for this when operating, deploying, upgrading, or troubleshooting Nutanix Kubernetes Platform (NKP).
 - `/nutanix-objects` - reach for this when managing Nutanix Objects S3 storage, bucket policies, replication, or REST APIs.
 - `/rig` - reach for this when building Rust LLM apps, agents, or Bevy harness plugins with Rig (`rig`, `rig-core`, `rig-agent`, `rig-harness`).
-- `/slingshot` - reach for this when operating, diagnosing, or developing Slingshot UEFI boot, NixOS fleet rollout, SecretSpec delivery, or read-only dashboard services.
 - `/xai` - reach for this when building applications with xAI and Grok APIs, SDKs, function calling, vision, or live search.
 
 ## Writing
@@ -153,20 +150,11 @@ Beyond `/code-review` on the main flow:
 - `/herdr` - reach for this when controlling the Herdr terminal multiplexer, managing workspaces, tabs, and panes, or coordinating coding agents.
 - `/jj` - reach for this when working in a Jujutsu (`jj`) repository: revsets, filesets, bookmarks, conflicts, or syncing with GitHub.
 - `/scratchpad` - reach for this when temporary or experimental files need one session scratch location outside the source tree.
-- `/install-skills` - reach for this when installing, updating, or managing skills from a collection across agent runtimes.
 - `/cargo-doc` - reach for this when generating, querying, or navigating local Rust documentation and docs.rs to confirm exact API signatures.
 - `/cargo-crap` - reach for this when measuring and gating Change Risk Anti-Patterns (CRAP) across Rust codebases by combining complexity with test coverage.
 - `/pagefind` - reach for this when configuring, indexing, or troubleshooting Pagefind static search for websites.
 - `/tailwind` - reach for this when writing Tailwind CSS utility classes, compiling Tailwind bundles, or configuring Tailwind CSS v4 CSS-first themes.
 - `/zola` - reach for this when modifying, building, serving, or customizing Zola static sites, themes, templates, or config files.
 - `/zed` - reach for this when finding or changing Zed editor settings, keybindings, language servers, or per-language formatting.
-
-## GUARDS
-
-The agy-guards Antigravity plugin and its workflows:
-
-- `/guards-goal` - reach for this when you want a persistent goal set or resumed and pursued until every requirement is verified.
-- `/guards-run-factory` - reach for this to run the unattended GUARDS factory over a backlog: headless agy batches, reviews, and rework until it drains or needs a human.
-- `/guards-debug` - reach for this from outside an active run when a GUARDS session, hook, spoke, or factory shift is stuck or failing.
 
 > Adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT).

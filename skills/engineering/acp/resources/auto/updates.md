@@ -8,6 +8,14 @@
 
 This page is for larger ACP announcements and project updates. For lifecycle changes to Requests for Dialog, see [RFD Updates](https://agentclientprotocol.com/rfds/updates.md).
 
+**December 9, 2026**
+
+## Client-set session titles are stabilized
+
+Clients can rename a session with `session/set_title` without opening it first. The Agent returns the title it stored and stops replacing it with generated titles.
+
+[Read the full announcement](https://agentclientprotocol.com/announcements/session-titles-stabilized.md).
+
 **December 7, 2026**
 
 ## Authentication status is stabilized

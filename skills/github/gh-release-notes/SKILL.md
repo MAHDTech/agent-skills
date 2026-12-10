@@ -83,12 +83,13 @@ NOTES_FILE="$(mktemp -d)/RELEASE_NOTES.md"
 To start from GitHub's own summary, fetch its generated notes without creating a release, then edit them into the grouped form above:
 
 ```bash
+TARGET_SHA=$(git rev-parse HEAD)
 if [ -n "$PREV_TAG" ]; then
   gh api "repos/{owner}/{repo}/releases/generate-notes" \
-    -f tag_name="$VERSION" -f previous_tag_name="$PREV_TAG" --jq .body > "$NOTES_FILE"
+    -f tag_name="$VERSION" -f target_commitish="$TARGET_SHA" -f previous_tag_name="$PREV_TAG" --jq .body > "$NOTES_FILE"
 else
   gh api "repos/{owner}/{repo}/releases/generate-notes" \
-    -f tag_name="$VERSION" --jq .body > "$NOTES_FILE"
+    -f tag_name="$VERSION" -f target_commitish="$TARGET_SHA" --jq .body > "$NOTES_FILE"
 fi
 ```
 
@@ -105,9 +106,9 @@ Before creating any tag or release:
 Create the release once, using `$VERSION` from step 1:
 
 ```bash
-gh release create "$VERSION" --title "$VERSION" --notes-file "$NOTES_FILE"
+gh release create "$VERSION" --target "$(git rev-parse HEAD)" --title "$VERSION" --notes-file "$NOTES_FILE"
 ```
 
-`gh release create` creates the tag on the current commit (or pass `--target <sha>`). Add `--draft` to review on GitHub before it goes live, or `--prerelease` for an RC. To publish a draft later, run `gh release edit "$VERSION" --draft=false`. Confirm the release URL it prints, and that the tag points at the intended commit, then remove the temp directory with `rm -rf "$(dirname "$NOTES_FILE")"`.
+Always pass `--target <sha-or-branch>` so the tag points at the verified commit; omitting `--target` causes `gh release create` to tag the remote default branch instead of local `HEAD`. Add `--draft` to review on GitHub before it goes live, or `--prerelease` for an RC. To publish a draft later, run `gh release edit "$VERSION" --draft=false`. Confirm the release URL it prints, and that the tag points at the intended commit, then remove the temp directory with `rm -rf "$(dirname "$NOTES_FILE")"`.
 
 Done when the user approved the scanned draft, the release URL and tag target commit are confirmed, and the temporary directory is removed.

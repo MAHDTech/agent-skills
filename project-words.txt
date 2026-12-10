@@ -55,6 +55,7 @@ codesign
 colocate
 colocated
 colour
+commitish
 commitlog
 contextlib
 contextmanager

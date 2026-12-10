@@ -2,7 +2,7 @@
 name: xai
 description: Integrate or debug xAI/Grok APIs and SDKs. Use for client configuration, model capabilities, streaming, tool calling, structured output, vision, or search integration.
 resources:
-  - https://docs.x.ai/llms.txt
+  - https://docs.grok.com/llms.txt
 ---
 
 # xAI and Grok API integration
@@ -91,9 +91,9 @@ When configuring an xAI API integration, follow this lookup order:
 
 1. Read the guide page in `resources/auto/` (for example `developers-quickstart.md`, `developers-models.md`, `developers-model-capabilities-text-comparison.md`, `developers-tools-function-calling.md`, `developers-tools-web-search.md`, `developers-tools-x-search.md`, `developers-model-capabilities-text-structured-outputs.md`, or `developers-model-capabilities-images-understanding.md`).
 2. Verify exact endpoint paths, parameter schemas, and request payloads in `resources/auto/openapi.json.md`.
-3. Take model identifiers from the current models page (`resources/auto/developers-models.md`, or `https://docs.x.ai/developers/models` when it may be stale), not from memory or examples, and confirm the selected model supports the intended feature (vision input, server-side search tools, function calling, reasoning).
+3. Take model identifiers from the current models page (`resources/auto/developers-models.md`, or `https://docs.grok.com/developers/models` when it may be stale), not from memory or examples, and confirm the selected model supports the intended feature (vision input, server-side search tools, function calling, reasoning).
 4. Load `XAI_API_KEY` from environment variables or a secret manager.
-5. When a page is missing locally or a newly announced feature is absent, check the upstream index at `https://docs.x.ai/llms.txt`. To fetch a page online, request its `.md` URL without an `Accept: text/markdown` header; that combination returns 404.
+5. When a page is missing locally or a newly announced feature is absent, check the upstream index at `https://docs.grok.com/llms.txt`. To fetch a page online, request its `.md` URL without an `Accept: text/markdown` header; that combination returns 404.
 
 ## Core integration patterns
 

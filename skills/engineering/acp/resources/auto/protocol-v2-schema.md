@@ -987,6 +987,78 @@ See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/e
 
 The full set of configuration options and their current values.
 
+### session/set\_title
+
+Sets the title of a session.
+
+This method is only available if the Agent advertises the `session.title` capability.
+
+The session does not need to be active on the connection. The Agent stores the title
+and returns the title it stored, which can differ from the requested one.
+
+#### SetSessionTitleRequest
+
+Request parameters for setting the title of a session.
+
+Only available if the Agent supports the `session.title` capability.
+
+The session does not need to be active on the connection, so Clients can rename sessions
+they found through `session/list`. A session that does not exist gets `-32002`.
+
+The Agent responds once it has stored the title. After that, the Agent SHOULD NOT
+replace the title with one it generates.
+
+See protocol docs: [Setting a title](https://agentclientprotocol.com/protocol/v2/session-titles.md#setting-a-title)
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow Clients and Agents to attach additional
+metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+Implementations MUST NOT assign meaning to keys they do not recognize.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/extensibility.md)
+
+**sessionId** `[SessionId](#sessionid)` *required*
+
+The ID of the session to rename.
+
+**title** `string` *required*
+
+The new title for the session, in plain text.
+
+Required and non-null. The Agent MAY normalize the title before storing it, for
+example by trimming whitespace or truncating it. A title the Agent doesn't accept,
+including one that is empty after normalization, gets `-32602`.
+
+#### SetSessionTitleResponse
+
+Response from setting the title of a session.
+
+See protocol docs: [Setting a title](https://agentclientprotocol.com/protocol/v2/session-titles.md#setting-a-title)
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow Clients and Agents to attach additional
+metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+Implementations MUST NOT assign meaning to keys they do not recognize.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/extensibility.md)
+
+**title** `string` *required*
+
+The title the Agent stored, in plain text.
+
+It differs from the requested title if the Agent normalized it. Clients SHOULD
+display this value rather than the one they sent.
+
 ### terminal/cancel
 
 Stops one terminal's process without cancelling the rest of the session's work.
@@ -6275,6 +6347,16 @@ Whether the Agent supports `systemPrompt` on session lifecycle requests.
 Optional. Omitted and `null` are equivalent and mean the Agent does not advertise support.
 Supplying `{}` means the Agent supports `systemPrompt` in `append` mode.
 
+**title** `[SessionTitleCapabilities](#sessiontitlecapabilities) | null`
+
+Whether the Agent supports `session/set_title`.
+
+Optional. Omitted and `null` are equivalent and mean the Agent does not advertise support.
+Supplying `{}` means Clients can set session titles.
+
+Agents report titles through `session/list` and `session_info_update` whether or not
+they advertise this capability.
+
 ## SessionConfigBoolean
 
 A boolean on/off toggle session configuration option payload.
@@ -6839,6 +6921,26 @@ Capabilities for the `override` system prompt mode.
 
 Supplying `{}` means the Agent supports replacing its built-in default
 instructions with the Client-provided system prompt.
+
+**Type:** Object
+
+**Properties:**
+
+**\_meta** `object | null`
+
+The \_meta property is reserved by ACP to allow Clients and Agents to attach additional
+metadata to their interactions. Omitted and `null` are equivalent and mean no metadata.
+Implementations MUST NOT assign meaning to keys they do not recognize.
+
+See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/extensibility.md)
+
+## SessionTitleCapabilities
+
+Capabilities for the `session/set_title` method.
+
+Supplying `{}` means Clients can set session titles.
+
+See protocol docs: [Checking support](https://agentclientprotocol.com/protocol/v2/session-titles.md#checking-support)
 
 **Type:** Object
 
@@ -7662,15 +7764,19 @@ Omitted leaves the last reported cost unchanged. `null` clears it. A value repla
 
 The discriminator value. Must be `"usage_update"`.
 
-**size** `uint64` *required*
+**size** `integer | null`
 
 Total context window size in tokens.
 
+Omitted leaves the last reported size unchanged. `null` clears it. A value replaces it.
+
 * Minimum: `0`
 
-**used** `uint64` *required*
+**used** `integer | null`
 
 Tokens currently in context.
+
+Omitted leaves the last reported value unchanged. `null` clears it. A value replaces it.
 
 * Minimum: `0`
 
@@ -9512,6 +9618,10 @@ The protocol versions the Agent supports.
 
 Context window and cost update for a session.
 
+Omitted fields leave the last reported values unchanged. `null` clears the
+corresponding value. A concrete `_meta` object patches the stored metadata by
+top-level key.
+
 **Type:** Object
 
 **Properties:**
@@ -9533,15 +9643,19 @@ Cumulative session cost.
 
 Omitted leaves the last reported cost unchanged. `null` clears it. A value replaces it.
 
-**size** `uint64` *required*
+**size** `integer | null`
 
 Total context window size in tokens.
 
+Omitted leaves the last reported size unchanged. `null` clears it. A value replaces it.
+
 * Minimum: `0`
 
-**used** `uint64` *required*
+**used** `integer | null`
 
 Tokens currently in context.
+
+Omitted leaves the last reported value unchanged. `null` clears it. A value replaces it.
 
 * Minimum: `0`
 

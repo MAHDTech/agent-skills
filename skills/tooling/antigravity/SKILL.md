@@ -5,9 +5,14 @@ resources:
   - https://antigravity.google/docs/agent-settings.md
   - https://antigravity.google/docs/artifact-review.md
   - https://antigravity.google/docs/artifacts.md
+  - https://antigravity.google/docs/at-mentions.md
   - https://antigravity.google/docs/boost.md
+  - https://antigravity.google/docs/browser.md
+  - https://antigravity.google/docs/build-plugins.md
   - https://antigravity.google/docs/build-with-google.md
   - https://antigravity.google/docs/changelog.md
+  - https://antigravity.google/docs/cheatsheet.md
+  - https://antigravity.google/docs/cli/acp.md
   - https://antigravity.google/docs/cli/artifacts.md
   - https://antigravity.google/docs/cli/best-practices.md
   - https://antigravity.google/docs/cli/commands/agents.md
@@ -35,57 +40,112 @@ resources:
   - https://antigravity.google/docs/cli/troubleshooting.md
   - https://antigravity.google/docs/cli/using.md
   - https://antigravity.google/docs/cli/vim-editor-mode.md
+  - https://antigravity.google/docs/commands/agy-customizations.md
+  - https://antigravity.google/docs/commands/antigravity-guide.md
+  - https://antigravity.google/docs/commands/automation.md
   - https://antigravity.google/docs/commands/browser.md
+  - https://antigravity.google/docs/commands/btw.md
+  - https://antigravity.google/docs/commands/compact.md
+  - https://antigravity.google/docs/commands/generative-ui.md
   - https://antigravity.google/docs/commands/goal.md
   - https://antigravity.google/docs/commands/grill-me.md
   - https://antigravity.google/docs/commands/learn.md
+  - https://antigravity.google/docs/commands/mcp-app-development.md
   - https://antigravity.google/docs/commands/schedule.md
+  - https://antigravity.google/docs/customization-discovery.md
+  - https://antigravity.google/docs/dynamic-workflows.md
   - https://antigravity.google/docs/enterprise.md
   - https://antigravity.google/docs/faq.md
   - https://antigravity.google/docs/features.md
   - https://antigravity.google/docs/firebase-studio-migration.md
+  - https://antigravity.google/docs/fork.md
   - https://antigravity.google/docs/getting-started.md
   - https://antigravity.google/docs/hooks.md
   - https://antigravity.google/docs/ide/agent-side-panel.md
   - https://antigravity.google/docs/ide/allowlist-denylist.md
-  - https://antigravity.google/docs/ide/browser.md
   - https://antigravity.google/docs/ide/browser-recordings.md
+  - https://antigravity.google/docs/ide/browser.md
   - https://antigravity.google/docs/ide/extensions.md
+  - https://antigravity.google/docs/ide/extensions/acp.md
+  - https://antigravity.google/docs/ide/extensions/android-studio.md
+  - https://antigravity.google/docs/ide/extensions/eclipse.md
+  - https://antigravity.google/docs/ide/extensions/jetbrains.md
+  - https://antigravity.google/docs/ide/extensions/visual-studio.md
+  - https://antigravity.google/docs/ide/extensions/vscode.md
+  - https://antigravity.google/docs/ide/extensions/xcode.md
+  - https://antigravity.google/docs/ide/extensions/zed.md
   - https://antigravity.google/docs/ide/review-changes-editor.md
   - https://antigravity.google/docs/ide/separate-chrome-profile.md
   - https://antigravity.google/docs/ide/tab.md
   - https://antigravity.google/docs/ide/workflows.md
   - https://antigravity.google/docs/implementation-plan.md
   - https://antigravity.google/docs/install.md
+  - https://antigravity.google/docs/jupyter-notebooks.md
+  - https://antigravity.google/docs/learn.md
+  - https://antigravity.google/docs/learn/build-3d-browser-world.md
+  - https://antigravity.google/docs/learn/build-3d-pop-out-poster-studio.md
+  - https://antigravity.google/docs/learn/build-live-bouncing-ball-odds-game.md
+  - https://antigravity.google/docs/learn/choosing-a-surface.md
+  - https://antigravity.google/docs/learn/choosing-an-agent-pattern.md
+  - https://antigravity.google/docs/learn/context-and-tokens.md
+  - https://antigravity.google/docs/learn/extending-antigravity.md
+  - https://antigravity.google/docs/learn/how-agents-work.md
+  - https://antigravity.google/docs/learn/permissions-and-unattended-runs.md
+  - https://antigravity.google/docs/learn/prompting.md
+  - https://antigravity.google/docs/learn/verification-and-guardrails.md
+  - https://antigravity.google/docs/learn/working-remotely.md
   - https://antigravity.google/docs/marketplace.md
+  - https://antigravity.google/docs/mcp-apps.md
   - https://antigravity.google/docs/mcp.md
+  - https://antigravity.google/docs/migration/claude-code.md
+  - https://antigravity.google/docs/migration/codex.md
+  - https://antigravity.google/docs/migration/cursor.md
+  - https://antigravity.google/docs/migration/workflows-to-skills.md
   - https://antigravity.google/docs/models.md
   - https://antigravity.google/docs/overview.md
+  - https://antigravity.google/docs/pay-as-you-go.md
   - https://antigravity.google/docs/permissions.md
   - https://antigravity.google/docs/plan.md
   - https://antigravity.google/docs/plans.md
   - https://antigravity.google/docs/plugins.md
   - https://antigravity.google/docs/projects.md
+  - https://antigravity.google/docs/remote-agents.md
   - https://antigravity.google/docs/remote-control.md
+  - https://antigravity.google/docs/review-changes.md
   - https://antigravity.google/docs/rules.md
   - https://antigravity.google/docs/sandbox.md
   - https://antigravity.google/docs/screenshots.md
+  - https://antigravity.google/docs/sdk/authentication.md
+  - https://antigravity.google/docs/sdk/examples.md
   - https://antigravity.google/docs/sdk/lifecycle.md
   - https://antigravity.google/docs/sdk/local-models.md
   - https://antigravity.google/docs/sdk/mcp.md
+  - https://antigravity.google/docs/sdk/models.md
+  - https://antigravity.google/docs/sdk/observability.md
   - https://antigravity.google/docs/sdk/overview.md
   - https://antigravity.google/docs/sdk/personas.md
   - https://antigravity.google/docs/sdk/policies.md
+  - https://antigravity.google/docs/sdk/quickstart.md
+  - https://antigravity.google/docs/sdk/reference.md
+  - https://antigravity.google/docs/sdk/sessions.md
+  - https://antigravity.google/docs/sdk/streaming.md
   - https://antigravity.google/docs/sdk/structured-output.md
   - https://antigravity.google/docs/sdk/subagents.md
   - https://antigravity.google/docs/sdk/tools.md
+  - https://antigravity.google/docs/sdk/workflows.md
+  - https://antigravity.google/docs/search.md
   - https://antigravity.google/docs/settings.md
+  - https://antigravity.google/docs/side-panel.md
   - https://antigravity.google/docs/sidecars.md
   - https://antigravity.google/docs/skills.md
   - https://antigravity.google/docs/slash-commands.md
+  - https://antigravity.google/docs/ssh.md
   - https://antigravity.google/docs/subagents.md
+  - https://antigravity.google/docs/swarm.md
   - https://antigravity.google/docs/teamwork.md
+  - https://antigravity.google/docs/voice-mode.md
   - https://antigravity.google/docs/walkthrough.md
+  - https://antigravity.google/docs/workspace.md
 ---
 
 # Google Antigravity documentation

@@ -354,6 +354,14 @@ The [`session/delete`](https://agentclientprotocol.com/protocol/v1/session-delet
 Omitted or `null` both mean the Agent does not advertise support. Supplying an
 empty object means the Agent supports deleting sessions from `session/list`.
 
+**title** `SessionTitleCapabilities Object`
+
+The [`session/set_title`](https://agentclientprotocol.com/protocol/v1/session-titles) method is available.
+Omitted or `null` both mean the Agent does not advertise support. Supplying an
+empty object means Clients can set session titles. Agents report titles
+through `session/list` and `session_info_update` whether or not they advertise
+this capability.
+
 **additionalDirectories** `SessionAdditionalDirectoriesCapabilities Object`
 
 The Agent supports `additionalDirectories` on supported session lifecycle

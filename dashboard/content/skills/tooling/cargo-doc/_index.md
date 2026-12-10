@@ -25,7 +25,7 @@ Bare `cargo doc` documents every dependency. Scope builds to the packages you ne
 cargo doc -p tower-http --no-deps
 
 # Build docs for multiple dependencies:
-cargo doc -p egui -p bevy_egui --no-deps
+cargo doc -p serde -p tokio --no-deps
 
 # Include optional features to reveal conditionally compiled APIs:
 cargo doc -p serde --all-features --no-deps
@@ -50,10 +50,10 @@ Navigate `target/doc/<lib_name>/` directly with search tools:
 
    ```bash
    # List method anchors on a struct or trait:
-   grep -o -E 'id="method\.[^"]+"' target/doc/egui/struct.Ui.html | sort -u | head -n 30
+   grep -o -E 'id="method\.[^"]+"' target/doc/tower_http/trace/struct.TraceLayer.html | sort -u | head -n 30
 
    # Search stripped HTML text for a method signature:
-   sed -E 's/<[^>]+>//g' target/doc/egui/struct.Ui.html | grep -n -A 2 "pub fn add"
+   sed -E 's/<[^>]+>//g' target/doc/tower_http/trace/struct.TraceLayer.html | grep -n -A 2 "pub fn new_for_http"
    ```
 
 ## 3. Query docs.rs before adding a crate

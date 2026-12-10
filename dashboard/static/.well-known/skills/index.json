@@ -114,7 +114,7 @@
     },
     {
       "name": "dreamwork",
-      "description": "Plan GitHub Issues or a Milestone with the human, implement and council-review them autonomously in T3 Code worktrees, and deliver a CI-green, bot-reviewed pull request for human UAT and merge. Use only when the user explicitly requests Dreamwork in T3 Code.",
+      "description": "Plan GitHub Issues or a Milestone, implement and council-review them in T3 Code worktrees, and deliver a CI-green PR for human UAT. Use only when explicitly invoked in T3 Code.",
       "files": [
         "SKILL.md"
       ]
@@ -218,27 +218,6 @@
       ]
     },
     {
-      "name": "guards-debug",
-      "description": "Diagnose and recover stuck or failing agy-guards sessions, hooks, spokes, or factory shifts from outside an active run. Use only when the user explicitly requests GUARDS debugging.",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "guards-goal",
-      "description": "Set or resume a persistent goal and pursue it until every requirement is verified or blocked. Use only when the user explicitly asks for a goal that persists across turns.",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "guards-run-factory",
-      "description": "Run the GUARDS factory unattended over a single repository backlog, single-repo chores, or a parallel multi-repo chores fleet through headless agy batches, peer review, and rework. Use when explicitly starting a bounded factory shift or fleet chores run.",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "handoff",
       "description": "Summarize the current conversation into a temporary handoff for another agent or session. Use when transferring unfinished work; reference durable artifacts, suggest relevant skills, and redact secrets.",
       "files": [
@@ -255,13 +234,6 @@
     {
       "name": "icp",
       "description": "Build, secure, and deploy Internet Computer (ICP) canisters and dapps in Motoko, Rust, or TypeScript. Use for canister state and upgrades, ICRC or chain-key tokens, identity, HTTPS outcalls, or icp CLI work.",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "install-skills",
-      "description": "Install, update, remove, or troubleshoot agent skill collections with the skills.sh CLI when explicitly requested, including runtime wiring and install verification.",
       "files": [
         "SKILL.md"
       ]
@@ -498,13 +470,6 @@
       ]
     },
     {
-      "name": "slingshot",
-      "description": "Operate, diagnose, and develop Slingshot UEFI boot, NixOS rollout, SecretSpec delivery, and dashboard services. Use for /api/v1 telemetry, worker CLI commands, or Slingshot contracts.",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "store-plan",
       "description": "Save an agreed conversation plan, decisions, action items, and open questions to a reviewable Markdown file in docs/plans/. Use when a durable repository plan is needed rather than a temporary handoff.",
       "files": [
@@ -540,13 +505,6 @@
       ]
     },
     {
-      "name": "total-recall",
-      "description": "Maintain an append-only TSV decision trail and audit its evidence against the transcript. Use when explicitly requesting a persistent audit trail for autonomous work, multi-phase migrations, or risky refactors.",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
       "name": "understand-codebase",
       "description": "Analyze a source codebase into an evidence-backed architecture teardown, critique, and transferable learnings report when explicitly requested. Skip for shallow PR briefings or compiled binaries.",
       "files": [
@@ -570,13 +528,6 @@
     {
       "name": "wayfinder",
       "description": "Chart a large, ambiguous effort as an issue-tracker map of investigation tickets. Use when asked to map unknown decisions or work one frontier ticket per session, rather than slice known implementation work.",
-      "files": [
-        "SKILL.md"
-      ]
-    },
-    {
-      "name": "wtf",
-      "description": "Rewrite your own last response more briefly and plainly when the user signals confusion, such as \"huh\" or \"in English\". Use for confusion about your message, not requests to explain an error, output, or regex.",
       "files": [
         "SKILL.md"
       ]

@@ -132,6 +132,12 @@ Visit [the registry repository on GitHub](https://github.com/agentclientprotocol
 >
 > [https://github.com/github/copilot-cli](https://github.com/github/copilot-cli)
 
+> [card] [GitLab Duo](https://docs.gitlab.com/user/gitlab_duo_cli/use/#use-the-gitlab-duo-cli-in-an-acp-client)
+>
+> Use the GitLab Duo CLI as a coding agent in your editor (experimental)
+>
+> [https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp)
+
 > [card] [GLM Agent](https://github.com/stefandevo/glm-acp-agent)
 >
 > ACP agent powered by Zhipu AI's GLM Coding Plan models (glm-5.1, glm-5-turbo, glm-4.7, glm-4.5-air). Supports streaming, tool calls, mid-session model switching, image input via Z.AI Coding Plan Vision MCP, and session load/fork/resume with on-disk persistence.
