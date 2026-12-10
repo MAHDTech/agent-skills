@@ -17,6 +17,12 @@ skill_name = "acp"
 
 This page tracks lifecycle changes for ACP Requests for Dialog. For broader ACP announcements, see [Updates](https://agentclientprotocol.com/updates.md).
 
+**December 9, 2026**
+
+## Client-Set Session Titles RFD moves to Completed
+
+The [Client-Set Session Titles RFD](https://agentclientprotocol.com/rfds/session-set-title.md) has moved to Completed. `session/set_title` and the Agent's `title` session capability are part of the default v1 and v2 schemas.
+
 **December 7, 2026**
 
 ## Agent Authentication State Query RFD moves to Completed

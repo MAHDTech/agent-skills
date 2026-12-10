@@ -1,0 +1,7 @@
+interface:
+  display_name: "Agent2Agent (A2A) Protocol"
+  short_description: "Build and debug Agent2Agent (A2A) v1.0 agents and clients"
+  default_prompt: "Use $a2a to build, integrate, or debug Agent2Agent (A2A) agents and clients."
+
+policy:
+  allow_implicit_invocation: true

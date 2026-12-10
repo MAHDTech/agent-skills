@@ -113,7 +113,7 @@ Allow packages that are not supported on the current system.
 
 ## nixpkgs.allowlisted\_licenses
 
-A list of license names to allow. Uses nixpkgs license attribute names (e.g. `gpl3Only`, `mit`, `asl20`). See [nixpkgs license list](https://github.com/NixOS/nixpkgs/blob/master/lib/licenses.nix).
+A list of license names to allow. Uses nixpkgs license attribute names (e.g. `gpl3Only`, `mit`, `asl20`). See [nixpkgs license list](https://github.com/NixOS/nixpkgs/blob/master/lib/licenses/licenses.nix).
 
 *Type:* `list of string` · *Default:* `[]`
 
@@ -125,7 +125,7 @@ Accept the Android SDK license. Can also be set via the `NIXPKGS_ACCEPT_ANDROID_
 
 ## nixpkgs.blocklisted\_licenses
 
-A list of license names to block. Uses nixpkgs license attribute names (e.g. `unfree`, `bsl11`). See [nixpkgs license list](https://github.com/NixOS/nixpkgs/blob/master/lib/licenses.nix).
+A list of license names to block. Uses nixpkgs license attribute names (e.g. `unfree`, `bsl11`). See [nixpkgs license list](https://github.com/NixOS/nixpkgs/blob/master/lib/licenses/licenses.nix).
 
 *Type:* `list of string` · *Default:* `[]`
 

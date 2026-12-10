@@ -92,8 +92,8 @@ CI=true SECRETSPEC_PROVIDER=env SECRETSPEC_REASON="run project tests" \
 
 ## References
 
-- devenv docs: `resources/auto/devenv-llms-full.txt` (single file, includes the CLI reference and every option) or the per-page files indexed by `resources/auto/devenv-llms.txt`.
-- SecretSpec docs: `resources/auto/llms-full.txt` and the per-page files indexed by `resources/auto/llms.txt`.
+- devenv docs: `resources/auto/devenv-llms-full.txt` (guides, languages, services, tasks, and Nix configuration options) or the per-page files indexed by `resources/auto/devenv-llms.txt`; verify exact CLI flags with `devenv --help` or `devenv <subcommand> --help`.
+- SecretSpec docs: `resources/auto/llms-full.txt` and the per-page files indexed by `resources/auto/llms.txt` (including `resources/auto/reference-cli-index.md` for SecretSpec CLI commands).
 
 ## Completion criteria
 

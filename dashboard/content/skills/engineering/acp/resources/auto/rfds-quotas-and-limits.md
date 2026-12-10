@@ -410,11 +410,8 @@ not enabled or a policy that forbids it.
 `Quota exceeded` is a new ACP error code for a request or a prompt that fails because a quota limit was reached. Its
 number is `-32003`.
 
-The number comes from `-32000` to `-32019`, where ACP's `-32000` and `-32002` already are. That is the first part of the
-block that JSON-RPC reserves for implementation-defined errors, `-32000` to `-32099`. [MCP's error code
-policy](https://modelcontextprotocol.io/specification/2026-07-28/basic#error-codes) allocates no new codes in that part,
-so MCP will not give `-32003` another meaning. MCP defines its own codes in `-32020` to `-32099`. ACP uses a number from
-there only for the same error, as with `-32022` (Unsupported protocol version).
+The number comes from `-32000` to `-32099`, the range that JSON-RPC reserves for implementation-defined errors. ACP's
+`-32000` and `-32002` are already there.
 
 For a prompt, the Agent reports the error where ACP [reports any prompt
 failure](https://agentclientprotocol.com/protocol/v2/prompt-lifecycle.md#failures):
@@ -441,6 +438,10 @@ The `data` of the error is a `QuotaExceededErrorData` object, as `-32022` (Unsup
 
 If the provider reports a delay instead of a reset time, the Agent adds the delay to the time it received the provider's
 response and sends the result as `resetsAt`.
+
+When more than one meter has reached its limit, the Agent SHOULD report the meter whose `resetsAt` is the earliest time
+a retry can succeed. For a 5-hour window and a weekly window of one pool, that is the window that resets last. For a
+plan pool and an extra-usage pool that the Agent uses when the plan is exhausted, that is the meter that resets first.
 
 After the user message is inserted:
 
@@ -891,6 +892,7 @@ duration also goes with the RFC 3339 timestamps that ACP uses.
 
 ## Revision history
 
+* 2026-12-09: Say which meter the `Quota exceeded` error reports when more than one meter has reached its limit.
 * 2026-12-07: Steps 1 and 2 of the plan landed. The v1 and v2 unstable schemas have `quota/status`,
   `quota/status_update`, the `quota` capability, the quota types and the `-32003` (Quota exceeded) error code, behind
   the `unstable_quota` feature. `-32003` is no longer a placeholder.

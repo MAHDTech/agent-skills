@@ -113,6 +113,7 @@ devenv --no-tui test
 
 The core build, debug, and delivery loop.
 
+- **[a2a](skills/engineering/a2a/SKILL.md)** - Build, integrate, or debug Agent2Agent (A2A) protocol agents and clients against the v1.0 spec. Use for Agent Cards, tasks, streaming, push notifications, protocol bindings, or SDKs.
 - **[acp](skills/engineering/acp/SKILL.md)** - Build, integrate, or debug Agent Client Protocol agents and clients with official SDKs. Use for ACP sessions, tool calls, schemas, transports, or protocol migrations.
 - **[agent-router](skills/engineering/agent-router/SKILL.md)** - Configure, route, or troubleshoot AgentRouter AI gateways, unified LLM endpoints, and MCP or A2A servers, including the gateway powering Nutanix Enterprise AI (NAI).
 - **[casita](skills/engineering/casita/SKILL.md)** - Store, sync, and verify immutable content-addressed object graphs with the Casita CLI or Rust API. Use for imports, named roots and retention, sync, Casitar archives, integrity checks, or garbage collection.
@@ -135,7 +136,6 @@ The core build, debug, and delivery loop.
 - **[reverse-engineer-binary](skills/engineering/reverse-engineer-binary/SKILL.md)** - Reverse engineer compiled binaries, packaged apps, Electron bundles, or APKs via tiered CLI triage and evidence-backed critique when explicitly requested. Skip for ordinary source repositories.
 - **[rig](skills/engineering/rig/SKILL.md)** - Build Rust LLM applications, agents, and Bevy harness plugins with Rig. Use for rig, rig-core, rig-agent, providers, tools, RAG, memory, cassettes, MCP, or extending the rig coding agent.
 - **[sculpt-code](skills/engineering/sculpt-code/SKILL.md)** - Refactor a scoped diff or selected files for clearer naming, control flow, structure, and less duplication or dead code. Use for cleanup that preserves behavior.
-- **[slingshot](skills/engineering/slingshot/SKILL.md)** - Operate, diagnose, and develop Slingshot UEFI boot, NixOS rollout, SecretSpec delivery, and dashboard services. Use for /api/v1 telemetry, worker CLI commands, or Slingshot contracts.
 - **[tdd](skills/engineering/tdd/SKILL.md)** - Build features or fixes test-first using a red-to-green loop. Use for behavior-focused integration tests, choosing public test seams, and avoiding tests coupled to internals.
 - **[understand-codebase](skills/engineering/understand-codebase/SKILL.md)** - Analyze a source codebase into an evidence-backed architecture teardown, critique, and transferable learnings report when explicitly requested. Skip for shallow PR briefings or compiled binaries.
 - **[upgrade-dependencies](skills/engineering/upgrade-dependencies/SKILL.md)** - Upgrade packages, frameworks, or language/runtime versions using release notes and a green test baseline. Use for version bumps, breaking migrations, and lockfile changes.
@@ -151,7 +151,7 @@ Game engines and game-development workflows.
 
 Turn ideas into specs, tickets, and multi-session plans.
 
-- **[dreamwork](skills/planning/dreamwork/SKILL.md)** - Plan GitHub Issues or a Milestone with the human, implement and council-review them autonomously in T3 Code worktrees, and deliver a CI-green, bot-reviewed pull request for human UAT and merge. Use only when the user explicitly requests Dreamwork in T3 Code.
+- **[dreamwork](skills/planning/dreamwork/SKILL.md)** - Plan GitHub Issues or a Milestone, implement and council-review them in T3 Code worktrees, and deliver a CI-green PR for human UAT. Use only when explicitly invoked in T3 Code.
 - **[estimate-work](skills/planning/estimate-work/SKILL.md)** - Estimate a plan or ticket set using relative sizes or time ranges, reference history, named assumptions, and risk. Use when sizing work, forecasting delivery, or deciding whether uncertainty needs a spike.
 - **[grilling](skills/planning/grilling/SKILL.md)** - Interview the user one decision at a time before coding, optionally recording a glossary and ADRs. Use when explicitly asked to stress-test a design, or when a wayfinder run needs its planning interview.
 - **[handoff](skills/planning/handoff/SKILL.md)** - Summarize the current conversation into a temporary handoff for another agent or session. Use when transferring unfinished work; reference durable artifacts, suggest relevant skills, and redact secrets.
@@ -196,8 +196,6 @@ Self-critique and review of your own work.
 - **[critical-thinking](skills/reflection/critical-thinking/SKILL.md)** - Stress-test your immediately preceding response for hidden assumptions, weak evidence, logical gaps, and practical risks. Use to challenge your own advice before the user acts, not to review a code diff.
 - **[scope-sweep](skills/reflection/scope-sweep/SKILL.md)** - Check finished work for incomplete tasks, missed requirements, unhandled scope, and operational follow-ups. Use before declaring a scope complete, citing evidence for each remaining gap.
 - **[self-review](skills/reflection/self-review/SKILL.md)** - Review your implementation diff for unfinished work, non-idiomatic code, and inconsistency with project conventions. Use after a task to apply focused fixes, with file-and-line evidence for each change.
-- **[total-recall](skills/reflection/total-recall/SKILL.md)** - Maintain an append-only TSV decision trail and audit its evidence against the transcript. Use when explicitly requesting a persistent audit trail for autonomous work, multi-phase migrations, or risky refactors.
-- **[wtf](skills/reflection/wtf/SKILL.md)** - Rewrite your own last response more briefly and plainly when the user signals confusion, such as "huh" or "in English". Use for confusion about your message, not requests to explain an error, output, or regex.
 
 ### Writing
 
@@ -225,7 +223,6 @@ Environments, CLIs, and agent conventions.
 - **[cargo-doc](skills/tooling/cargo-doc/SKILL.md)** - Verify Rust crate APIs with local cargo doc output or docs.rs. Use to inspect exact signatures, methods, traits, and feature-gated items for the project version.
 - **[devenv](skills/tooling/devenv/SKILL.md)** - Manage shells, dependencies, SecretSpec, hooks, and tests in devenv projects. Use when a repository has devenv.nix or devenv.yaml, or when running devenv commands.
 - **[herdr](skills/tooling/herdr/SKILL.md)** - Operate Herdr panes, workspaces, or agent sessions (requires HERDR_ENV=1) only when the user explicitly asks to use Herdr. Also use for Herdr setup, config, keybindings, and troubleshooting questions.
-- **[install-skills](skills/tooling/install-skills/SKILL.md)** - Install, update, remove, or troubleshoot agent skill collections with the skills.sh CLI when explicitly requested, including runtime wiring and install verification.
 - **[jj](skills/tooling/jj/SKILL.md)** - Use Jujutsu (jj) in repositories with .jj, or for jj-specific tasks. Inspect history, shape changes, write revsets/filesets, resolve conflicts, and manage bookmarks or remotes.
 - **[nix-shell](skills/tooling/nix-shell/SKILL.md)** - Run missing ad-hoc CLI utilities in ephemeral nix shell environments when Nix is installed and the project has no devenv or Nix dev shell. Use for one-off diagnostics or conversions.
 - **[noslop](skills/tooling/noslop/SKILL.md)** - Apply the No AI Slop Manifesto principles across code, docs, plans, reviews, and messages. Use when the user says "no slop" or asks to prevent AI slop, not for copy-editing existing prose.
@@ -235,14 +232,6 @@ Environments, CLIs, and agent conventions.
 - **[tailwind](skills/tooling/tailwind/SKILL.md)** - Style components or build CSS with Tailwind CSS v4. Use for utility classes, CSS-first theme variables, imports, and CLI stylesheet compilation.
 - **[zed](skills/tooling/zed/SKILL.md)** - Configure or troubleshoot Zed editor settings, keybindings, and language servers. Use to verify Zed option names and update user or project settings in the correct scope.
 - **[zola](skills/tooling/zola/SKILL.md)** - Build, serve, or customize an existing Zola site. Use for Tera templates and components, taxonomies, zola.toml options, theme changes, or Zola build and link checks.
-
-### GUARDS
-
-Autonomous GUARDS software factory, debugging, and persistent goal workflows.
-
-- **[guards-debug](skills/guards/guards-debug/SKILL.md)** - Diagnose and recover stuck or failing agy-guards sessions, hooks, spokes, or factory shifts from outside an active run. Use only when the user explicitly requests GUARDS debugging.
-- **[guards-goal](skills/guards/guards-goal/SKILL.md)** - Set or resume a persistent goal and pursue it until every requirement is verified or blocked. Use only when the user explicitly asks for a goal that persists across turns.
-- **[guards-run-factory](skills/guards/guards-run-factory/SKILL.md)** - Run the GUARDS factory unattended over a single repository backlog, single-repo chores, or a parallel multi-repo chores fleet through headless agy batches, peer review, and rework. Use when explicitly starting a bounded factory shift or fleet chores run.
 
 ### Vendor Skills
 
@@ -265,6 +254,7 @@ Skills maintained by this vendor.
 - **[gateway-workers](skills/vendor/cloudflare/gateway-workers/SKILL.md)** - Build, debug, or review Cloudflare Workers invoked by the Forward action in Gateway HTTP policies, including the GatewayMiddleware entrypoint, Gateway types, context, and continuation.
 - **[k2](skills/vendor/cloudflare/k2/SKILL.md)** - Build and troubleshoot Cloudflare K2 or K2 Streams durable logs. Use for stream setup, producing from Workers or HTTP, configuring retention and inputs, and consuming through subscriptions.
 - **[nextjs-on-cloudflare](skills/vendor/cloudflare/nextjs-on-cloudflare/SKILL.md)** - Build, migrate, and deploy Next.js apps on Cloudflare Workers with vinext. Use when starting a Next.js project on Cloudflare, moving an existing app to Workers, choosing between vinext and OpenNext, or setting up vinext for Workers. For setup, migration, or deployment, install vinext's upstream skills with `npx skills add cloudflare/vinext` if missing, then read and follow the applicable skill and docs.
+- **[programmable-flow-protection](skills/vendor/cloudflare/programmable-flow-protection/SKILL.md)** - Write, verify, test, debug, review, or deploy Cloudflare Programmable Flow Protection (PFP) programs, C compiled to eBPF that passes or drops UDP packets for Magic Transit. Use for `cf_ebpf_main`, pfp-tools, pfp-verifier errors, PCAP debugging, PFP rules, state, challenges, and parameter maps, and for custom UDP protocols, such as gaming or VoIP, that must survive spoofed floods.
 - **[sandbox-migrate-to-next](skills/vendor/cloudflare/sandbox-migrate-to-next/SKILL.md)** - Migrate Cloudflare Sandbox apps from stable @cloudflare/sandbox to @cloudflare/sandbox@next (SDK 1.0 preview). Use sandbox-next for apps already on the preview.
 - **[sandbox-next](skills/vendor/cloudflare/sandbox-next/SKILL.md)** - Build or maintain Cloudflare Sandbox apps on @cloudflare/sandbox@next (SDK 1.0 preview). Use sandbox-migrate-to-next when porting a stable app.
 - **[sandbox-stable](skills/vendor/cloudflare/sandbox-stable/SKILL.md)** - Build or maintain Cloudflare Sandbox apps on the stable @cloudflare/sandbox package. Use sandbox-next for preview apps and sandbox-migrate-to-next for stable-to-preview migrations.

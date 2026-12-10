@@ -147,15 +147,16 @@ Other v1 methods: `authenticate`, `logout` (gated by `agentCapabilities.auth.log
 - Elicitation: the agent asks for structured, non-sensitive input with `elicitation/create` in form mode, or sends the user to an out-of-band URL in URL mode. Clients advertise supported modes under `clientCapabilities.elicitation`. See `protocol-v1-elicitation.md`.
 - File system and terminals: only call `fs/*` or `terminal/*` methods when the client advertised the matching `clientCapabilities`. See `protocol-v1-file-system.md` and `protocol-v1-terminals.md`.
 
-## v1 and v2 (draft)
+## v1 and v2 (Preview)
 
-ACP v2 is published as a draft. Implementations should keep v1 working, negotiate the version per connection via `protocolVersion` in `initialize`, and gate v2 behind feature flags. Key v2 changes from `protocol-v2-migration.md`:
+ACP v2 moved from Draft to Preview (`announcements-acp-v2-preview.md`). Implementations should keep v1 working, negotiate the version per connection via `protocolVersion` in `initialize`, and gate v2 behind feature flags. Key v2 changes from `protocol-v2-migration.md` and `announcements-acp-v2-preview.md`:
 
-- The `session/prompt` response only acknowledges acceptance. Progress, completion, and the stop reason arrive in `state_update` notifications.
+- `session/prompt` acknowledges prompt insertion and returns its `messageId` (and clients can send prompts while busy); progress, completion, and stop reasons arrive in `state_update` notifications (with stop reason `error` able to carry a JSON-RPC error object).
+- Background work is tracked in `state_update.background` (independent terminals, tool calls, and subagents), tool calls add a `paused` status, and cancellable items support `tool_call/cancel` and `terminal/cancel`.
 - Updates are upserts patched by ID: omitted fields are unchanged, `null` clears, values replace, chunks append.
 - The client file system, terminal, and session modes APIs are removed. `session/load` is replaced by `session/resume` with `replayFrom`, and `session/set_mode` by `session/set_config_option`.
 - `authenticate` and `logout` become `auth/login` and `auth/logout`. `session/list`, `session/resume`, and `session/close` become required.
-- Capabilities are reorganized into one `capabilities` object plus a required `info` field on each side.
+- Capabilities are reorganized into one `capabilities` object plus a required `info` field on each side, and the Rust, TypeScript, Kotlin, and Python SDKs expose v2 APIs.
 
 ## SDKs and tooling
 
@@ -175,14 +176,14 @@ Search `resources/auto/` before answering a protocol question:
 
 - Message shapes and lifecycle: `protocol-v1-overview.md`, `protocol-v1-initialization.md`, `protocol-v1-session-setup.md`, `protocol-v1-prompt-turn.md`, `protocol-v1-cancellation.md`, `protocol-v1-transports.md`.
 - Field-level types and every `SessionUpdate` variant: `protocol-v1-schema.md`.
-- Optional features: `protocol-v1-tool-calls.md`, `protocol-v1-agent-plan.md`, `protocol-v1-session-config-options.md`, `protocol-v1-elicitation.md`, `protocol-v1-file-system.md`, `protocol-v1-terminals.md`, `protocol-v1-authentication.md`, `protocol-v1-session-list.md`, `protocol-v1-session-delete.md`.
-- v2 draft: `protocol-v2-migration.md` and the other `protocol-v2-*.md` files.
+- Optional features: `protocol-v1-tool-calls.md`, `protocol-v1-agent-plan.md`, `protocol-v1-session-config-options.md`, `protocol-v1-elicitation.md`, `protocol-v1-file-system.md`, `protocol-v1-terminals.md`, `protocol-v1-authentication.md`, `protocol-v1-session-list.md`, `protocol-v1-session-delete.md`, `protocol-v1-session-titles.md`.
+- v2 Preview: `announcements-acp-v2-preview.md`, `protocol-v2-migration.md`, and the other `protocol-v2-*.md` files.
 - Feature status: `announcements-*.md` for stabilized features, `rfds-*.md` for proposals that may not be stable yet.
 - SDKs: `libraries-*.md`.
 - Full index: `llms.txt`.
 
 ## Completion criteria
 
-- Verify all JSON-RPC method names, field names, `sessionUpdate` variants, and capability flags against `resources/auto/protocol-v1-schema.md` (or `resources/auto/protocol-v2-*.md` for v2 draft work).
+- Verify all JSON-RPC method names, field names, `sessionUpdate` variants, and capability flags against `resources/auto/protocol-v1-schema.md` (or `resources/auto/protocol-v2-*.md` for v2 Preview work).
 - For stdio transports, confirm `stdout` emits only newline-delimited JSON-RPC messages (no embedded newlines or diagnostic output) and all logging goes to `stderr`.
 - Run the project's SDK test suite or `acp-tck` when applicable to confirm handshake, session lifecycle, and cancellation behavior.

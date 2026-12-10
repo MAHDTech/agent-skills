@@ -30,7 +30,7 @@ Check the target repository first. When working on a fork targeting an upstream 
 2. If no local template exists and `gh` is authenticated, check the target repository (for forks, the parent repository) and then the target organization's `.github` community health repository (`<target-owner>/.github`) for a default PR template:
 
    ```bash
-   TARGET_REPO=$(gh repo view --json parent,nameWithOwner -q '(.parent.nameWithOwner // .nameWithOwner)' 2>/dev/null)
+   TARGET_REPO=$(gh repo view --json parent,nameWithOwner -q 'if .parent then "\(.parent.owner.login)/\(.parent.name)" else .nameWithOwner end' 2>/dev/null)
    TARGET_OWNER="${TARGET_REPO%%/*}"
    for path in \
      .github/pull_request_template.md \
@@ -38,7 +38,7 @@ Check the target repository first. When working on a fork targeting an upstream 
      pull_request_template.md \
      PULL_REQUEST_TEMPLATE.md \
      docs/pull_request_template.md; do
-     gh api "repos/${TARGET_REPO}/contents/${path}" --jq '.content' 2>/dev/null | base64 -d && break
+     gh api -H "Accept: application/vnd.github.raw+json" "repos/${TARGET_REPO}/contents/${path}" 2>/dev/null && break
    done
    ```
 

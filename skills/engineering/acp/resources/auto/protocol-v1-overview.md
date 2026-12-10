@@ -87,6 +87,11 @@ status](https://agentclientprotocol.com/protocol/v1/authentication.md#authentica
 [Switch between agent operating
 modes](https://agentclientprotocol.com/protocol/v1/session-modes.md#setting-the-current-mode).
 
+**session/set\_title**
+
+[Set the title of a session](https://agentclientprotocol.com/protocol/v1/session-titles.md) (requires
+`agentCapabilities.sessionCapabilities.title` capability).
+
 ### Notifications
 
 **session/cancel**

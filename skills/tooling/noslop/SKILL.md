@@ -42,7 +42,7 @@ Explore existing code, docs, and prior art before drafting a solution, and pause
 Slop compounds when workarounds pile up and future agents copy them. Favor removal and root-cause fixes:
 
 - Solve the underlying defect instead of layering patches or defensive wrappers around it.
-- Delete dead paths, redundant abstractions, and stale notes exposed by your work.
+- Delete dead paths, redundant abstractions, and stale notes introduced by or directly in scope of your work; report unrelated pre-existing dead code instead of deleting it unasked.
 - Choose the smallest change that achieves the outcome cleanly.
 
 ### 4. Own intent and calibrate verification to stakes

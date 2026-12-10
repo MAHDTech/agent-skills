@@ -3,7 +3,6 @@ name: icp
 description: Build, secure, and deploy Internet Computer (ICP) canisters and dapps in Motoko, Rust, or TypeScript. Use for canister state and upgrades, ICRC or chain-key tokens, identity, HTTPS outcalls, or icp CLI work.
 resources:
   - https://skills.internetcomputer.org/.well-known/skills/index.json
-  - https://skills.internetcomputer.org/llms.txt
 ---
 
 <!-- cspell:words autosync autoupgrade Candid candid canhelp ckerc ckeurc cklink ckusdc ckusdt ckwbtc CyclePay lintoko oisy OpenCloud reentrancy subaccount subaccounts timelock tokenomics utxo vetkd vetkey vetkeys -->
@@ -16,8 +15,8 @@ The Internet Computer (ICP) executes smart contracts as **canisters**: WebAssemb
 
 Upstream DFINITY maintains task-specific ICP sub-skills at `https://skills.internetcomputer.org/`. Load the matching sub-skill and its companion reference files before writing canister, client, or deployment configuration code:
 
-1. **Match the task to a sub-skill:** Use the domain list below, then confirm against the `description` in the sub-skill file's frontmatter. `resources/auto/llms.txt` explains the upstream loading modes; the live trigger descriptions are in `https://skills.internetcomputer.org/.well-known/skills/index.json`.
-2. **Read the local sub-skill and its references:** Open the downloaded skill in `resources/auto/well-known-skills-<skill-name>-skill.md` (for example, `resources/auto/well-known-skills-writing-motoko-skill.md` or `resources/auto/well-known-skills-icp-cli-skill.md`) along with any companion `resources/auto/well-known-skills-<skill-name>-references-<topic>.md` files listed in that skill.
+1. **Match the task to a sub-skill:** Use the domain list below, then confirm against the `description` in the sub-skill file's frontmatter. The live trigger descriptions and file lists live in `https://skills.internetcomputer.org/.well-known/skills/index.json`.
+2. **Read the local sub-skill and its references:** Open the downloaded `skill-md` entry in `resources/auto/well-known-skills-<skill-name>-skill.md` (for example, `resources/auto/well-known-skills-motoko-commandments-skill.md` or `resources/auto/well-known-skills-canister-security-skill.md`). Multi-file `type: "archive"` sub-skills (such as `writing-motoko` and `icp-cli`) are not unpacked into `resources/auto/`; fetch their `SKILL.md` and `references/*.md` files on demand with step 3 below.
 3. **On-demand `curl` fallback (zero Node.js / zero `npx`):** When local `resources/auto/` files are absent or you need to verify the live upstream catalog (`https://skills.internetcomputer.org/.well-known/skills/index.json`), fetch the discovery index and the target sub-skill directly with `curl -fsSL`:
 
    ```bash

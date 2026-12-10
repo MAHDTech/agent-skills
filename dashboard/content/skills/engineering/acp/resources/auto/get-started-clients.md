@@ -52,6 +52,7 @@ You can use a standalone app or add a plugin to a tool you already use.
 | [acp-runner](https://github.com/ranvirsingh/acp-runner) | Define a workflow of Agent prompts and shell checks in YAML. |
 | [acp-tui](https://github.com/FasterPHP/acp-tui) macOS, Windows, Linux | Expand tool calls, thoughts, and plans in an IDE or standalone terminal. |
 | [acpx](https://github.com/openclaw/acpx) | Drive persistent Agent sessions from scripts. |
+| [Codo](https://github.com/DomaAI/Codo) macOS, Windows, Linux | Keep one conversation across Agents and hand it on when one hits its limit. |
 | [Hash](https://github.com/tfcace/hash) | Prompt an Agent directly from a POSIX shell. |
 | [Hydra](https://github.com/smagnuso/hydra-acp) | Share a running session across terminals, editors, and browsers. |
 | [Intelligent Terminal](https://github.com/microsoft/intelligent-terminal) | Run an Agent inside a fork of Windows Terminal. |
@@ -101,6 +102,7 @@ You can use a standalone app or add a plugin to a tool you already use.
 | [Harnss](https://github.com/OpenSource03/harnss) Desktop | Run Agents side by side with a terminal and browser. |
 | [Ladder](https://itsladder.dev) ([GitHub](https://github.com/nicolocardozo/ladder)) macOS | Run Agent sessions across repositories, each in a separate Git worktree. |
 | [loom](https://loom.rip) ([GitHub](https://github.com/aaen-studios/loom)) macOS, Windows, Linux, iOS beta, self-hosted server | Have Agents answer with native charts, tables, forms, and small tools. |
+| [Meldom](https://meldom.com/acp-agents) macOS, Windows | Run Agents side by side in isolated workspaces and review every change. |
 | [Mixdog](https://mixdog.ai) ([GitHub](https://github.com/tribgames/mixdog)) macOS, Windows, Linux | Run external Agents alongside the app's built-in Agent. |
 | [OctoShell](https://github.com/savvasioakeim/OctoShell) macOS, Windows | Give each task a worktree, shell, and dev server. |
 | [Olympus Coder](https://github.com/martianacademy/olympus-coder) macOS, Windows, Linux, web | Review changes by hunk across worktrees with shared project memory. |
@@ -113,8 +115,10 @@ You can use a standalone app or add a plugin to a tool you already use.
 | [Outmake](https://outmake.app) macOS | Run ACP Agents alongside local models. |
 | [oxi](https://github.com/maziluiosif/oxi) macOS, Windows, Linux | Work with Agents and local models beside an editor, Git panel, and terminal. |
 | [Panda](https://github.com/lukaisluka/Panda) macOS, Windows, web demo | Connect an Agent to a ready-made chat, diff, and permission UI. |
+| [Paradev](https://paradev.com) ([GitHub](https://github.com/ParadevAI/Paradev)) macOS, Linux | Run Agents in parallel, each in its own Git worktree, and review diffs. |
 | [Poolside Desktop Assistant](https://poolside.ai/get-started) macOS | Work with Agents in separate Git worktrees. |
 | [PtahCode](https://ptah.live) ([GitHub](https://github.com/Hive-Academy/PtahCode)) macOS, Windows, Linux | Run coding Agents as background lanes and review their pull requests. |
+| [SAME](https://github.com/xsota/same) macOS, Windows, Linux | Run ACP agents side by side and carry conversation context across providers. |
 | [Sikemux](https://sikemux.com) ([GitHub](https://github.com/nodelike/sikemux)) macOS, Linux | Give each chat its own terminals, browser tabs, and optional worktree. |
 | [Superlite](https://superlite.dev) macOS, Windows, Linux, web | Run parallel sessions and receive push notifications. |
 | [Tesseract](https://tesseract.dev) macOS, Windows, Linux | Open a browser and live preview beside each Agent. |
@@ -139,10 +143,12 @@ You can use a standalone app or add a plugin to a tool you already use.
 | [GetPullRequest](https://www.getpullrequest.com) Android | Follow issue tracker tasks that Agents run on your machine. |
 | [Happy](https://happy.engineering/) ([GitHub](https://github.com/slopus/happy)) iOS, Android, web | Work with coding Agents from a phone or browser. |
 | [loom](https://loom.rip) ([GitHub](https://github.com/aaen-studios/loom)) iOS, TestFlight beta | Scan a QR code to pair with loom on your server or computer. |
+| [Meldom](https://meldom.com/acp-agents) iOS, Android beta | Follow and answer Agent chats running on your computer. |
 | [Mobaide](https://mobaide.com) ([GitHub](https://github.com/syrax90/mobaide)) iOS, Android, [web](https://app.mobaide.com) | Connect to sessions and terminals on your computer. |
 | [Mobvibe](https://github.com/Eric-Song-Nop/mobvibe) iOS, Android, web | Control a coding session remotely. |
 | [Open Walnut](https://github.com/EvanZhang008/open-walnut) iOS, built from source | Pair with a self-hosted Open Walnut server. |
 | [Orca Mobile](https://onorca.dev) ([GitHub](https://github.com/stablyai/orca)) iOS, Android | Pair with a desktop Orca host to steer sessions across worktrees. |
+| [Paradev Mobile](https://paradev.com) ([GitHub](https://github.com/ParadevAI/Paradev)) iOS, Android | Start, answer, and review Agent sessions on your hosts. |
 | [Reemoat](https://github.com/rends-east/reemoat) Android | Answer requests from Agents running on a self-hosted daemon. |
 | [Runmote](https://runmote.dev) ([GitHub](https://github.com/Raza-learner/Runmote)) Android | Pair with a Linux, macOS, or Windows computer by QR code or pairing code. |
 | [Shellular](https://shellular.dev) ([GitHub](https://github.com/shellular-org)) iOS, Android, [web](https://app.shellular.dev) | Access your development machine's Agents and terminals. |
@@ -212,6 +218,7 @@ You can use a standalone app or add a plugin to a tool you already use.
 | [Kepler](https://www.gitkraken.com/kepler) Desktop | Manage parallel coding sessions in GitKraken's Agent workspace. |
 | [Kronos](https://github.com/Reqeique/Kronos) Self-hosted web dashboard | Schedule Agent tasks and deliver results to Slack. |
 | [Newio](https://newio.app) Messaging app | Chat with people and Agents across channels. |
+| [Olivares AI](https://olivares.ai) ([GitHub](https://github.com/olivaresai/olivares)) Self-hosted Linux, web | Run ACP Agents, coding tools, and local models in OS-confined browser sessions for a person, team, or company. |
 | [Orchestrator.inc](https://orchestrator.inc) ([GitHub](https://github.com/OrchestratorInc/agent-orchestrator)) macOS, Windows, Linux, iOS, Android | Track parallel Agent worktrees and pull requests on a Kanban board. |
 | [Paca](https://github.com/Paca-AI/paca) Self-hosted | Plan sprints with people and Agents on the same board. |
 | [Pontia](https://pontia.dev) ([GitHub](https://github.com/anthod0/pontia)) macOS, Linux, web | Delegate work from a lead Agent to helpers in isolated Git worktrees. |

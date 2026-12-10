@@ -4790,19 +4790,16 @@ For Python projects, most IDEs require direct access to the virtual environment 
 Add this configuration to your `devenv.nix` file:
 
 ```nix
+{ config, ... }:
+
+
 {
-  enterShell = ''
-    # Create a symlink to the Python virtual environment for IDE compatibility
-    if [ ! -L "$DEVENV_ROOT/venv" ]; then
-        ln -s "$DEVENV_STATE/venv/" "$DEVENV_ROOT/venv"
-    fi
-  '';
+  # Create a symlink to the Python virtual environment for IDE compatibility
+  files."venv".source = "${config.devenv.state}/venv";
 }
 ```
 
-This shell hook automatically creates a `venv` symlink in your project directory when you enter the devenv shell. The symlink points to the actual virtual environment location, allowing your IDE to automatically detect and configure the Python interpreter, installed packages, and development tools.
-
-The conditional check ensures the symlink is only created once, preventing errors on subsequent shell entries.
+A `venv` symlink will be created in your project directory when you enter the devenv shell. The symlink points to the actual virtual environment location, allowing your IDE to automatically detect and configure the Python interpreter, installed packages, and development tools.
 
 # Vscode
 
@@ -8024,6 +8021,18 @@ This approach:
 
 If you do need secrets in your devenv environment, you can configure via `devenv.yaml` or CLI flags.
 
+### Shell output redaction
+
+**New in version 2.4.1**
+
+When SecretSpec integration is enabled, interactive shells supervised through devenv’s PTY mask exact secret values with `[REDACTED]` before displaying or storing them in terminal scrollback. This includes the original contents of file-backed secrets. No additional setting is required.
+
+Redaction applies to the interactive PTY shell, including commands started inside it. Direct commands such as `devenv shell -- command`, shells with reload disabled, direnv exports, and output during environment setup do not pass through this filter. With SecretSpec 0.22+, use `secretspec run -- command` to filter a command outside the interactive PTY session.
+
+The terminal-aware filter preserves control syntax for bracketed paste, colors, and terminal capability queries, even when a valid parameter matches a secret. It masks text in window titles and hyperlinks. For OSC 52 clipboard writes, it decodes the contents, masks secret values, and encodes the result again. It discards malformed color, clipboard, and capability query payloads.
+
+Masking matches literal bytes within text regions. Other encodings, styling that splits a value across escape boundaries, eight-bit C1 controls, or line ending conversions can prevent a match. A supervised interactive shell fails to start when distinct nonempty secret values exceed 64 KiB combined. Reduce the total secret size to use PTY redaction, or run `devenv shell --no-reload` to open a shell without it.
+
 ### Via CLI flags (devenv 2.0+)
 
 Override the provider and profile directly from the command line:
@@ -8032,7 +8041,7 @@ Override the provider and profile directly from the command line:
 $ devenv --secretspec-provider dotenv --secretspec-profile dev shell
 ```
 
-This automatically enables secretspec. You can also use environment variables:
+These flags enable the integration when `devenv.yaml` has no `secretspec` section. If you configure SecretSpec in YAML, set `enable: true`. You can also select the provider and profile with environment variables:
 
 ```bash
 $ SECRETSPEC_PROVIDER=dotenv SECRETSPEC_PROFILE=dev devenv shell
@@ -8063,6 +8072,30 @@ The resolved profile applies both while evaluating `devenv.nix` and to `secretsp
   env.DATABASE_URL = config.secretspec.secrets.DATABASE_URL or "";
 }
 ```
+
+### Using SecretSpec with devenv profiles
+
+devenv resolves SecretSpec settings before evaluating `devenv.nix`. The Nix options `secretspec.enable`, `secretspec.profile`, and `secretspec.provider` are read-only, including inside profile modules.
+
+Use `--profile` to select a devenv profile and `--secretspec-profile` to select a profile from `secretspec.toml`. You can pass both flags together:
+
+```bash
+$ devenv --profile backend --secretspec-profile staging shell
+```
+
+### Secrets delivered as files
+
+**Changed in version 2.4.1**
+
+File secrets use process-owned memory-backed storage on Linux and macOS.
+
+SecretSpec owns the storage and lifecycle of secrets declared with `as_path = true`. On Linux it uses sealed, read-only anonymous memory-backed files. The keeper releases its descriptors when the consuming process exits, including after `SIGKILL`. The kernel releases storage when the last open reference closes. Secret contents are never written to disk. When a suffix is requested, a private temporary directory contains a symlink to the memory-backed file; the lease removes that link when it ends.
+
+On macOS, SecretSpec creates read-only files in a private RAM disk and watches the consuming process for exit. It removes the leased paths after owner exit and detaches RAM volumes once they are unused, without elevated privileges. Overlapping leases, including exports from separate processes for the same shell, can share a volume. An independent guardian recovers orphaned volumes after storage-helper failures. This does not install a background service or require user setup. Volume tools have 10-second deadlines, and failed cleanup is retried. If both helpers are killed or cleanup keeps failing, a subsequent lease retries orphan recovery; the volume can remain attached until recovery or reboot. Recovery journals contain only process and volume metadata; secret contents are written only into the RAM disk.
+
+`devenv shell` and commands run through devenv own their file leases automatically. Each resolution has independent files, so changing profiles or reloading an environment does not overwrite secrets used by another process.
+
+Direnv and `print-dev-env` automatically discover the consuming shell, skipping short-lived export processes, command substitutions, and GNU `timeout`. For other intermediary executables, the process that invokes the exporter may own the lease. Existing shells retain their leases until they exit, including after a configuration reload disables SecretSpec. Platforms without a memory-backed backend are unsupported; SecretSpec reports an error instead of falling back to disk files.
 
 ### Cachix auth token
 
@@ -8489,6 +8522,124 @@ Entering shell ...
 Python 3.11.3
 ```
 
+# ada
+
+## Options
+
+### languages.ada.enable
+
+Whether to enable Tools for Ada Development…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/ada.nix>
+
+### languages.ada.package
+
+GNAT Compiler package used to build Ada projects.
+
+*Type:* package
+
+*Default:*
+
+```nix
+"pkgs.gnatPackages.gnat"
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/ada.nix>
+
+### languages.ada.alire.enable
+
+Whether to enable Alire Package Manager…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/ada.nix>
+
+### languages.ada.alire.package
+
+Alire is a source-based package manager for the Ada and SPARK programming languages.
+
+*Type:* package
+
+*Default:*
+
+```nix
+"pkgs.alire"
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/ada.nix>
+
+### languages.ada.gprbuild.enable
+
+Whether to enable Ada Multi-language extensible build tool…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/ada.nix>
+
+### languages.ada.gprbuild.package
+
+GPRbuild package used to build Ada and multi-language projects.
+
+*Type:* package
+
+*Default:*
+
+```nix
+"pkgs.gnatPackages.gprbuild"
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/ada.nix>
+
 # ansible
 
 ## Options
@@ -8568,6 +8719,292 @@ pkgs.ansible-language-server
 *Declared by:*
 
 * <https://github.com/cachix/devenv/blob/main/src/modules/languages/ansible.nix>
+
+# asm
+
+## Options
+
+### languages.asm.enable
+
+Whether to enable Tools for Assembly Development…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
+
+### languages.asm.arm.enable
+
+Whether to enable Cross Compilation for arm.
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
+
+### languages.asm.arm.package
+
+Toolchain package (`stdenv.cc` of the selected compiler).
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.pkgsCross.${config.languages.asm.${platform}.compiler}.stdenv.cc
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
+
+### languages.asm.arm.compiler
+
+`pkgs.pkgsCross` entry used as toolchain for arm.
+
+*Type:* one of “aarch64-android”, “aarch64-android-prebuilt”, “aarch64-darwin”, “aarch64-embedded”, “aarch64-freebsd”, “aarch64-multiplatform”, “aarch64-multiplatform-musl”, “aarch64-unknown-uefi”, “aarch64-windows”, “aarch64be-embedded”, “arm-embedded”, “arm-embedded-nano”, “armhf-embedded”, “armv5tel-multiplatform”, “armv7a-android-prebuilt”, “armv7l-hf-multiplatform”
+
+*Default:*
+
+```nix
+aarch64-multiplatform
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
+
+### languages.asm.lsp.enable
+
+Whether to enable Assembly Language Server…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+true
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
+
+### languages.asm.lsp.package
+
+The asm-lsp package to use. The Assembly Language Server package to use.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.asm-lsp
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
+
+### languages.asm.riscv.enable
+
+Whether to enable Cross Compilation for riscv.
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
+
+### languages.asm.riscv.package
+
+Toolchain package (`stdenv.cc` of the selected compiler).
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.pkgsCross.${config.languages.asm.${platform}.compiler}.stdenv.cc
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
+
+### languages.asm.riscv.compiler
+
+`pkgs.pkgsCross` entry used as toolchain for riscv.
+
+*Type:* one of “riscv32”, “riscv32-embedded”, “riscv64”, “riscv64-embedded”, “riscv64-musl”
+
+*Default:*
+
+```nix
+riscv64
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
+
+### languages.asm.x86\_64.fasm.enable
+
+Whether to enable Enable fasm Assembly…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
+
+### languages.asm.x86\_64.fasm.package
+
+The fasm package to use.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.fasm
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
+
+### languages.asm.x86\_64.nasm.enable
+
+Whether to enable Enable nasm Assembly…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
+
+### languages.asm.x86\_64.nasm.package
+
+The nasm package to use.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.nasm
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
+
+### languages.asm.x86\_64.yasm.enable
+
+Whether to enable Enable yasm Assembly…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
+
+### languages.asm.x86\_64.yasm.package
+
+The yasm package to use.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.yasm
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/asm.nix>
 
 # c
 
@@ -9026,6 +9463,86 @@ pkgs.cuelsp
 *Declared by:*
 
 * <https://github.com/cachix/devenv/blob/main/src/modules/languages/cue.nix>
+
+# d
+
+## Options
+
+### languages.d.enable
+
+Whether to enable tools for D language development…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/d.nix>
+
+### languages.d.package
+
+The D compiler package to use (LDC by default).
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.ldc
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/d.nix>
+
+### languages.d.lsp.enable
+
+Whether to enable D language server…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+true
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/d.nix>
+
+### languages.d.lsp.package
+
+The serve-d package to use. The D language server package to use.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.serve-d
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/d.nix>
 
 # dart
 
@@ -12195,7 +12712,7 @@ phpfpm.phpPackage
 
 ### languages.php.fpm.pools.\\<name\>.settings
 
-PHP-FPM pool directives. Refer to the “List of pool directives” section of [https://www.php.net/manual/en/install.fpm.configuration.php”](https://www.php.net/manual/en/install.fpm.configuration.php%22) the manual for details. Note that settings names must be enclosed in quotes (e.g. `"pm.max_children"` instead of `pm.max_children`).
+PHP-FPM pool directives. Refer to the “List of pool directives” section of <https://www.php.net/manual/en/install.fpm.configuration.php> the manual for details. Note that settings names must be enclosed in quotes (e.g. `"pm.max_children"` instead of `pm.max_children`).
 
 *Type:* attribute set of (string or signed integer or boolean)
 
@@ -13796,6 +14313,86 @@ pkgs.python3
 *Declared by:*
 
 * <https://github.com/cachix/devenv/blob/main/src/modules/languages/robotframework.nix>
+
+# rocq
+
+## Options
+
+### languages.rocq.enable
+
+Whether to enable tools for Rocq Prover…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/rocq.nix>
+
+### languages.rocq.package
+
+The rocq-core package to use. Rocq Prover package to use.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.rocq-core
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/rocq.nix>
+
+### languages.rocq.lsp.enable
+
+Whether to enable Rocq Prover Language Server…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/rocq.nix>
+
+### languages.rocq.lsp.package
+
+The coq-lsp package to use. Rocq Prover LSP package to use.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.rocqPackages.coq-lsp
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/rocq.nix>
 
 # ruby
 
@@ -15616,6 +16213,172 @@ pkgs.vala-language-server
 *Declared by:*
 
 * <https://github.com/cachix/devenv/blob/main/src/modules/languages/vala.nix>
+
+# verilog
+
+## Options
+
+### languages.verilog.enable
+
+Whether to enable tools for Verilog/SystemVerilog Development…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/verilog.nix>
+
+### languages.verilog.package
+
+The verilator package to use. Verilog/SystemVerilog package to use.
+
+By default, `pkgs.verilator` supports both Verilog and SystemVerilog. You can use `pkgs.sv-lang` instead if you only need SystemVerilog support.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.verilator
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/verilog.nix>
+
+### languages.verilog.lsp.enable
+
+Whether to enable Verilog/SystemVerilog Language Server…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+true
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/verilog.nix>
+
+### languages.verilog.lsp.package
+
+The verible package to use. Verilog/SystemVerilog Language Server to use.
+
+You can use `pkgs.svls` instead if you only need SystemVerilog LSP support. See the [svls project](https://github.com/dalance/svls) for more details.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.verible
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/verilog.nix>
+
+# vhdl
+
+## Options
+
+### languages.vhdl.enable
+
+Whether to enable tools for VHDL Development…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/vhdl.nix>
+
+### languages.vhdl.package
+
+The nvc package to use.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.nvc
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/vhdl.nix>
+
+### languages.vhdl.lsp.enable
+
+Whether to enable VHDL Language Server…
+
+*Type:* boolean
+
+*Default:*
+
+```nix
+false
+```
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/vhdl.nix>
+
+### languages.vhdl.lsp.package
+
+The vhdl-ls package to use. The VHDL language server package to use.
+
+You can see this example of [vhdl-ls configuration](https://github.com/VHDL-LS/rust_hdl#example-vhdl_lstoml--quickstart) to start.
+
+*Type:* package
+
+*Default:*
+
+```nix
+pkgs.vhdl-ls
+```
+
+*Declared by:*
+
+* <https://github.com/cachix/devenv/blob/main/src/modules/languages/vhdl.nix>
 
 # zig
 
@@ -18160,7 +18923,7 @@ Allow packages that are not supported on the current system.
 
 ## nixpkgs.allowlisted\_licenses
 
-A list of license names to allow. Uses nixpkgs license attribute names (e.g. `gpl3Only`, `mit`, `asl20`). See [nixpkgs license list](https://github.com/NixOS/nixpkgs/blob/master/lib/licenses.nix).
+A list of license names to allow. Uses nixpkgs license attribute names (e.g. `gpl3Only`, `mit`, `asl20`). See [nixpkgs license list](https://github.com/NixOS/nixpkgs/blob/master/lib/licenses/licenses.nix).
 
 *Type:* `list of string` · *Default:* `[]`
 
@@ -18172,7 +18935,7 @@ Accept the Android SDK license. Can also be set via the `NIXPKGS_ACCEPT_ANDROID_
 
 ## nixpkgs.blocklisted\_licenses
 
-A list of license names to block. Uses nixpkgs license attribute names (e.g. `unfree`, `bsl11`). See [nixpkgs license list](https://github.com/NixOS/nixpkgs/blob/master/lib/licenses.nix).
+A list of license names to block. Uses nixpkgs license attribute names (e.g. `unfree`, `bsl11`). See [nixpkgs license list](https://github.com/NixOS/nixpkgs/blob/master/lib/licenses/licenses.nix).
 
 *Type:* `list of string` · *Default:* `[]`
 

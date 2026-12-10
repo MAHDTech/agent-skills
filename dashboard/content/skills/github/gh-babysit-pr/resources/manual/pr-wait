@@ -62,6 +62,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.parse
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, NoReturn
@@ -164,7 +165,7 @@ def match_bot(text: str | None, bots: Sequence[str]) -> str | None:
         return None
     canonical = lowered[:-5].strip() if lowered.endswith("[bot]") else lowered
     for bot in bots:
-        if bot == canonical or bot in lowered or bot in canonical:
+        if bot == canonical or re.search(rf"(?<![a-z0-9]){re.escape(bot)}(?![a-z0-9])", lowered):
             return bot
     return None
 
@@ -254,12 +255,16 @@ def required_checks(repo: str, base: str) -> set[str]:
     """Required check names for the base branch, from rulesets and classic branch
     protection. Knowing them up front means a required check that has not started
     yet counts as pending, instead of green by omission."""
+    encoded_base = urllib.parse.quote(base, safe="")
     sources = (
         (
-            f"repos/{repo}/rules/branches/{base}",
+            f"repos/{repo}/rules/branches/{encoded_base}",
             '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context',
         ),
-        (f"repos/{repo}/branches/{base}/protection/required_status_checks", ".contexts[]?, .checks[]?.context"),
+        (
+            f"repos/{repo}/branches/{encoded_base}/protection/required_status_checks",
+            ".contexts[]?, .checks[]?.context",
+        ),
     )
     names: set[str] = set()
     for path, jq in sources:
@@ -418,7 +423,7 @@ class Watcher:
                 fail_lines.append(f"{check_label} failed: {name} {link}")
                 self.emit(f"fail:{head}:{name}:{link}", fail_lines[-1])
         watched = checks
-        gate_done = bool(gate) and all(bucket(n) != "pending" for n in gate)
+        gate_done = all(bucket(n) != "pending" for n in gate)
         all_done = gate_done and all(c["bucket"] != "pending" for c in watched.values())
         # Checks appear a few seconds after a push. Two identical polls in a row
         # guard against calling a half-registered set of checks finished.

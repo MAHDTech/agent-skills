@@ -74,6 +74,7 @@ Build a single JSON payload in `"$scratch/review.json"` and post it to the revie
     {
       "path": "src/auth.ts",
       "start_line": 60,
+      "start_side": "RIGHT",
       "line": 64,
       "side": "RIGHT",
       "body": "This whole block duplicates `validateSession`."
@@ -88,7 +89,7 @@ For a summary-only review (no inline comments), omit the `comments` field from `
 gh api "repos/{owner}/{repo}/pulls/<pr>/reviews" --input "$scratch/review.json" --jq '.html_url'
 ```
 
-`event` must be `APPROVE`, `REQUEST_CHANGES`, or `COMMENT`. Omit `event` to leave the review `PENDING` (a draft only you can see) when you want to eyeball it on GitHub before publishing. Use `start_line` with `line` for a multi-line comment. (If you instead use `gh pr review` for a summary-only review, note that it does not print a URL; fetch the created review's `html_url` from `gh api "repos/{owner}/{repo}/pulls/<pr>/reviews" --jq '.[-1].html_url'` afterward.)
+`event` must be `APPROVE`, `REQUEST_CHANGES`, or `COMMENT`. Omit `event` to leave the review `PENDING` (a draft only you can see) when you want to eyeball it on GitHub before publishing. Use `start_line` and `start_side` with `line` and `side` for a multi-line comment. (If you instead use `gh pr review` for a summary-only review, note that it does not print a URL; fetch the created review's `html_url` from `gh api "repos/{owner}/{repo}/pulls/<pr>/reviews" --jq '.[-1].html_url'` afterward.)
 
 ## 5. Confirm
 

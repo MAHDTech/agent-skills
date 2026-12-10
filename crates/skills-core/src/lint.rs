@@ -827,6 +827,21 @@ impl SkillLinter {
         }
     }
 
+    fn is_preceded_by_http_method(prefix: &str) -> bool {
+        let trimmed = prefix.trim_end();
+        if trimmed.len() == prefix.len() {
+            return false;
+        }
+        let token = trimmed
+            .rsplit(|c: char| c.is_whitespace() || matches!(c, '`' | '"' | '\'' | '(' | '['))
+            .next()
+            .unwrap_or("");
+        matches!(
+            token,
+            "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS"
+        )
+    }
+
     fn scan_slash_commands(
         raw_line: &str,
         line_num: usize,
@@ -836,7 +851,7 @@ impl SkillLinter {
     ) {
         let char_indices: Vec<(usize, char)> = raw_line.char_indices().collect();
         for i in 0..char_indices.len() {
-            let (_byte_pos, c) = char_indices[i];
+            let (byte_pos, c) = char_indices[i];
             if c != '/' {
                 continue;
             }
@@ -849,6 +864,7 @@ impl SkillLinter {
                     || prev_c == '.'
                     || prev_c == '/'
                     || prev_c == '-'
+                    || Self::is_preceded_by_http_method(&raw_line[..byte_pos])
                 {
                     continue;
                 }
@@ -1568,6 +1584,43 @@ let a = 1;
             meta_issues
                 .iter()
                 .any(|i| i.message.contains("must share the same 'metadata.group'"))
+        );
+    }
+
+    #[test]
+    fn test_cross_reference_ignores_http_method_paths() {
+        let a2a = build_meta_test_skill("a2a", HashMap::new());
+        let mut router = build_meta_test_skill(
+            "agent-router",
+            HashMap::from([("group".to_string(), "nutanix".to_string())]),
+        );
+        router.content =
+            "Expose JSON-RPC task execution on `POST /a2a` and discovery on `GET /a2a`."
+                .to_string();
+
+        let report = SkillLinter::new().lint_all(&[a2a.clone(), router]);
+        assert!(
+            !report
+                .issues
+                .iter()
+                .any(|i| i.rule == "cross-reference-group"),
+            "HTTP route paths must not be treated as slash-command cross-references: {:?}",
+            report.issues
+        );
+
+        let mut bad_router = build_meta_test_skill(
+            "agent-router",
+            HashMap::from([("group".to_string(), "nutanix".to_string())]),
+        );
+        bad_router.content = "Run `/a2a` or invoke /a2a directly.".to_string();
+        let bad_report = SkillLinter::new().lint_all(&[a2a, bad_router]);
+        assert_eq!(
+            bad_report
+                .issues
+                .iter()
+                .filter(|i| i.rule == "cross-reference-group")
+                .count(),
+            2
         );
     }
 }

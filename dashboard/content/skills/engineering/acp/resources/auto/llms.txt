@@ -14,6 +14,7 @@
 - [Session Setup](https://agentclientprotocol.com/protocol/v1/session-setup.md): Creating and loading sessions
 - [Session List](https://agentclientprotocol.com/protocol/v1/session-list.md): Discovering existing sessions
 - [Session Delete](https://agentclientprotocol.com/protocol/v1/session-delete.md): Removing sessions from session history
+- [Session Titles](https://agentclientprotocol.com/protocol/v1/session-titles.md): Renaming sessions from the Client
 - [Prompt Turn](https://agentclientprotocol.com/protocol/v1/prompt-turn.md): Understanding the core conversation flow
 - [Content](https://agentclientprotocol.com/protocol/v1/content.md): Understanding content blocks in the Agent Client Protocol
 - [Tool Calls](https://agentclientprotocol.com/protocol/v1/tool-calls.md): How Agents report tool call execution
@@ -38,6 +39,7 @@
 - [Session Setup](https://agentclientprotocol.com/protocol/v2/session-setup.md): Creating and resuming sessions
 - [Session List](https://agentclientprotocol.com/protocol/v2/session-list.md): Discovering existing sessions
 - [Session Delete](https://agentclientprotocol.com/protocol/v2/session-delete.md): Removing sessions from session history
+- [Session Titles](https://agentclientprotocol.com/protocol/v2/session-titles.md): Renaming sessions from the Client
 - [Prompt Lifecycle](https://agentclientprotocol.com/protocol/v2/prompt-lifecycle.md): How prompts, state updates, and completion fit together
 - [Content](https://agentclientprotocol.com/protocol/v2/content.md): Understanding content blocks in the Agent Client Protocol
 - [Tool Calls](https://agentclientprotocol.com/protocol/v2/tool-calls.md): How Agents report tool call execution
@@ -89,7 +91,6 @@
 - [v2 Background Work](https://agentclientprotocol.com/rfds/v2/background-work.md)
 - [v2 Replay Complete Signal](https://agentclientprotocol.com/rfds/v2/session-replay-complete.md)
 - [v2 Idempotency Keys](https://agentclientprotocol.com/rfds/v2/idempotency-keys.md)
-- [Client-Set Session Titles](https://agentclientprotocol.com/rfds/session-set-title.md)
 - [Session options](https://agentclientprotocol.com/rfds/session-options.md)
 - [Introduce RFD Process](https://agentclientprotocol.com/rfds/introduce-rfd-process.md)
 - [Session Config Options](https://agentclientprotocol.com/rfds/session-config-options.md)
@@ -118,6 +119,7 @@
 - [Subagent Sessions](https://agentclientprotocol.com/rfds/subagents.md): RFD for exposing agent-created subagents as restricted ACP sessions
 - [Speed config option category](https://agentclientprotocol.com/rfds/speed-config-category.md)
 - [Agent Authentication State Query](https://agentclientprotocol.com/rfds/get-auth-state.md)
+- [Client-Set Session Titles](https://agentclientprotocol.com/rfds/session-set-title.md)
 - [Contributor Communication](https://agentclientprotocol.com/community/communication.md): Communication methods for Agent Client Protocol contributors
 - [Code of Conduct](https://agentclientprotocol.com/community/code-of-conduct.md)
 - [Governance](https://agentclientprotocol.com/community/governance.md): How the ACP project is governed
@@ -125,6 +127,7 @@
 - [Contributing](https://agentclientprotocol.com/community/contributing.md): How to participate in the development of ACP
 - [Publications](https://agentclientprotocol.com/publications.md): ACP publications, talks, presentations, and videos
 - [Updates](https://agentclientprotocol.com/updates.md): Updates and announcements about the Agent Client Protocol
+- [Client-set session titles are stabilized](https://agentclientprotocol.com/announcements/session-titles-stabilized.md): Clients can set the title of a session in ACP v1 and v2.
 - [Authentication status is stabilized](https://agentclientprotocol.com/announcements/auth-status-stabilized.md): Clients can query an Agent's authentication status and follow its changes in ACP v1 and v2.
 - [The speed config option category is stable](https://agentclientprotocol.com/announcements/speed-config-category-stabilized.md): Agents can tag fast mode toggles and speed selectors with the speed session config option category.
 - [ACP v2 is available in Preview](https://agentclientprotocol.com/announcements/acp-v2-preview.md): ACP v2 moves from Draft to Preview, with background work, subagents, and replay and retry rules added since the Draft.
