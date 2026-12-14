@@ -82,40 +82,53 @@ In depth: [Pitch Deck Coach](https://x.ai/bot/marketplace/bots/pitch-deck-coach)
 * [How Grok Bot works](/grok-bot/how-grok-bot-works)
 * [Changelog](https://grok.com/product/bot/changelog)
 
-**Use Grok Bot**
+**Work with your Bot**
 
+* [Create and manage Bots](/grok-bot/bots)
 * [Message and collaborate](/grok-bot/chat-and-collaboration)
 * [Files and results](/grok-bot/files-and-results)
 * [Pages](/grok-bot/pages)
 * [Make and share a page](/grok-bot/make-and-share-a-page)
 * [Use the computer and apps](/grok-bot/computer-and-apps)
-* [Create and manage Bots](/grok-bot/bots)
 * [Skills and routines](/grok-bot/skills-routines-and-automations)
+* [When your Bot takes initiative](/grok-bot/initiative)
 * [Approvals and privacy](/grok-bot/approvals-security-and-privacy)
 * [Vault and secure sign-in](/grok-bot/vault)
+
+**Everywhere you work**
+
 * [Team Bots](/grok-bot/team-bots)
 * [Create and share a Team Bot](/grok-bot/create-a-team-bot)
-* [Grok Bot for Mobile](/grok-bot/mobile)
-* [Add a Bot to Slack](/grok-bot/create-a-team-bot#add-it-to-slack)
-* [Use Grok Bot in Microsoft Teams](/grok-bot/microsoft-teams)
-* [Add a Bot to your meetings](/grok-bot/meetings)
-* [When your Bot takes initiative](/grok-bot/initiative)
+* [Microsoft Teams](/grok-bot/microsoft-teams)
+* [Meetings](/grok-bot/meetings)
 * [Tag @bot on X](/grok-bot/tag-on-x)
+* [Grok Bot for mobile](/grok-bot/mobile)
 
 **Teams and enterprises**
 
 * [Admin overview](/grok-bot/teams-and-enterprises)
 * [Deploy to your organization](/grok-bot/deployment)
 * [Identity and access](/grok-bot/identity-and-access)
-* [Okta Verify and FastPass](/grok-bot/okta-fastpass)
+* [Manage computers](/grok-bot/computers)
+* [Security](/grok-bot/security)
+* [Network and connectivity](/grok-bot/security/network-and-connectivity)
+* [Bot computers](/grok-bot/security/bot-computers)
+* [Data and privacy](/grok-bot/security/data-and-privacy)
+* [Approvals and auto-review](/grok-bot/security/approvals-and-auto-review)
+* [Logging and audit](/grok-bot/security/logging-and-audit)
+* [Recommended configuration](/grok-bot/security/recommended-configuration)
+* [Inference hooks](/grok-bot/inference-hooks)
 * [Private networks](/grok-bot/private-networks)
 * [TLS-inspecting proxies](/grok-bot/proxies)
-* [Manage computers](/grok-bot/computers)
-* [Inference hooks](/grok-bot/inference-hooks)
-* [Security](/grok-bot/security)
-* [Security FAQ](/grok-bot/security-faq)
+* [Okta Verify and FastPass](/grok-bot/okta-fastpass)
 
-**Reference**
+**Plans**
+
+* [Grok Bot on The X Subscription](/x-subscription/grok-bot)
+* [Grok Bot sign-in](/x-subscription/grok-bot-sign-in)
+* [Refer friends](/x-subscription/referral-program)
+
+**Reference and help**
 
 * [Settings and notifications](/grok-bot/settings-and-notifications)
 * [Routine triggers](/grok-bot/routine-triggers)

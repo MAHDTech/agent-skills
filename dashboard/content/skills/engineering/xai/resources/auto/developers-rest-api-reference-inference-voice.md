@@ -15,7 +15,7 @@ skill_name = "xai"
 
 `POST /v1/realtime/client_secrets`
 
-Create an ephemeral client secret for authenticating browser-side Realtime API connections.
+Create an ephemeral client secret for authenticating browser-side Speech to Speech connections.
 
 ### Request Body
 
@@ -115,7 +115,7 @@ Create a phone number for API-controlled SIP calls.
 
 * `agent_id` (string) — Route calls to this agent. Mutually exclusive with \`webhook\`.
 
-* `area_code` (string) — xAI-provisioned only: optional 3-digit US area code filter.
+* `area_code` (string) — SpaceXSI-provisioned only: optional 3-digit US area code filter.
 
 * `phone_number` (string) — BYO trunk only: customer-owned phone number in E.164 format.
 
@@ -131,7 +131,7 @@ Create a phone number for API-controlled SIP calls.
 
   * `name` (string) — Optional display name. Defaults to the phone number's name when omitted.
 
-  * `url` (string, required) — URL xAI POSTs signed \`realtime.call.incoming\` events to.
+  * `url` (string, required) — URL SpaceXSI POSTs signed \`realtime.call.incoming\` events to.
 
   * `auth_url` (string) — Optional OAuth token-exchange URL paired with \`auth\_token\`.
 
@@ -308,99 +308,97 @@ Full schemas and examples: [`/voice-realtime.ws.json`](/voice-realtime.ws.json)
 
 ### Client Messages
 
-* `session.update` — Update session configuration such as system prompt, voice, audio format, turn detection, and tools.
+* `session.update` — Update the session configuration: system prompt, voice, audio format, turn detection, and tools.
 
-* `input_audio_buffer.append` — Append chunks of base64-encoded audio data to the input buffer. The server does not send back a corresponding message.
+* `input_audio_buffer.append` — Append base64-encoded audio to the input buffer. The server does not send a reply.
 
-* `input_audio_buffer.commit` — Commit the audio buffer as a user message. Only available when \`turn\_detection\` type is \`null\`. Confirmed by \`input\_audio\_buffer.committed\` from the server.
+* `input_audio_buffer.commit` — Commit the input audio buffer as a user message. Only available when \`turn\_detection\` type is \`null\`. The server confirms with \`input\_audio\_buffer.committed\`.
 
-* `conversation.item.create` — Create a new conversation item. Can be a user text message, an assistant text message for history seeding, a function call for seeding tool-use history, or a function call output.
+* `conversation.item.create` — Add an item to the conversation. It can be a user text message, an assistant text message for history seeding, a function call for seeding tool-use history, or a function call output.
 
-* `input_audio_buffer.clear` — Clear the input audio buffer. Use this to discard any pending audio data without committing it.
+* `input_audio_buffer.clear` — Clear the input audio buffer. Use this to discard pending audio without committing it.
 
-* `conversation.item.delete` — Delete a conversation item by ID. The server confirms deletion with a \`conversation.item.deleted\` event.
+* `conversation.item.delete` — Delete a conversation item by ID. The server confirms with \`conversation.item.deleted\`.
 
-* `conversation.item.truncate` — Truncate a previous assistant audio message item. Removes audio and transcript content after the specified duration, keeping only the content up to that point. The server confirms with a \`conversation.item.truncated\` event.
+* `conversation.item.truncate` — Truncate an earlier assistant audio message. Audio and transcript after the given duration are removed. The server confirms with \`conversation.item.truncated\`.
 
-* `response.create` — Request the server to create a new assistant response. This is handled automatically when using server-side VAD.
+* `response.create` — Ask the server to create an assistant response. With server-side VAD this happens automatically.
 
-* `response.cancel` — Cancel an in-progress response. In VAD mode, interruptions are automatic — use this for manual cancel in non-VAD mode.
+* `response.cancel` — Cancel the in-progress response. With server-side VAD, interruptions are automatic; use this to cancel manually without VAD.
 
 ### Server Messages
 
-* `session.created` — Sent automatically on WebSocket connection. Contains the session configuration.
+* `session.created` — The session was created. Sent when the WebSocket connects, with the session configuration.
 
-* `conversation.created` — The first message on connection. Notifies the client that a conversation session has been created.
+* `conversation.created` — A conversation was created.
 
-* `session.updated` — Acknowledges the client's session.update message that the session has been configured.
+* `session.updated` — The session was updated. Sent in response to \`session.update\`.
 
-* `input_audio_buffer.speech_started` — Notifies that the server's VAD detected the start of speech. Only available with server\_vad turn detection.
+* `input_audio_buffer.speech_started` — Server VAD detected the start of speech. Only sent with \`server\_vad\` turn detection.
 
-* `input_audio_buffer.speech_stopped` — Notifies that the server's VAD detected the end of speech. Only available with server\_vad turn detection.
+* `input_audio_buffer.speech_stopped` — Server VAD detected the end of speech. Only sent with \`server\_vad\` turn detection.
 
-* `input_audio_buffer.committed` — Input audio buffer has been committed as a user message.
+* `input_audio_buffer.committed` — The input audio buffer was committed as a user message.
 
 * `input_audio_buffer.timeout_triggered` — The \`turn\_detection.idle\_timeout\_ms\` idle timer fired: no user speech was detected for the configured duration after the assistant finished responding. The server commits a silent user turn and generates a proactive check-in.
 
-* `input_audio_buffer.cleared` — Confirms the input audio buffer has been cleared.
+* `input_audio_buffer.cleared` — The input audio buffer was cleared.
 
-* `conversation.item.deleted` — Confirms a conversation item has been deleted.
+* `conversation.item.deleted` — A conversation item was deleted.
 
-* `conversation.item.added` — A new user or assistant message has been added to the conversation history.
+* `conversation.item.added` — A user or assistant message was added to the conversation.
 
-* `conversation.item.truncated` — Confirms that a conversation item has been truncated. Sent in response to a \`conversation.item.truncate\` client event.
+* `conversation.item.truncated` — A conversation item was truncated. Sent in response to \`conversation.item.truncate\`.
 
-* `conversation.item.input_audio_transcription.completed` — Audio transcription for the user's input has been completed.
+* `conversation.item.input_audio_transcription.completed` — The transcription of the user's audio is complete.
 
-* `conversation.item.input_audio_transcription.updated` — Streaming transcription update for the user's audio input. Emitted as the user speaks, providing the cumulative transcript so far before the final \`completed\` event. Note that this is the cumulative transcript which may have corrections to previous updated transcripts — this is different from a transcript delta. Only emitted when \`audio.input.transcription.model\` is set to \`grok-transcribe\` in the session configuration. Useful for displaying live captions.
+* `conversation.item.input_audio_transcription.updated` — A transcription update for the user's audio, sent while the user speaks and before the final \`completed\` event. It carries the whole transcript so far, which can correct earlier updates, so it is not a delta. Only sent when \`audio.input.transcription.model\` is set to \`grok-transcribe\` in the session configuration. Useful for live captions.
 
-* `input_audio_buffer.dtmf_event_received` — A DTMF tone (phone keypress) was detected on a SIP session. SIP only — not emitted on direct WebSocket connections. Digits are buffered server-side and flushed as a text message to the model on \`#\` key, 2.5s idle, or when the user begins speaking.
+* `input_audio_buffer.dtmf_event_received` — A DTMF tone (phone keypress) was detected on a SIP call. Only sent on SIP calls, not on direct WebSocket connections. The server buffers digits and sends them to the model as a text message on \`#\`, after 2.5 seconds idle, or when the user starts speaking.
 
-* `response.created` — A new assistant response turn is in progress. Audio deltas from this turn share the same response\_id.
+* `response.created` — A new assistant response started. Audio deltas from this turn share its \`response\_id\`.
 
-* `response.output_item.added` — A new assistant response item is added to the message history.
+* `response.output_item.added` — An assistant output item was added to the response.
 
 * `response.output_item.done` — An output item is complete.
 
-* `response.content_part.added` — A content part starts within an output item.
+* `response.content_part.added` — A content part started within an output item.
 
-* `response.content_part.done` — A content part finishes.
+* `response.content_part.done` — A content part is complete.
 
-* `response.output_audio_transcript.delta` — Streaming text transcript delta of the assistant's audio response.
+* `response.output_audio_transcript.delta` — A chunk of the assistant's audio transcript.
 
-* `response.output_audio_transcript.done` — The audio transcript for this assistant turn has finished generating.
+* `response.output_audio_transcript.done` — The assistant transcript for this turn is complete.
 
-* `response.output_audio.delta` — Streaming base64-encoded audio delta of the assistant's response.
+* `response.output_audio.delta` — A chunk of base64-encoded assistant audio.
 
-* `response.output_audio.done` — Audio generation for this assistant turn has finished.
+* `response.output_audio.done` — The assistant audio for this turn is complete.
 
-* `response.text.delta` — Text-mode output delta (when using text modality).
+* `response.text.delta` — A chunk of text output, when using text modality.
 
-* `response.output_text.delta` — Text-mode output delta using the OpenAI GA event name. Functionally identical to \`response.text.delta\`. Clients should handle both event names for maximum compatibility.
+* `response.output_text.delta` — A chunk of text output, under the OpenAI GA event name. Same as \`response.text.delta\`. Clients should handle both names.
 
-* `response.function_call_arguments.delta` — Streaming function call arguments.
+* `response.function_call_arguments.delta` — A chunk of function call arguments.
 
-* `response.function_call_arguments.done` — A function call has been triggered with complete arguments. Your code should execute the function and return results via \`conversation.item.create\` with type \`function\_call\_output\`.
+* `response.function_call_arguments.done` — The function call arguments are complete. Run the function and send the result in a \`conversation.item.create\` of type \`function\_call\_output\`.
 
-* `mcp_list_tools.in_progress` — MCP tool discovery has started.
+* `mcp_list_tools.in_progress` — MCP tool discovery started.
 
 * `mcp_list_tools.completed` — MCP tool discovery succeeded.
 
 * `mcp_list_tools.failed` — MCP tool discovery failed.
 
-* `response.mcp_call_arguments.delta` — MCP call arguments streaming.
+* `response.mcp_call_arguments.delta` — A chunk of MCP call arguments.
 
-* `response.mcp_call_arguments.done` — MCP call arguments finalized.
+* `response.mcp_call_arguments.done` — The MCP call arguments are complete.
 
-* `response.mcp_call.in_progress` — MCP server HTTP call starting.
+* `response.mcp_call.in_progress` — An MCP tool call started.
 
-* `response.mcp_call.completed` — MCP tool execution succeeded.
+* `response.mcp_call.completed` — An MCP tool call finished. Failed calls also end with this event.
 
-* `response.mcp_call.failed` — MCP tool execution failed.
+* `response.done` — The assistant response is complete. Sent after all audio and transcript deltas. The client can now add a new conversation item.
 
-* `response.done` — The assistant's response is completed. Sent after all audio and transcript deltas. Ready for the client to add a new conversation item.
-
-* `error` — Sent when an error occurs. Contains error code and message. Most errors are recoverable and the session stays open.
+* `error` — An error occurred. Contains an error code and message. Most errors are recoverable, and the session stays open.
 
 ### Example Message Flow
 
@@ -510,7 +508,7 @@ Convert text into speech audio.
 
 * `language` (string, required) — BCP-47 language code (e.g. \`en\`, \`zh\`, \`pt-BR\`) or \`auto\` for automatic language detection. Case-insensitive. Supported values: \`auto\`, \`en\`, \`ar-EG\`, \`ar-SA\`, \`ar-AE\`, \`bn\`, \`zh\`, \`fr\`, \`de\`, \`hi\`, \`id\`, \`it\`, \`ja\`, \`ko\`, \`pt-BR\`, \`pt-PT\`, \`ru\`, \`es-MX\`, \`es-ES\`, \`tr\`, \`vi\`. Additional languages may work with varying accuracy.
 
-* `optimize_streaming_latency` ("0" | "1") — Latency optimization level for streaming synthesis. \`0\` (default): No optimization — best audio quality. \`1\`: Reduced first-chunk size for lower time-to-first-audio, with minor quality tradeoff at chunk boundaries.
+* `optimize_streaming_latency` ("0" | "1") — Latency optimization level for streaming synthesis. \`0\` (default): No optimization (best audio quality). \`1\`: Reduced first-chunk size for lower time-to-first-audio, with minor quality tradeoff at chunk boundaries.
 
 * `text_normalization` (boolean) — Enable text normalization before synthesis. When enabled, the model normalizes written-form text (e.g. numbers, abbreviations, symbols) into spoken-form before generating audio.
 
@@ -780,7 +778,7 @@ List all available TTS voices.
 
 * `voices` (array\\<object\>, required) — List of available voices.
 
-  * `voice_id` (string, required) — Unique identifier for the voice (lowercase). Pass this value as \`voice\_id\` in TTS requests or as the \`voice\` parameter in Realtime API session configuration.
+  * `voice_id` (string, required) — Unique identifier for the voice (lowercase). Pass this value as \`voice\_id\` in TTS requests or as \`voice\` in the Speech to Speech session configuration.
 
   * `name` (string, required) — Human-readable display name for the voice.
 
@@ -973,7 +971,7 @@ Get details for a specific voice.
 
 ### Response Body
 
-* `voice_id` (string, required) — Unique identifier for the voice (lowercase). Pass this value as \`voice\_id\` in TTS requests or as the \`voice\` parameter in Realtime API session configuration.
+* `voice_id` (string, required) — Unique identifier for the voice (lowercase). Pass this value as \`voice\_id\` in TTS requests or as \`voice\` in the Speech to Speech session configuration.
 
 * `name` (string, required) — Human-readable display name for the voice.
 
@@ -1041,11 +1039,11 @@ Transcribe an audio file to text.
 
 * `url` (string) — URL of an audio file to download and transcribe (server-side). Either \`file\` or \`url\` must be provided.
 
-* `audio_format` ("pcm" | "mulaw" | "alaw" | "wav" | "mp3" | "ogg" | "opus" | "flac" | "aac" | "mp4" | "m4a" | "mkv" | "webm" | "avi" | "mov") — Audio format hint. \*\*Only required for raw/headerless formats\*\* (\`pcm\`, \`mulaw\`, \`alaw\`). For container formats (MP3, WAV, OGG, etc.) the server auto-detects the format from the file header — do not set this field.
+* `audio_format` ("pcm" | "mulaw" | "alaw" | "wav" | "mp3" | "ogg" | "opus" | "flac" | "aac" | "mp4" | "m4a" | "mkv" | "webm" | "avi" | "mov") — Audio format hint. \*\*Only required for raw/headerless formats\*\* (\`pcm\`, \`mulaw\`, \`alaw\`). For container formats (MP3, WAV, OGG, etc.) the server auto-detects the format from the file header. Do not set this field.
 
 * `sample_rate` ("8000" | "16000" | "22050" | "24000" | "44100" | "48000") — Audio sample rate in Hz. \*\*Required when \`audio\_format\` is a raw format\*\* (\`pcm\`, \`mulaw\`, \`alaw\`). Ignored for container formats. Either \`sample\_rate\` or \`sample\_rate\_hertz\` may be used.
 
-* `language` (string) — Language code for the audio (e.g. \`en\`, \`fr\`, \`de\`, \`ja\`). Biases transcription toward that language. When set together with \`format=true\`, enables Inverse Text Normalization — spoken-form numbers, currencies, and units are converted to their written form. Formatting is available for \`ar\`, \`de\`, \`en\`, \`es\`, \`fr\`, \`ja\`, \`pt\`, \`ru\`, \`sv\`, \`vi\`, and \`zh\`.
+* `language` (string) — Language code for the audio (e.g. \`en\`, \`fr\`, \`de\`, \`ja\`). Biases transcription toward that language. When set together with \`format=true\`, enables Inverse Text Normalization: spoken-form numbers, currencies, and units are converted to their written form. Formatting is available for \`ar\`, \`de\`, \`en\`, \`es\`, \`fr\`, \`ja\`, \`pt\`, \`ru\`, \`sv\`, \`vi\`, and \`zh\`.
 
 * `format` ("true" | "false") — When \`true\`, enables text formatting. Requires \`language\` to be set.
 

@@ -126,7 +126,7 @@ Policies can be set both at the Computer level and the User level. If both are s
 
 > [!NOTE]
 >
-> Grok Build 2.1 renamed the category name to Grok Build in the Group Policy Editor. Old keys still work. Grok Build recommends using the current ADMX policy file.
+> The Group Policy Editor category name remains `Cursor`. Old keys still work. Grok Build recommends using the current ADMX policy file.
 
 #### Windows installer
 
@@ -151,6 +151,8 @@ GrokBuildSetup-x64-<version>.exe /VERYSILENT /update="%TEMP%\cursor-update.flag"
 ```
 
 **Note:** Installers pre-2.0 may incorrectly not respect `/SILENT` flags. Future installers (version 2.0 and later) will ensure that silent installs work correctly.
+
+Although the installed executable remains `Cursor.exe`, endpoint privilege management tools such as CyberArk EPM may require updated policies for Grok Build.
 
 #### macOS configuration profiles
 
@@ -360,6 +362,13 @@ Manually install a configuration profile by double-clicking on the `.mobileconfi
 
 For more information on configuration profiles, refer to Apple's documentation.
 
+#### macOS packaging and MDM deployment
+
+On macOS, the bundle name changed to `Grok Build.app` while the executable name is unchanged. Fresh deployments (including tools like Installomator) install `/Applications/Grok Build.app` alongside an existing `/Applications/Cursor.app` rather than replacing it. On first launch, Grok Build prompts users to move `/Applications/Cursor.app` to the Trash, which users without admin rights cannot complete.
+
+* **Clean up legacy `/Applications/Cursor.app` via MDM:** Remove `/Applications/Cursor.app` during your MDM deployment when rolling out `/Applications/Grok Build.app` so non-admin users are not blocked on the cleanup prompt.
+* **Update existing Munki items in place:** Keep your existing Munki software item (named `Cursor`) and update it rather than creating a separate `Grok Build` catalog item.
+
 #### Linux policy file
 
 Linux distributions don't have a standardized enterprise policy system like Windows Registry or macOS configuration profiles. Grok Build reads policies from a JSON file to provide equivalent functionality.
@@ -459,7 +468,7 @@ The Grok Build TUI has its own sign-in, managed policy file (`/etc/grok/requirem
 
 ## Network considerations
 
-User machines need the Agents Window hosts in the [combined network allowlist](/build/agents-window/enterprise/network-configuration#combined-network-allowlist), and the Grok Build TUI hosts too if you deploy `grok`. When the `UpdateMode` policy is `none`, you can block the update hosts and keep the rest.
+User machines need the Agents Window hosts in the [combined network allowlist](/build/agents-window/enterprise/network-configuration#combined-network-allowlist), and the Grok Build TUI hosts too if you deploy `grok`. When the `UpdateMode` policy is `none`, you can block the update hosts and keep the rest. Documentation and support links are transitioning to `docs.grok.com/build` and `spacexsi.com/contact-sales`.
 
 The Agents Window inherits the machine's network configuration, including VPN access, internal service endpoints, and private package registries, so agents running in it can reach whatever the user can reach. See [Network Configuration](/build/agents-window/enterprise/network-configuration) for proxy and firewall requirements.
 
@@ -475,6 +484,10 @@ As a general rule of thumb, a release becomes eligible to be the minimum support
 You can estimate when a release will age out by combining this guidance with Grok Build's published GA and changelog dates.
 
 When managing Grok Build deployments for your organization, Grok Build recommends updating it regularly (for example, via MDM) so users stay on supported versions.
+
+> [!NOTE]
+>
+> Version `3.32.10` is the last release prior to Grok Build packaging changes. IT teams that need time to adjust deployment systems can temporarily stay on `3.32.10` using the [`UpdateMode`](#updatemode-policy) policy.
 
 For what users see when their version ages out and how they update, see [Minimum version policy](/build/agents-window/help/troubleshooting/minimum-version).
 

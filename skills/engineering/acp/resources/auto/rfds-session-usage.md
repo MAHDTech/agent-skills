@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://agentclientprotocol.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://agentclientprotocol.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -13,7 +21,7 @@
 
 Add a standardized `usage_update` session notification that lets agents report the current context window utilization and optional cumulative session cost.
 
-This RFD is intentionally scoped to session-level context size and cost. End-turn token accounting is covered separately in the [End-Turn Token Usage RFD](https://agentclientprotocol.com/rfds/end-turn-token-usage.md).
+This RFD is intentionally scoped to session-level context size and cost. Token accounting is covered separately in the [Token Usage RFD](https://agentclientprotocol.com/rfds/token-usage.md).
 
 ## Status quo
 
@@ -151,7 +159,7 @@ This approach provides flexibility for different agent implementations:
 4. Document the `session/update` notification variant in the protocol docs.
 5. Add examples showing when agents should send context window and cost updates.
 
-This RFD does not add end-turn token usage to the turn-completion signal. That proposal remains in draft in the [End-Turn Token Usage RFD](https://agentclientprotocol.com/rfds/end-turn-token-usage.md).
+This RFD does not define token accounting. That proposal remains in draft in the [Token Usage RFD](https://agentclientprotocol.com/rfds/token-usage.md).
 
 ## Frequently asked questions
 

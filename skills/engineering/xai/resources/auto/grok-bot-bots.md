@@ -254,7 +254,7 @@ Memory is not a substitute for an authoritative source:
 * Ask the Bot to cite or reopen current data for consequential decisions
 * Correct stale assumptions directly
 * Back safety boundaries with approvals and
-  [Auto-review rules](/grok-bot/security#approvals-and-auto-review) rather
+  [Auto-review rules](/grok-bot/security/approvals-and-auto-review) rather
   than memory alone
 
 Bots have separate roles and conversations, but they share the computer. They

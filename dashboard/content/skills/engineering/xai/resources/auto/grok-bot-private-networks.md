@@ -12,7 +12,7 @@ skill_name = "xai"
 # Connect to private networks
 
 Grok Bot computers run in the cloud and reach the internet through
-[shared static egress IP addresses](/grok-bot/security#static-egress-ips).
+[shared static egress IP addresses](/grok-bot/security/network-and-connectivity#where-traffic-comes-from).
 If the systems your Bots need live on a private network, connect your company
 tailnet with Tailscale, route traffic through a member's desktop, or install
 your organization's networking client on every team computer through **Team
@@ -20,7 +20,7 @@ Setup Scripts**.
 
 > **Team Setup Scripts is Enterprise only.** It does not appear on other plans.
 > **Network Controls is also Enterprise only.** That
-> [network policy](/grok-bot/security#network-policy) is a separate layer that
+> [network policy](/grok-bot/security/network-and-connectivity#network-access) is a separate layer that
 > still applies; private network reach does not replace your destination
 > allowlist.
 
@@ -135,9 +135,9 @@ Setup Scripts.
 
 * You are a team admin on the Enterprise plan. **Team Setup Scripts is
   Enterprise only** and does not appear on other plans.
-* Your networking client runs on Debian-based Linux and can be installed and
-  started from a shell script. Team computers run Linux, and scripts run as the
-  computer user with `sudo` available.
+* Your networking client runs on Debian-based Linux and installs from a shell
+  script. Scripts can run privileged commands even when **Allow Sudo on Bot
+  Computers** is off.
 * Your network has a way in for that client: a gateway, exit node, or tunnel
   connector inside the VPC or intranet you want to reach, per your vendor's
   architecture.
@@ -156,8 +156,9 @@ the group's Grok Bot tab instead; see
 [Group settings](/grok-bot/teams-and-enterprises#group-settings). Group
 manifests follow the same rules as the ones below.
 
-* Scripts run as the computer user on every team computer; use `sudo` for
-  privileged installs.
+* Setup and Check Scripts run as the non-root computer user with passwordless
+  `sudo` when **Allow Sudo on Bot Computers** is on, and directly as `root`
+  when it is off (while Bots run without `sudo`).
 * They run when a computer starts, and on a periodic refresh, roughly daily,
   while it runs.
 * If a Check Script is present and exits 0, the Setup Script is skipped; use it
@@ -202,13 +203,11 @@ editor. The manifest has this structure:
 }
 ```
 
-> Do not paste secret values into scripts. Setup scripts run as the computer
-> user on every team computer, and manifests are plain text applied to your
-> whole fleet. If a script needs an auth key, token, or other credential, store
-> it as a [Team Secret](/grok-bot/teams-and-enterprises#team-secrets) and read
-> it from the environment, for example `"$MY_AUTH_KEY"`. Where your vendor
-> supports it, prefer having members authenticate interactively in the
-> computer's browser, where your identity provider's policies apply.
+> Do not paste secret values into scripts; manifests are plain text applied to
+> your whole fleet. Store auth keys or tokens as
+> [Team Secrets](/grok-bot/teams-and-enterprises#team-secrets) and read them
+> from the environment, such as `"$MY_AUTH_KEY"`. Where supported, prefer
+> interactive browser login so your identity provider's policies apply.
 
 ## Set up your networking client
 
@@ -346,7 +345,7 @@ Setup steps; validate yours on a pilot computer before rolling out.
 
 ## Work with the network policy
 
-The Grok Bot [network policy](/grok-bot/security#network-policy) is a separate
+The Grok Bot [network policy](/grok-bot/security/network-and-connectivity#network-access) is a separate
 layer that controls which destinations team computers may reach.
 If your team uses **Team allowlist only**, add the destinations your networking
 client needs, such as coordination servers, relays, and gateways, from your
@@ -363,10 +362,10 @@ databases, or other TCP services.
 
 * Team Setup is a pattern you operate, not a managed network mode.
   Grok Build does not install, operate, or monitor your networking client, and
-  support for the client comes from your vendor.
-* Regular internet traffic still egresses through the shared static IP
-  ranges unless you route it through your own network. Dedicated per-customer
-  egress IPs are not available.
+  support for the client itself comes from your vendor.
+* Internet traffic uses static IP ranges unless routed through your network.
+  Dedicated egress IPs are available on Enterprise via your SpaceXSI account
+  team.
 * There is no fleet view of script results today. Verify a pilot computer before
   rolling out team-wide.
 * This is not the Cloud Agents setup. The Cloud Agents docs have their own

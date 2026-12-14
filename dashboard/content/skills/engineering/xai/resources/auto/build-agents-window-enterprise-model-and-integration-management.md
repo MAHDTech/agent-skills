@@ -182,7 +182,7 @@ Each approved server has its own network policy, so you control what it can reac
 
 Remote (URL) MCP servers are restricted to the configured URL entry pattern.
 
-Grok Bot has its own switch for this, **Apply to MCP servers**, under **Network** on the Grok Bot page. It holds remote MCP servers to the Grok Bot network allowlist, it's off by default, and it doesn't change the MCP settings here. See [MCP servers and the network policy](/grok-bot/security#mcp-servers-and-the-network-policy).
+Grok Bot has its own switch for this, **Apply to MCP servers**, under **Network** on the Grok Bot page. It holds remote MCP servers to the Grok Bot network allowlist, it's off by default, and it doesn't change the MCP settings here. See [MCP servers and the network policy](/grok-bot/security/network-and-connectivity#connectors-and-the-allowlist).
 
 Local command-based (`stdio`) servers run in a sandbox with one of these network modes:
 

@@ -9,23 +9,23 @@ skill_name = "antigravity"
 
 # Automation command (/automation)
 
-Available on: Antigravity App
+Available on: Antigravity App, Web
 
 Set up a scheduled background [automation](/docs/sidecars#automations) by describing it to the agent in a conversation, instead of writing `sidecar.json` by hand.
 
 Note
 
-**Surface availability**: `/automation` is available in Antigravity App.
+**Surface availability**: `/automation` is available in Antigravity App (local automations) and Antigravity Web (cloud automations on [Remote Agents](/docs/remote-agents#automations-and-swarm)).
 
 ## Overview
 
-Background automations (formerly called Scheduled Tasks) run an agent prompt on a recurring schedule, such as a daily digest, weekly pull request check, or nightly test report. Each run starts a fresh agent conversation with no memory of previous runs.
+Background automations (formerly called Scheduled Tasks) run an agent prompt on a recurring schedule, such as a daily digest, weekly pull request check, or nightly test report. In Antigravity App, local automations created in the **Automations** tab continue in the same agent conversation across runs by default (**Same conversation each run**, reusing the automation’s latest unarchived conversation), or you can select **New conversation each run** from the conversation dropdown when creating one—or from the **Runs in** dropdown when editing an existing local automation. Automations created with `/automation` start a fresh conversation each run unless you ask to reuse the same conversation, and cloud automations on Antigravity Web always start a fresh conversation on each run.
 
 The `/automation` command has the agent walk you through creating one. You can also start the same flow from the **Automations** tab by selecting **Create with Prompt**, which opens a new conversation with the `/automation` command filled in for you to send. The agent:
 
 *   **Asks for a schedule**: you choose a cadence, day, and time. The agent always pins the schedule to an IANA timezone with `CRON_TZ=\<zone\>`, using the zone or city you mention, or your computer’s timezone.
 *   **Writes a self-contained prompt**: it refines what you want the task to do into instructions that work without any earlier conversation.
-*   **Creates the automation**: it saves the automation to `~/.gemini/config/sidecars/<automation-id>/sidecar.json`. New automations start under **Paused** in the **Automations** tab until you turn them on.
+*   **Creates the automation**: in Antigravity App, it saves the automation to `~/.gemini/config/sidecars/<automation-id>/sidecar.json` (on Antigravity Web, schedules run in your cloud [Remote Agents](/docs/remote-agents#automations-and-swarm) environment). New automations start under **Paused** in the **Automations** tab until you turn them on.
 *   **Sets up permissions now or later**: if you choose now, it runs the task in the current conversation and records the exact permissions the run needed.
 *   **Summarizes the automation**: it lists the schedule, task, and permissions, with an **Open Automations Dashboard** button where you turn the automation on.
 
@@ -111,11 +111,11 @@ Both `/automation` and [`/schedule`](/docs/commands/schedule) run agent work on 
 |  | `/automation` | [`/schedule`](/docs/commands/schedule) |
 | --- | --- | --- |
 | **Best for** | Recurring jobs such as daily reports, nightly maintenance, and triage | Timers, CI polling, and check-ins during a task |
-| **Surfaces** | Antigravity App | Antigravity App, Antigravity CLI, and Antigravity IDE |
+| **Surfaces** | Antigravity App and Antigravity Web ([Remote Agents](/docs/remote-agents#automations-and-swarm)) | Antigravity App, Antigravity CLI, and Antigravity IDE |
 | **Schedule** | Cron expression pinned with `CRON_TZ=<IANA zone>` | One-time timer or cron loop |
 | **Lifetime** | Persists across sessions and restarts until you turn it off | Current conversation |
-| **Context** | Starts a fresh agent conversation on each run | Wakes the existing agent with its full conversation history |
-| **Where it lives** | `~/.gemini/config/sidecars/<automation-id>/sidecar.json`, managed in the **Automations** tab | A tool call the agent makes for you |
+| **Context** | Local automations in Antigravity App can continue in the same conversation (**Same conversation each run**, default in the **Automations** tab) or start a fresh one (**New conversation each run**); cloud automations on Antigravity Web start a fresh conversation on each run | Wakes the existing agent with its full conversation history |
+| **Where it lives** | `~/.gemini/config/sidecars/<automation-id>/sidecar.json` locally in Antigravity App, or in your cloud environment on Antigravity Web—both managed in the **Automations** tab | A tool call the agent makes for you |
 | **Permissions** | Scoped `agent_permissions` recorded after a test run | The current conversation’s permissions |
 
 Use `/automation` for unattended work that should keep running when no conversation is open. Use `/schedule` when you want the agent in your current conversation to wake up after a timer or poll an operation while you keep working.

@@ -11,7 +11,7 @@ Audit logs record who changed what in your team and organization: sign-ins, memb
 ### What is not logged
 
 * Agent responses, prompts, and generated code. Use [hooks](/build/agents-window/hooks) to log development activity.
-* Grok Bot actions such as shell commands and browser navigation. Those are [Action Recording](/grok-bot/security#logging-and-audit) events, delivered over [OpenTelemetry Export](/build/agents-window/enterprise/opentelemetry-export).
+* Grok Bot actions such as shell commands and browser navigation. Those are [Action Recording](/grok-bot/security/logging-and-audit#action-recording) events, delivered over [OpenTelemetry Export](/build/agents-window/enterprise/opentelemetry-export).
 * Cloud Agent automation runs. `grok_bot_routine` covers Grok Bot routines only.
 * Failed sign-in attempts. `login` records successful sign-ins.
 * Secret values. `cloud_agent_secret` records the secret name and scope; `cloud_agent_secret_read` records only a count.
@@ -273,7 +273,7 @@ Privacy Mode doesn't suppress audit events. Administrative actions are recorded 
 
 ## Usage telemetry over OpenTelemetry
 
-Audit logs cover administrative and security events. If you want usage or activity data instead, such as token, tool call, and cost metrics, API request and cloud agent logs, and recorded Grok Bot actions (with [Action Recording](/grok-bot/security#logging-and-audit) enabled) delivered over OTLP to your own collector, use [OpenTelemetry Export](/build/agents-window/enterprise/opentelemetry-export). It's a separate pipeline from audit-log SIEM streaming and is available on the Enterprise plan.
+Audit logs cover administrative and security events. If you want usage or activity data instead, such as token, tool call, and cost metrics, API request and cloud agent logs, and recorded Grok Bot actions (with [Action Recording](/grok-bot/security/logging-and-audit#action-recording) enabled) delivered over OTLP to your own collector, use [OpenTelemetry Export](/build/agents-window/enterprise/opentelemetry-export). It's a separate pipeline from audit-log SIEM streaming and is available on the Enterprise plan.
 
 ## Using hooks for compliance logging
 

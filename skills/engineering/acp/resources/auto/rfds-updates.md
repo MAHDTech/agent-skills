@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://agentclientprotocol.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://agentclientprotocol.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -7,6 +15,12 @@
 > Lifecycle updates for ACP Requests for Dialog
 
 This page tracks lifecycle changes for ACP Requests for Dialog. For broader ACP announcements, see [Updates](https://agentclientprotocol.com/updates.md).
+
+**December 11, 2026**
+
+## Session Rewind RFD moves to Draft stage
+
+The RFD for rewinding a session has moved to Draft. `session/rewind` removes a session's history after a [session cursor](https://agentclientprotocol.com/rfds/session-cursors.md) and keeps the same session, so a Client can edit an earlier message without forking. A `session_rewound` session update tells the Client which history to remove. Please review the [RFD](https://agentclientprotocol.com/rfds/session-rewind.md) and provide feedback.
 
 **December 9, 2026**
 
@@ -411,7 +425,7 @@ The RFD for making item-based `plan_update` the default v2 plan shape has been m
 
 ## End-Turn Token Usage RFD moves to Draft stage
 
-The end-turn token usage portions of the original Session Usage RFD have been split into a separate Draft RFD for further design work. Please review the [RFD](https://agentclientprotocol.com/rfds/end-turn-token-usage.md) for more information on the current proposal and provide feedback.
+The end-turn token usage portions of the original Session Usage RFD have been split into a separate Draft RFD for further design work. Please review the [RFD](https://agentclientprotocol.com/rfds/token-usage.md) for more information on the current proposal and provide feedback.
 
 **June 2, 2026**
 

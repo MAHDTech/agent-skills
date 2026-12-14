@@ -83,7 +83,7 @@ locked team rules go away and your own rules apply, unless your team shares
 Auto-review instructions from the Grok Build dashboard; then those apply to your
 Bots instead of your own rules, and the section says so. Your personal rules
 are saved to your account, so the same rules apply on every desktop and on
-iPhone. Read [Approvals and Auto Review](/grok-bot/security#approvals-and-auto-review)
+iPhone. Read [Approvals and Auto Review](/grok-bot/security/approvals-and-auto-review)
 before changing them.
 
 ## Computer
@@ -103,7 +103,7 @@ remove another computer while it's offline. Phones can't be removed.
 desktop. Each listed desktop under **Your computer** has its own setting. Until
 a desktop is listed, the page shows **Execution on local computer** instead.
 Per-command approval is the default, and the setting applies to that desktop
-alone. Read [Approvals and Auto Review](/grok-bot/security#approvals-and-auto-review)
+alone. Read [Approvals and Auto Review](/grok-bot/security/approvals-and-auto-review)
 before changing it. For what local execution can reach, see
 [Control access to your local computer](/grok-bot/approvals-security-and-privacy#control-access-to-your-local-computer).
 

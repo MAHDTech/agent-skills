@@ -215,7 +215,7 @@ Compare works with the Grok Bot dimensions. Select teams or members to compare w
 
 ### Privacy and data handling
 
-Grok Bot Conversation Insights reports aggregate counts per dimension. The dashboard doesn't show or export conversation content. Your team's Privacy Mode setting governs whether Grok Bot conversation data is used for training. See [Grok Bot security](/grok-bot/security#models-and-data).
+Grok Bot Conversation Insights reports aggregate counts per dimension. The dashboard doesn't show or export conversation content. Your team's Privacy Mode setting governs whether Grok Bot conversation data is used for training. See [Grok Bot security](/grok-bot/security/data-and-privacy).
 
 ## Cloud Agent usage
 

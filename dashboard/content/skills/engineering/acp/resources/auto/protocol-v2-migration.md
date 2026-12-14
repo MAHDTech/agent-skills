@@ -7,6 +7,14 @@ mermaid = false
 skill_name = "acp"
 +++
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://agentclientprotocol.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://agentclientprotocol.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -225,6 +233,7 @@ Convert a boolean support marker from `true` to `{}` and from `false` to an omit
 | `promptCapabilities.image` | `session.prompt.image`. Boolean → object marker. |
 | `promptCapabilities.audio` | `session.prompt.audio`. Boolean → object marker. |
 | `promptCapabilities.embeddedContext` | `session.prompt.embeddedContext`. Boolean → object marker. |
+| - | **Draft only.** `session.prompt.skill`, including `inline`. Object markers. |
 | MCP stdio support (implicit in v1) | Explicit `session.mcp.stdio: {}` marker. Advertise only if supported. |
 | `mcpCapabilities.http` | `session.mcp.http`. Boolean → object marker. |
 | `mcpCapabilities.sse` | Removed with the legacy SSE transport. Use HTTP when supported. |
@@ -244,6 +253,7 @@ Convert a boolean support marker from `true` to `{}` and from `false` to an omit
 | `auth.status` | `auth.status`. Object marker unchanged. |
 | `auth` | `auth` remains a group for authentication-related extensions, not method availability. |
 | `providers` | **Draft only.** `providers`. Object marker unchanged. |
+| `quota` | **Draft only.** `quota`. Object marker unchanged. |
 
 #### Client capability fields
 
@@ -257,6 +267,7 @@ Convert a boolean support marker from `true` to `{}` and from `false` to an omit
 | `session.notices` | Marker removed. v2 notices require no Client capability and may be ignored. |
 | `session.compaction` | Marker removed. v2 compaction updates require no Client capability. |
 | `session.promptSuggestions` | **Draft only.** `session.promptSuggestions`. Object markers unchanged. |
+| - | **Draft only.** `session.commands.skill`. Object marker. An empty `session.commands` object advertises no additional command types. |
 | `session.cursors` | **Draft only.** Marker removed. v2 cursor updates require no Client capability. |
 | `session` | No stable children in v2. Its v1 children have the behavior described above. The draft schema keeps the group for its **Draft only** children. |
 | `plan` | Marker removed. V2 requires no Client capability for `plan_update` or `plan_removed`. |

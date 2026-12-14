@@ -7,6 +7,14 @@ mermaid = false
 skill_name = "acp"
 +++
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://agentclientprotocol.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://agentclientprotocol.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -32,6 +40,7 @@ You can use a standalone app or add a plugin to a tool you already use.
 | JetBrains IDEs | [Configure ACP in AI Assistant](https://www.jetbrains.com/help/ai-assistant/acp.html) |
 | [necoder](https://necoder.com/en/) | Run Agent threads by project and Git branch. |
 | [Neovim](https://neovim.io) | [agentic.nvim](https://github.com/carlos-algms/agentic.nvim), [avante.nvim](https://github.com/yetone/avante.nvim), [CodeCompanion](https://github.com/olimorris/codecompanion.nvim), [hermes.nvim](https://github.com/Ruddickmg/hermes.nvim) |
+| [NetBeans](https://netbeans.apache.org) | [BeanBot Plugin](https://plugins.netbeans.apache.org/catalogue/?id=132) |
 | [Obsidian](https://obsidian.md) | [Agent Client](https://github.com/RAIT-09/obsidian-agent-client), [Agent Console](https://github.com/donivatamazondotcom/obsidian-agent-console), [Copilot for Obsidian](https://github.com/logancyang/obsidian-copilot), [Obsidian Harness](https://github.com/vlln/obsidian-harness) |
 | [Oleafly](https://oleafly.com) | Work with an Agent alongside a LaTeX, Typst, or Markdown document and its preview. |
 | [Open Knowledge](https://openknowledge.ai) | Run Agent threads in a Markdown knowledge base. |
@@ -121,11 +130,13 @@ You can use a standalone app or add a plugin to a tool you already use.
 | [SAME](https://github.com/xsota/same) macOS, Windows, Linux | Run ACP agents side by side and carry conversation context across providers. |
 | [Sikemux](https://sikemux.com) ([GitHub](https://github.com/nodelike/sikemux)) macOS, Linux | Give each chat its own terminals, browser tabs, and optional worktree. |
 | [Superlite](https://superlite.dev) macOS, Windows, Linux, web | Run parallel sessions and receive push notifications. |
+| [Teleharness](https://github.com/al3x4kov/teleharness) Web, macOS, Windows, Linux | Run ACP and local coding Agents in separate Git worktrees with diff review. |
 | [Tesseract](https://tesseract.dev) macOS, Windows, Linux | Open a browser and live preview beside each Agent. |
 | [Threadlines](https://github.com/Threadlines/threadlines) macOS, Windows, Linux | Share a thread between Agents, with a browser, terminal, and source control. |
 | [Trek](https://trekdesktop.com) ([GitHub](https://github.com/dokyit/Trek)) macOS, Windows, Linux preview | Review per-prompt diffs and undo edits from a shared inbox. |
 | [Valo](https://getvalo.dev) macOS, Windows, Linux | Configure tool permissions for each Agent. |
 | [Varin](https://github.com/Astrmira/Varin) Desktop, web | Work with an Agent directly or delegate a task to it. |
+| [Verre](https://github.com/EveningStudy/verre) macOS, Windows, Linux, web | Run Agents with raw JSON logs, linked child sessions, and remote approvals. |
 | [Vibex](https://github.com/vibex-ai/vibex) Desktop | Review Agent plans, tool calls, and diffs in a local workspace. |
 | [WittyCode](https://github.com/WittyRyuji/WittyCode) Windows | Coordinate coding Agents in the Fusion workspace. |
 | [Yardlet](https://yardlet.app) ([GitHub](https://github.com/zzunkie/yardlet)) macOS | Keep separate sign-ins and session histories for Agents in one window. |
@@ -153,6 +164,7 @@ You can use a standalone app or add a plugin to a tool you already use.
 | [Runmote](https://runmote.dev) ([GitHub](https://github.com/Raza-learner/Runmote)) Android | Pair with a Linux, macOS, or Windows computer by QR code or pairing code. |
 | [Shellular](https://shellular.dev) ([GitHub](https://github.com/shellular-org)) iOS, Android, [web](https://app.shellular.dev) | Access your development machine's Agents and terminals. |
 | [Sikemux](https://sikemux.com) ([GitHub](https://github.com/nodelike/sikemux)) iOS, Android | Follow chats and answer approvals on a desktop or Linux host. |
+| [Teleharness](https://github.com/al3x4kov/teleharness) iOS, Android (PWA) | Connect to a self-hosted Teleharness server to steer chats and answer approvals. |
 | [TermFold](https://github.com/Bibarud/TermFold) Android | Run Agents on the device in a bundled Debian environment. |
 | [VACP](https://play.google.com/store/apps/details?id=com.intellexie.vacp) Android | Talk to a coding Agent over TCP. |
 
