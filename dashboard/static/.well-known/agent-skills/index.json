@@ -118,7 +118,7 @@
       "type": "skill-md",
       "description": "Plan GitHub Issues or a Milestone, implement and council-review them in T3 Code worktrees, and deliver a CI-green PR for human UAT. Use only when explicitly invoked in T3 Code.",
       "url": "/.well-known/agent-skills/dreamwork/SKILL.md",
-      "digest": "sha256:2963a1d6f8bbf0ed7d6fde561a64bf8f19a5ec8bb6a739c90b29ab7a14c3df04"
+      "digest": "sha256:7a2eec84bf4eb8f113afa7e2360065a5ea9ba5135e1a4ea1813b6d2e55be06a8"
     },
     {
       "name": "estimate-work",

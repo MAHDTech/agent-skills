@@ -122,6 +122,7 @@ and a planning Researcher dispatched before any proposal exists is marked
       "status": "implementing"
     }
   },
+  "backends": {},
   "pr": null
 }
 ```
@@ -150,6 +151,14 @@ and a planning Researcher dispatched before any proposal exists is marked
   output paths, and after landing the landed commit and tree and the landing
   comment URL. Issue `status` is one of `queued`, `implementing`, `in_review`,
   `council`, `staged`, `parked`, `blocked_by_parked` or `landed`.
+- `backends` is an optional per-run scheduling map keyed by backend name from
+  `config.json` (default `{}` when omitted). Each entry records
+  `{ "active_tasks": [{ "task_id", "issue_id", "role", "model" }], "last_loaded_model": "<normalized-model-or-null>" }`.
+  Like every record here, `backends` is a scheduling hint rather than a blind lock:
+  before dispatching onto a constrained backend and on `resume`, reconcile
+  `active_tasks` against live T3 task state so finished or cancelled children never
+  stall a backend. Because `run.json` is repo-local, separate Dreamwork runs in
+  different repositories stay isolated.
 - `pr` is `null` until PR delivery starts, then
   `{ number, url, base_branch, base_remote, base_sha, push_remote, head_branch,
   head_sha, status, draft, draft_ci_observed, watch_active, ci_repair_round,
@@ -324,8 +333,10 @@ product failure.
    with path and SHA-256 inventory in local state. Keep originals until restoration
    is verified by comparing hashes.
 4. Continue the same thread when the same target is healthy. Otherwise dispatch a
-   new `delegate_task` with the next fallback target; the new child resets its fresh
-   worktree to the preserved commit and restores the snapshot before working.
+   new `delegate_task` with the next fallback target after evaluating `backends`
+   against that fallback target (queueing it if its matched backend is busy with
+   another model or at `max_concurrent`); the new child resets its fresh worktree
+   to the preserved commit and restores the snapshot before working.
 5. When the counter is exhausted, park the issue (autonomy manual).
 
 Interrupted repair rounds stay consumed. Recovery that only collects evidence

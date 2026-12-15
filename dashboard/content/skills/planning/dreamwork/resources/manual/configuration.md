@@ -23,15 +23,41 @@ the [project contract](@/skills/planning/dreamwork/resources/manual/project-cont
 
 Layering replaces whole entries: a project file that defines `roles.implementer`
 replaces the user's `roles.implementer`; one that defines `council` replaces the
-whole council; each `workflow` key replaces only that key. The result is the
-effective config. Snapshot it as `config.json` in the run's local state. It is one
-of the four proposal files covered by `approval_hash` (see
+whole council; each `workflow` key replaces only that key; and each named entry
+under `backends` replaces only that backend name (so a project file overriding
+roles or adding a project-specific backend keeps user-defined backends). The
+result is the effective config. Snapshot it as `config.json` in the run's local
+state. It is one of the four proposal files covered by `approval_hash` (see
 [records](@/skills/planning/dreamwork/resources/manual/records.md#approval-identity)), so that snapshot, not the live files,
 governs the run.
 
-## Schema (`version: 4`)
+## Schema (`version: 5`)
 
-- `version`: integer `4`.
+- `version`: integer `5`.
+- `backends`: optional object mapping nonempty backend names (for example
+  `"local-gpu"`, `"gpu-2"`) to shared backend pool definitions. Omitted or `{}`
+  means every target is unconstrained and runs at full parallelism. Each named
+  backend runs independently of other backends and accepts:
+  - `max_concurrent`: optional integer of at least `1` (default `1`). Limits how
+    many child tasks whose effective target matches this backend may run at once
+    within a run.
+  - `exclusive_model`: optional boolean (default `true`). When `true`, every
+    active task on this backend must share the same normalized model ID so
+    single-model hosts (such as llama-swap) never thrash loading and unloading
+    models.
+  - `match`: nonempty list of matcher objects, each with `providerInstanceId`
+    (nonempty string) and optional `model_prefix` (nonempty string), `models`
+    (nonempty list of nonempty strings), and/or `options` (object of string or
+    boolean values). A target matches a rule when `providerInstanceId` equals the
+    rule's value, `model` starts with `model_prefix` (when set) and appears in
+    `models` (when set), and every key in `options` equals the target's effective
+    option value (using the default reported by `orchestrator_capabilities` when
+    the target omits that option). When a rule sets `model_prefix`, stripping that
+    prefix yields the normalized backend model ID (otherwise the full `model`
+    string is used), so the same model exposed through different provider
+    instances normalizes to one loaded model. Reject unknown keys inside `backends`
+    or `match`, empty `match` lists, and any target matching more than one named
+    backend.
 - `roles.researcher`, `roles.implementer`, `roles.reviewer`: each
   `{ "targets": [target, ...] }` with at least one target. Order is preference;
   later targets are pre-approved fallbacks.
@@ -43,12 +69,11 @@ governs the run.
   labels the seat in score tables.
 - `council.min_seats`: integer from 2 to the number of seats. A final, PR repair or
   amendment council proceeds only with at least this many seats responding.
-- `council.min_score`: optional integer from 1 to 10 (default `9` when omitted for
-  backward compatibility with existing `version: 4` configs). Every responding seat
-  must score at least `min_score` to pass a per-issue final review or a Ready-stage
-  PR repair council review. Plan review stays blocking-findings plus score table
-  for human judgment at Gate 1, and Tier B amendments stay binary (see
-  [council](@/skills/planning/dreamwork/resources/manual/council.md)).
+- `council.min_score`: optional integer from 1 to 10 (default `9` when omitted).
+  Every responding seat must score at least `min_score` to pass a per-issue final
+  review or a Ready-stage PR repair council review. Plan review stays
+  blocking-findings plus score table for human judgment at Gate 1, and Tier B
+  amendments stay binary (see [council](@/skills/planning/dreamwork/resources/manual/council.md)).
 - A target is `{ "providerInstanceId", "model", "options" }`: nonempty strings and
   an object of string or boolean values matching `orchestrator_capabilities`. It maps
   directly to `delegate_task.target`. Provider instances name harness connections,
@@ -74,12 +99,63 @@ unsupported versions before dispatch.
 Recommended: the Reviewer's model family differs from the Implementer's, and the
 council includes at least one family used by neither.
 
+## Backend scheduling
+
+Backend rules protect swap-penalized or single-slot hosts without slowing down
+cloud models:
+
+- **Zero overhead for unconstrained targets:** any effective target that matches
+  no entry in `backends` never queues or serializes; `workflow.max_parallel_issues`,
+  parallel Researchers, parallel Council seats and parallel live pings run at full
+  speed.
+- **Evaluate the effective target at dispatch time:** check backend matching
+  against the exact target about to be dispatched (primary or active fallback)
+  before every `delegate_task`. If a cloud role or seat falls back to a target
+  matching a constrained backend mid-run, that dispatch immediately honours the
+  backend lock while healthy cloud tasks keep running in parallel.
+- **Slot limit and model-affinity draining:** before dispatching onto a matched
+  backend, reconcile its `active_tasks` in `run.json` against live T3 task state
+  (see [records](@/skills/planning/dreamwork/resources/manual/records.md#live-state-runjson-version-4)). Queue the dispatch
+  instead of launching it if `active_tasks` is already at `max_concurrent` or if
+  `exclusive_model` is `true` and an active task uses a different normalized
+  model. When a slot frees up and multiple tasks wait for that backend, dispatch
+  queued tasks matching `last_loaded_model` first to drain same-model work before
+  swapping. When swapping among several waiting models, prefer the model that
+  advances the furthest-along stage (PR repair / final sweep / final council >
+  reviewer > implementer > researcher).
+- **Single-run scope:** backend scheduling coordinates all parallel dispatches
+  within one Dreamwork run using repo-local `run.json`. Separate Dreamwork runs in
+  different repositories stay isolated without shared lock files; avoid running
+  two separate projects simultaneously against different models on the same
+  `exclusive_model` backend.
+
 ## Validation and changes
 
 Validate every target, including fallbacks, during planning. Use catalog search for
-models absent from the short list. Record unavailable targets in the plan; a role
-with no available target blocks approval of work that needs it. Never validate the
-Architect against config.
+models absent from the short list. Map every configured primary and fallback target
+against `backends` and reject any ambiguous match hitting more than one named
+backend. Record unavailable targets in the plan; a role with no available target
+blocks approval of work that needs it. Never validate the Architect against config.
+
+Whenever two or more roles or council seats map to the same `exclusive_model: true`
+backend, present a **Backend contention** summary at Gate 1 (warning only, never a
+hard block):
+
+- **Active-primary multi-model overlap:** warn which roles or council seats target
+  different models on the same backend, confirm that Dreamwork will run them
+  sequentially with model-affinity draining to prevent thrashing, and offer
+  concrete suggestions (for example moving an overlapping role or seat to an
+  available unconstrained cloud target, sharing one model where family diversity
+  allows, or keeping both local and accepting one swap per batch).
+- **Fallback-only overlap:** note concisely that active cloud primaries have zero
+  contention and the backend lock activates only if fallbacks trigger.
+
+Also check whether the Architect session's own inherited target
+(`inheritedProviderInstanceId` and `inheritedModel` from
+`orchestrator_capabilities`) matches an `exclusive_model: true` backend configured
+with a different child model. If it does, warn the human during planning that each
+Architect turn between children would force a model reload back (without blocking
+or validating the Architect against config).
 
 A listing in `orchestrator_capabilities` or the catalog does not prove the account's
 runtime entitlements or quota: a listed model can still be disabled or out of
@@ -87,8 +163,14 @@ quota. Offer the human an optional live ping during onboarding, and optionally
 again before Gate 1. It is one read-only `delegate_task` per role target and
 council seat target they choose to check, with the prompt
 `Reply with exactly: OK <provider>/<model>` and no file reads, edits or commands.
-Record a target that errors or answers anything else as unavailable, as for a
-failed catalog check, so the problem surfaces before dispatch.
+Unconstrained targets may ping in parallel. Targets matching a constrained backend
+must honour that backend's `max_concurrent` and `exclusive_model` limits, grouped
+and deduplicated by normalized model. If the chosen ping set spans two or more
+distinct models on the same `exclusive_model: true` backend, warn about reload time
+before dispatching and let the human choose: ping all sequentially, ping one model
+on that backend (verifying host reachability without swapping), or skip that
+backend. Record a target that errors or answers anything else as unavailable, as
+for a failed catalog check, so the problem surfaces before dispatch.
 
 Mid-run, switching to the next listed fallback follows the infrastructure rules in
 [records](@/skills/planning/dreamwork/resources/manual/records.md#infrastructure-recovery). Any other change (a new model, new
@@ -134,18 +216,25 @@ answer before moving on.
    with a `name`, a `family` and at least one target from that family, then
    `council.min_seats` (recommended: 2) and `council.min_score` (recommended: 9).
    Recommend at least one family used by neither the Implementer nor the Reviewer.
-4. **Workflow budgets.** Accept the `workflow` defaults from
+4. **Backends.** Ask whether any chosen targets (primary or fallback) share a
+   swap-constrained or single-slot host (such as a local llama-swap backend). If
+   none, set `"backends": {}`. Otherwise define each named backend with
+   `max_concurrent` (default `1`), `exclusive_model` (default `true`) and `match`
+   rules, and verify no target matches more than one backend.
+5. **Workflow budgets.** Accept the `workflow` defaults from
    [the example](config.example.json) or customise each key within the schema's
    bounds.
 
 Before assembling the document, offer the optional
-[live ping](#validation-and-changes) on the chosen role targets and council seats,
+[live ping](#validation-and-changes) on the chosen role targets and council seats
+(following the backend rules above when constrained backends are configured),
 so a disabled model or an exhausted quota surfaces while the user can still pick
 another.
 
-Assemble the complete `version: 4` document and validate it against the schema
-above, rejecting unknown keys, missing fields and wrong types. Show the whole
-JSON and ask the user to confirm or change it. Write nothing before confirmation.
+Assemble the complete `version: 5` document and validate it against the schema
+above, rejecting unknown keys, missing fields, wrong types and ambiguous backend
+matches. Show the whole JSON (plus any backend contention summary and suggestions)
+and ask the user to confirm or change it. Write nothing before confirmation.
 
 On confirmation, write the chosen path, creating its parent directory if needed.
 If the write fails because of sandbox or permission restrictions (common for
@@ -169,10 +258,21 @@ Then let the user choose how to continue:
 
 Either way, planning continues.
 
+## Migrating from version 4
+
+Version 4 configs have no `backends` section. To migrate to `version: 5`: update
+`version` to `5`, add `"backends": {}` if all targets are unconstrained cloud
+endpoints, or declare named entries under `backends` for any swap-constrained or
+single-slot hosts (verifying that no target matches multiple backends). Explain
+the change and get explicit agreement before rewriting a config file. Runs already
+in flight under a frozen `version: 4` proposal snapshot continue as unconstrained
+without editing frozen proposal files.
+
 ## Migrating from version 3
 
 Version 3 had single-target roles, a single reviewer for all review, `project.*`
-paths and no council. To migrate: wrap each role target in `targets`, add `council`,
+paths and no council. To migrate to `version: 5`: wrap each role target in
+`targets`, add `council`, add `backends` (`{}` when all targets are unconstrained),
 move the local state path fact into the repository's `AGENTS.md` (or accept the
 contract defaults), drop any other `project.*` path (including the legacy
 `protocol_files` value, which has no current contract fact), and add the new

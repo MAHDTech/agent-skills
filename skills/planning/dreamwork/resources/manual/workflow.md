@@ -146,3 +146,7 @@ flowchart TD
 - **Strict quality bar:** per-issue final reviews and Ready-stage PR repairs
   require independent Reviewer acceptance plus every responding Council seat
   scoring at least `council.min_score` (default `9/10`).
+- **Backend-aware scheduling:** unconstrained (cloud) targets run at full
+  parallelism; targets matching a named entry in `backends` (such as a local
+  llama-swap host) dynamically honour `max_concurrent`, `exclusive_model` and
+  model-affinity draining on the effective target within the run.

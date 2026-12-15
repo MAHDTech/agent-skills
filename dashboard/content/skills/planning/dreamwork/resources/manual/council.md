@@ -19,8 +19,15 @@ Draft-stage CI or sweep repairs use the single Reviewer, which keeps cost down.
 
 ## Dispatch
 
-- One `delegate_task` per seat, all in the same turn, each with that seat's first
-  available target. Use `role: "review"`.
+- One `delegate_task` per seat (`role: "review"`), each with that seat's first
+  available target. Unconstrained seats and seats targeting different backends
+  dispatch together in the same turn. Seats whose effective target matches the
+  same constrained backend honour its `max_concurrent`, `exclusive_model` and
+  model-affinity rules (see
+  [configuration](@/skills/planning/dreamwork/resources/manual/configuration.md#backend-scheduling)): dispatch a seat matching
+  `last_loaded_model` first and let it run to completion (draining other ready
+  work on that model) before swapping to the next model's seat, rather than
+  flapping between models in parallel.
 - Plan and amendment reviews read git-ignored local-state files in the source
   checkout through the absolute paths in each seat's brief (they are never
   committed), and may use `isolation: "shared"`.
