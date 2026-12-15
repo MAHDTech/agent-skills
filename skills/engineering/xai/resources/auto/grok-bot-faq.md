@@ -121,7 +121,7 @@ does not apply to Grok Bot. Teams with a model allowlist see this notice when
 they [enable Grok Bot](/grok-bot/teams-and-enterprises#enabling-grok-bot-for-your-team).
 Only providers on the sub-processor list can process your data, and the set of
 models changes over time. See
-[Models and data](/grok-bot/security#models-and-data).
+[Models and data](/grok-bot/security/data-and-privacy).
 
 ## How does Grok Bot handle data and privacy?
 

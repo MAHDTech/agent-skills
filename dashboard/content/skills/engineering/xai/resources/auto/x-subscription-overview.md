@@ -52,49 +52,40 @@ If you bought Grok, Grok Bot, or X Premium through the Apple App Store, we cance
 
 ## Explore The X Subscription documentation
 
-**Get Started**
+**About the subscription**
 
-* [What is The X Subscription?](/x-subscription/overview)
+* [Overview](/x-subscription/overview)
 * [Do I have to switch?](/x-subscription/do-i-have-to-switch)
-* [Who can combine accounts?](/x-subscription/eligibility)
-* [How to unify accounts](/x-subscription/unify-accounts)
-* [I have more than one Grok Build account](/x-subscription/multiple-cursor-accounts)
+* [Eligibility](/x-subscription/eligibility)
+* [Unify your accounts](/x-subscription/unify-accounts)
+* [Several Grok Build accounts](/x-subscription/multiple-cursor-accounts)
 * [X Premium customers](/x-subscription/x-premium)
-* [Enterprise account unification](/x-subscription/enterprise)
+* [Enterprise unification](/x-subscription/enterprise)
 
 **Plans and usage**
 
 * [Pricing](/x-subscription/pricing)
 * [Usage limits](/x-subscription/usage-limits)
-* [Extra usage credits and top-ups](/x-subscription/extra-usage)
-* [Prepaid balance and automatic top-ups](/x-subscription/prepaid-balance)
+* [Extra usage and top-ups](/x-subscription/extra-usage)
+* [Prepaid balance](/x-subscription/prepaid-balance)
 * [Spending caps and alerts](/x-subscription/spending-caps)
-* [Grok Build Token Rate](/x-subscription/cursor-token-rate)
+* [Grok Build token rate](/x-subscription/cursor-token-rate)
 
-**Manage your subscription**
+**Manage your plan**
 
-* [Managing The X Subscription](/x-subscription/manage)
+* [Managing your subscription](/x-subscription/manage)
 * [Upgrade or downgrade](/x-subscription/upgrade-or-downgrade)
-* [Team plans, seats, and invites](/x-subscription/team-plans)
+* [Team plans and seats](/x-subscription/team-plans)
 * [Payment methods](/x-subscription/payment-methods)
-* [Invoices & Refunds](/x-subscription/invoices-and-refunds)
-* [Cancel your subscription](/x-subscription/cancel)
-* [App Store subscriptions](/x-subscription/app-store)
-* [Google Play subscriptions](/x-subscription/google-play)
+* [Invoices and refunds](/x-subscription/invoices-and-refunds)
+* [Cancel](/x-subscription/cancel)
+* [App Store](/x-subscription/app-store)
+* [Google Play](/x-subscription/google-play)
 
-**Sign-in**
+**Sign-in and help**
 
-* [Why does signing in look different?](/x-subscription/sign-in)
+* [The new sign-in](/x-subscription/sign-in)
 * [Sign-in domains](/x-subscription/sign-in-domains)
-
-**Grok Bot**
-
-* [Grok Bot on The X Subscription](/x-subscription/grok-bot)
-* [Grok Bot sign-in](/x-subscription/grok-bot-sign-in)
-* [Refer friends to Grok Bot](/x-subscription/referral-program)
-
-**Help**
-
 * [FAQ](/x-subscription/faq)
 
 

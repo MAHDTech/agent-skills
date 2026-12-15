@@ -102,7 +102,7 @@ Terminate TLS in front of the collector with a load balancer, ingress, or the ot
 
 ### Warehouse or columnar sink
 
-For warehouse or columnar destinations, run a collector with an OTLP HTTP receiver and an exporter for your sink, or forward over HTTP into your ingest pipeline. The Grok Build side is the same: an HTTPS base URL serving protobuf on `/v1/metrics` and `/v1/logs`. Grok Build sends metrics as deltas and can deliver a log more than once, so your pipeline should sum the metric deltas and dedupe logs on `cursor.event.id`.
+For warehouse or columnar destinations, run a collector with an OTLP HTTP receiver and an exporter for your sink, or forward over HTTP into your ingest pipeline. The Grok Build side is the same: an HTTPS base URL serving protobuf on `/v1/metrics` and `/v1/logs`. Grok Build sends metrics as deltas by default and can deliver a log more than once, so your pipeline should sum the metric deltas and dedupe logs on `cursor.event.id`.
 
 ## Enable
 
@@ -112,7 +112,9 @@ In **Team Settings > OpenTelemetry Export**:
 2. **Test connection** to check the URL and auth
 3. **Enable**. Grok Build starts exporting within about a minute.
 
-Each signal and telemetry family has its own toggle. New families default on unless you turn off `auto_enable_new_families`. [Conversation content](#conversation-content) is the exception: it stays off until you enable it.
+Each signal and telemetry family has its own toggle. New families default on unless you turn off `auto_enable_new_families`. [Conversation content](#conversation-content) and **Security events** are exceptions: they stay off until you enable them, whatever that setting says.
+
+With **Export metrics** on, **Metrics temporality** sets how Grok Build sends metric sums: **Delta**, the default, which Datadog requires, or **Cumulative**, for Grafana Cloud, Prometheus, and Mimir, which reject delta sums. The [Wire Reference](/build/agents-window/enterprise/opentelemetry-export/wire#metrics) covers what each sends.
 
 ### Conversation content
 
@@ -147,7 +149,7 @@ The `conversation_content` family streams the text of user prompts and assistant
    MCP and builtin tool call a Cloud Agent or local agent makes. It stays off until
    you turn it on, including on destinations that exported conversation
    content before tool I/O existed. For Grok Bot, keep
-   [Action Recording](/grok-bot/security#logging-and-audit) on as
+   [Action Recording](/grok-bot/security/logging-and-audit#action-recording) on as
    well, so every Grok Bot tool I/O row has an `mcp_tool_call` row to join to. See
    [MCP tool I/O](#mcp-tool-io) for what it carries.
 
@@ -207,9 +209,9 @@ Scope and limits:
 
 Scope: `cursor.telemetry` `0.1.0`.
 
-Everything below is on by default for a new destination, except `conversation_content`. To stop exporting a family, turn it off in Team Settings.
+Everything below is on by default for a new destination, except `conversation_content` and `security_events`. To stop exporting a family, turn it off in Team Settings.
 
-**Metrics** (delta temporality)
+**Metrics** (delta temporality by default, or cumulative)
 
 * `cursor.token.usage`: by `cursor.token.type` (`input` / `output` / `cache_read` / `cache_creation`)
 * `cursor.tool.calls`: builtin and MCP (`cursor.tool.kind`)
@@ -230,6 +232,7 @@ Everything below is on by default for a new destination, except `conversation_co
 * `cursor.cloud_agent.mcp_auth_error`: an MCP server rejected the run's credentials
 * `cursor.cloud_agent.review_followup`: a pull request comment or review, or Bugbot Autofix, started a cloud agent run on an existing pull request
 * `cursor.cloud_agent.project_invite`: `sent` / `accepted`, a member invited a teammate to a shared cloud Project, or a teammate joined it by accepting an invite or opening its share link
+* `cursor.cloud_agent.environment_build`: a team environment's build started, cloned a repository, ran an install command, finished, or was activated
 * `cursor.grok_bot.tool_result`: every builtin tool call a Bot made, with its outcome and duration
 * `cursor.grok_bot.tool_decision`: who allowed or refused a Bot tool call (a person, Auto-review, a hook, or no gate)
 * `cursor.grok_bot.mcp_tool_call`: a Bot connector (MCP) tool call
@@ -240,19 +243,21 @@ Everything below is on by default for a new destination, except `conversation_co
 * `cursor.grok_bot.file_transfer`: a file moved between the Bot's computer and a user machine or cloud account
 * `cursor.grok_bot.message_delivery`: a message a Bot sent, where it went, and whether it arrived
 * `cursor.grok_bot.routine_run`: a finished routine run
+* `cursor.grok_bot.voice_call`: a voice call with a Bot started, ended, or asked the Bot for a tool
 * `cursor.grok_bot.guardrail`: a loop detected, a site blocking the Bot, an approval ask and its wait, or the organization's inference hook refusing a turn
 * `cursor.grok_bot.delegation`: work a Bot handed to a subagent or cloud agent, and the result coming back
 * `cursor.conversation.user_message`: a user prompt, scrubbed; opt-in
 * `cursor.conversation.assistant_message`: an assistant response, scrubbed; opt-in
 * `cursor.conversation.tool_io`: one side (arguments or result) of a Grok Bot MCP tool call, scrubbed; opt-in. Grok Build exports the same record for Cloud Agent and local agent MCP and builtin calls
+* `cursor.security.ingress_ip_allowlist.deny`: an [IP allowlist](/build/agents-window/security/network-controls#ip-allowlist) refused a request, or would have in **Shadow mode**; opt-in
 
-The `cursor.grok_bot.*` events, and `cursor.skill.activated` when a Bot reads a skill, carry [Action Recording](/grok-bot/security#logging-and-audit) data. They flow only after a team admin turns on Action Recording on the dashboard Grok Bot page; it is a team setting, off by default, and Privacy Mode (Legacy) forces it off.
+The `cursor.grok_bot.*` events, and `cursor.skill.activated` when a Bot reads a skill, carry [Action Recording](/grok-bot/security/logging-and-audit#action-recording) data. They flow only after a team admin turns on Action Recording on the dashboard Grok Bot page; it is a team setting, off by default, and Privacy Mode (Legacy) forces it off.
 
 Recorded events are metadata about what the Bot did, never the content it worked with. Tool arguments and results, file paths and names, message bodies and recipients, credentials, and card details are never exported on these events; MCP arguments and results ship only as the opt-in [`cursor.conversation.tool_io`](#mcp-tool-io) record. Shell command text is exported after secret scrubbing and capped at 8 KiB; browser and download URLs are stripped of query strings, fragments, and credentials, and a webhook token or share-link token in the path becomes a `[REDACTED: ...]` marker; and where a tool acted on a site, only the bare hostname is reported. A download URL's path can still name the file, but the name the browser saved it under and its path on the Bot's computer are never exported. The [Wire Reference](/build/agents-window/enterprise/opentelemetry-export/wire#shared-grok_bot-attributes) lists every attribute per event.
 
 The `cursor.conversation.*` events carry message text or tool payloads and flow only after the team opts in and the destination turns on the toggle for that kind. See [Conversation content](#conversation-content) and [MCP tool I/O](#mcp-tool-io).
 
-**Families** (admin toggles; all default on except `conversation_content`)
+**Families** (admin toggles; all default on except `conversation_content` and `security_events`)
 
 * `model_usage`: token and cost metrics; api.request / api.error / api.correction
 * `tool_calls`: tool.calls metric
@@ -260,6 +265,7 @@ The `cursor.conversation.*` events carry message text or tool payloads and flow 
 * `cloud_agents`: cloud\_agent.\* logs
 * `grok_bot_agent_actions`: grok\_bot.\* action logs; requires Action Recording (Enterprise)
 * `conversation_content`: conversation.\* message and tool I/O logs; off by default
+* `security_events`: IP allowlist deny logs, which can carry the caller's IP address; off until you turn on **Security events**, and `auto_enable_new_families` never turns it on
 
 **Useful attributes**
 
@@ -286,7 +292,7 @@ Grok Build stores headers encrypted. To rotate credentials, edit the destination
 * **No prompt content or tool payloads unless you opt in.** Message text and tool call arguments and results ship only through the opt-in `conversation_content` family. Every other log event carries ids, counts, and low-cardinality attributes. See [Conversation content](#conversation-content) and [MCP tool I/O](#mcp-tool-io).
 * **No trace context or historical backfill.** Exported logs don't carry OpenTelemetry `trace_id` or `span_id` fields, and Grok Build doesn't send traces. Export starts when you enable the destination.
 * **Metric datapoints carry no correlation IDs.** For per-conversation joins, use log attributes instead. See [Joining sessions](#joining-sessions).
-* **Metrics are delta-only.** Each datapoint is a change, so sum the deltas per series to get totals. A strict delta-to-cumulative processor may drop end-time-inverted points.
+* **Delta metrics need summing.** On a delta destination, the default, each datapoint is a change, so sum the deltas per series to get totals. A strict delta-to-cumulative processor may drop end-time-inverted points. To receive running totals instead, set the destination's **Metrics temporality** to **Cumulative**.
 
 ## Joining sessions
 

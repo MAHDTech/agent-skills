@@ -356,8 +356,8 @@ selected. Each request gets its own frame with the conversation so far.
   then does: commands, connected-app actions, and network traffic from a
   member's Grok Bot computer reach your endpoint only when their output returns
   to the model as a tool result in a later frame. Use the
-  [network policy](/grok-bot/security#network-policy) and
-  [Auto Review](/grok-bot/security#approvals-and-auto-review) to control
+  [network policy](/grok-bot/security/network-and-connectivity#network-access) and
+  [Auto-review](/grok-bot/security/approvals-and-auto-review) to control
   actions.
 
 ## Request format

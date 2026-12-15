@@ -42,6 +42,10 @@ You can also invoke [`/browser`](/docs/commands/browser) explicitly whenever you
 /browser Open http://localhost:3000, switch to a 390px mobile viewport, verify that the navigation drawer opens and closes cleanly, and report any console errors.
 ```
 
+As the task runs, the built-in browser stays open in the side panel beside your conversation—for example, opening `https://antigravity.google` live to verify the hero layout, primary buttons, and navigation links while reporting console and network checks inline:
+
+![Antigravity App verifying antigravity.google live in the built-in browser side panel alongside the agent conversation and Gemini 4 Neon Medium message box](/assets/image/docs/browser/browser-use-antigravity-site.webp)
+
 For quick questions answered by static documentation text, the agent reads pages directly without opening a browser tab. It delegates to the `browser` subagent when a task needs live rendering, clicks or form input, responsive layout checks, visual screenshots, console or network inspection, or pages where you’re signed in.
 
 Note
@@ -115,7 +119,7 @@ You can use the Antigravity App’s built-in browser on any desktop account to p
     *   Hold Cmd (macOS) or Ctrl (Windows and Linux) while clicking a link—or middle-click it—to open it in a **background** built-in browser tab (`v2.30.0+`). Hold Cmd + Shift (macOS) or Ctrl + Shift (Windows and Linux) to open it in a new **foreground** tab.
     *   Hold Shift (or Option on macOS / Alt on Windows and Linux) while clicking a link to open it in your system’s **default external browser** (`v2.30.0+`).
     *   Press Cmd + T (macOS) or Ctrl + T (Windows and Linux), or click **New Tab** (**+**) in the side panel, and choose **Browser** (or type a URL or search query directly into **Search or enter a URL**). For local HTTP servers, include `http://`, such as `http://localhost:3000`.
-*   **Toolbar controls**: Use **Back**, **Forward**, and **Reload** to navigate; click the connection security icon in the address bar to check TLS certificate details or choose **Delete cookies and site data** for that site (`v2.30.0+`); open **Downloads** to view downloaded files; click **Add screenshot to conversation** (the camera icon) to attach a snapshot of the visible viewport to your prompt; or click **Open in external browser**.
+*   **Toolbar controls**: Use **Back**, **Forward**, and **Reload** to navigate; click the connection security icon in the address bar to check TLS certificate details or choose **Cookies and site data** > **Clear cookies and site data** for that site (`v2.30.0+`); open **Downloads** to view downloaded files; click **Add screenshot to conversation** (the camera icon) to attach a snapshot of the visible viewport to your prompt; or click **Open in external browser**.
 *   **Comment or quote selected text**: Select text on a page and right-click to choose **Comment** or **Quote** (`v2.30.0+`):
     *   **Comment** (or press C): Attaches feedback anchored to the passage and sends it with your next message.
     *   **Quote** (or press Cmd + L on macOS / Ctrl + L on Windows and Linux): Inserts the selected passage and page URL into your message box.
@@ -152,7 +156,7 @@ In the Antigravity App (`v2.30.0+`), open **Settings** > **Browser** to manage b
 
 *   **Open Links In**: Choose whether clicking web links in chat opens them in the **Built-in Browser** (default) or your **External Browser**.
 *   **Download Location**: View, **Change…**, or **Reset** the folder where built-in browser downloads are saved (`~/Downloads` by default).
-*   **Browsing History**: Click **Clear** to remove visited URLs and address-bar autocomplete suggestions. (To clear cookies and storage for a specific site, click the security icon in that site’s address bar and choose **Delete cookies and site data**.)
+*   **Browsing History**: Click **Clear** to remove visited URLs and address-bar autocomplete suggestions. (To clear cookies and storage for a specific site, click the security icon in that site’s address bar and select **Cookies and site data** > **Clear cookies and site data**.)
 
 ### Browser subagent
 

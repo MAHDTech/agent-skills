@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://agentclientprotocol.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://agentclientprotocol.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -22,7 +30,7 @@ When a `$/cancel_request` notification is received by a supporting implementatio
 * **MAY** finish sending any pending notifications before responding
 * **MUST** send one of these responses for the original request:
   * A valid response with appropriate data, such as `session/prompt` with the `cancelled` stop reason or `session/request_permission` with the `cancelled` outcome
-  * An error response with code [`-32800` (Request Cancelled)](https://agentclientprotocol.com/protocol/v1/schema#errorcode)
+  * An error response with code [`-32800` (Request cancelled)](https://agentclientprotocol.com/protocol/v1/schema#errorcode)
 
 The calling side **MAY** implement graceful cancellation processing by waiting for the response from the remote side.
 
@@ -37,7 +45,7 @@ Requests can also be cancelled internally by the executing party without receivi
 
 When internal cancellation occurs, the executing party **SHOULD**:
 
-* Send the same `-32800` (Cancelled) error response as if `$/cancel_request` was received
+* Send the same `-32800` (Request cancelled) error response as if `$/cancel_request` was received
 * Ensure consistent behavior regardless of cancellation source
 
 ## Example: cascading cancellation flow
@@ -66,7 +74,7 @@ sequenceDiagram
     end
 
     Note over Client,Agent: 5. Terminal request is cancelled in this example
-    Client->>Agent: response to id=2 (error -32800 "Cancelled")
+    Client->>Agent: response to id=2 (error -32800 "Request cancelled")
 
     Note over Client,Agent: 6. Agent completes prompt cancellation
     Agent->>Client: response to id=1 (stopReason: "cancelled")

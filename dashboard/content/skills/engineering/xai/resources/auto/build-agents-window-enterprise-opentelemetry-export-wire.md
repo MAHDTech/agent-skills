@@ -36,9 +36,10 @@ One resource per (team, user, surface, entrypoint, surface version, Project) gro
 | `service.name` | string | Always | Constant `cursor` |
 | `service.version` | string | Optional | Client version when source is desktop/CLI; usually absent on `cloud_agent` / `bugbot`; never on `sdk` |
 | `cursor.team.id` | int | Always | Your team id |
+| `cursor.organization.id` | int | Optional | Your organization's id. Only on [`security_events`](#cursorsecurityingress_ip_allowlistdeny) records, and only when an organization IP allowlist your team inherits made the decision. Delivered only to the team destination named by `cursor.team.id` |
 | `cursor.surface` | string | Always | `unspecified` | `desktop` | `cli` | `cloud_agent` | `bugbot` | `grok_bot` | `sdk`<br>`sdk` is the [Grok Build SDK](#sdk-records) running an agent locally. An agent the SDK launched in the cloud exports `cloud_agent` |
 | `cursor.entrypoint` | string | Always | `unspecified` | `desktop` | `cli` | `web` | `mobile` | `sdk_ts` | `sdk_py` | `api` | `automation` | `github_pr` | `sdk`<br>On `grok_bot.*` records, `automation` marks a turn a routine started (`cursor.grok_bot.initiated_by=routine`). SDK traffic exports `sdk`; `sdk_ts` and `sdk_py` are reserved and not emitted today, because the SDK doesn't report its language. See [SDK records](#sdk-records) |
-| `cursor.user.id` | int | Optional | Opaque team-scoped user id when the source has one. On `cloud_agent.*` logs it is the run's owner, except on `cloud_agent.project_invite`, where it is the person who acted. A run started with a team API key or a service account has no owner and carries no user attributes. Your pipeline shouldn't require it. |
+| `cursor.user.id` | int | Optional | Opaque team-scoped user id when the source has one. On `cloud_agent.*` logs it is the run's owner, except on `cloud_agent.project_invite`, where it is the person who acted, and on `cloud_agent.environment_build`, where it is the person who started, cancelled, or activated the build. A run started with a team API key or a service account has no owner and carries no user attributes. Your pipeline shouldn't require it. |
 | `cursor.user.account_id` | string | Optional | The member's `user_...` id, the value `GET /teams/members` on the [Admin API](/build/agents-window/account/teams/admin-api#get-team-members) returns as `id`. A record carries both this and `cursor.user.id` or neither. |
 | `cursor.user.email` | string | Optional | The member's email. Present when `cursor.user.id` is present and the member has an email. Not exported for teams on Privacy Mode (Legacy). Your pipeline shouldn't require it. |
 | `cursor.project.id` | string | Optional | Present when the emitting agent belongs to a cloud Project: the root coordinator's `bc-...` agent id, the value the Agents API returns as that agent's `id`. The same for the coordinator and every agent in its tree (workers, subagents, side chats), and stable across renames. Absent for agents outside a cloud Project, for local Projects, and on `cloud_agent.review_followup`. Delivered only to the team that owns the Project. Which agents count as in a cloud Project may widen, so don't rely on absence. A resource attribute, so metrics carry it as a dimension |
@@ -55,7 +56,7 @@ Which `cursor.surface` and `cursor.entrypoint` a record from the Grok Build SDK 
 
 ## Families
 
-Family ids match the toggles in Team Settings. Every family is on by default for a new destination except `conversation_content`. That family stays off until the team opts in and the destination turns on the toggle for each kind; see [Conversation content](#conversation-content).
+Family ids match the toggles in Team Settings. The families below are on by default for a new destination, except `conversation_content` and `security_events`. `conversation_content` stays off until the team opts in and the destination turns on the toggle for each kind; see [Conversation content](#conversation-content). `security_events` stays off until you turn on **Security events** for the destination. `auto_enable_new_families` never turns it on, because its records can carry the caller's IP address and your organization id.
 
 | Family id | Signals | Default | Covers |
 | --- | --- | --- | --- |
@@ -63,16 +64,20 @@ Family ids match the toggles in Team Settings. Every family is on by default for
 | `tool_calls` | metrics | On | `tool.calls` |
 | `skills_hooks_plugins` | logs | On | `skill.activated` (every surface, Grok Bot included), `hook.execution_complete`, `plugin.installed` |
 | `cloud_agents` | logs | On | Every `cloud_agent.*` event |
-| `grok_bot_agent_actions` | logs | On (needs Action Recording) | `grok_bot.mcp_tool_call`, `grok_bot.shell_command`, `grok_bot.browser_navigation`, `grok_bot.browser_download`, `grok_bot.computer_use_session`, `grok_bot.tool_result`, `grok_bot.tool_decision`, `grok_bot.file_transfer`, `grok_bot.message_delivery`, `grok_bot.routine_run`, `grok_bot.guardrail`, `grok_bot.delegation` |
+| `grok_bot_agent_actions` | logs | On (needs Action Recording) | `grok_bot.mcp_tool_call`, `grok_bot.shell_command`, `grok_bot.browser_navigation`, `grok_bot.browser_download`, `grok_bot.computer_use_session`, `grok_bot.tool_result`, `grok_bot.tool_decision`, `grok_bot.file_transfer`, `grok_bot.message_delivery`, `grok_bot.routine_run`, `grok_bot.voice_call`, `grok_bot.guardrail`, `grok_bot.delegation` |
 | `conversation_content` | logs | **Off** (team opt-in + per-kind destination toggles) | `conversation.user_message`, `conversation.assistant_message`, `conversation.tool_io` |
+| `security_events` | logs | **Off** (explicit enable only) | `security.ingress_ip_allowlist.deny` |
 
 The `grok_bot_agent_actions` family, and `skill.activated` when a Bot emits it, carry Action Recording data. They flow only after a team admin turns on **Action Recording** on the [Grok Bot page](https://grok.com/dashboard/grok-bot) of the dashboard. Privacy Mode (Legacy) forces recording off.
 
 ## Metrics
 
-All metrics are monotonic **delta** sums. Correlation ids are on logs only, never on metric datapoints.
+All metrics are monotonic sums. Each destination's **Metrics temporality** setting picks how they're sent: **Delta**, the default, or **Cumulative**. Datadog's OTLP intake requires delta. Grafana Cloud, Prometheus, and Mimir reject delta sums, so choose cumulative for them. Correlation ids are on logs only, never on metric datapoints.
 
-To get totals, sum the deltas per series. A series is the resource, the metric name, and the exact set of datapoint attributes. Windows for one series can overlap across flushes.
+A series is the resource, the metric name, and the exact set of datapoint attributes. Both temporalities send the same names, units, and series.
+
+* **Delta:** each datapoint is a change. To get totals, sum the deltas per series. Windows for one series can overlap across flushes.
+* **Cumulative:** each datapoint is the series' running total since its `startTimeUnixNano`. A point is sent only for a series that changed since the last export, and `timeUnixNano` increases strictly per series. When an export fails, a later export of the series still carries its increments. A restart or deploy of the export worker, the series moving to another export worker, a change to the destination's delivery settings, or the destination's series budget dropping an idle series starts the series again from zero with a new `startTimeUnixNano`: a counter reset in OTLP terms. Increments not yet sent at a reset are lost.
 
 ### `cursor.token.usage`
 
@@ -126,7 +131,7 @@ Each event lists its severity, its body, and its family. The body is a constant 
 | --- | --- | --- | --- |
 | `cursor.event.id` | string | Always | **Dedupe key.** Opaque. Deterministic across retries, worker restarts, and Grok Build Kafka replay. Prefix `customer-telemetry:v1:...` is stable; treat the whole string as opaque. |
 | `cursor.source_event.id` | string | Always | Opaque internal source identity. Several signals may share one value. |
-| `cursor.request.id` | string | Optional | On `api.request`, `api.error`, `skill.activated` (except Bot activations), `hook.execution_complete`, `plugin.installed`. Never on `api.correction`, `cloud_agent.*`, or `grok_bot.*`. Not reliably present on `conversation.*`, so don't join on it there. |
+| `cursor.request.id` | string | Optional | On `api.request`, `api.error`, `skill.activated` (except Bot activations), `hook.execution_complete`, `plugin.installed`, and `security.ingress_ip_allowlist.deny` when the request had one. Never on `api.correction`, `cloud_agent.*`, or `grok_bot.*`. Not reliably present on `conversation.*`, so don't join on it there. |
 | `cursor.conversation.id` | string | Optional | IDE/CLI: composer UUID. Cloud agent: customer-visible `bc-...` agent id. Grok Bot (`grok_bot.*`, and any log with `cursor.surface=grok_bot`): the identifier for the Bot. That value is the Bot's conversation id. Join key for session reconstruction across api, skill/hook, cloud\_agent, grok\_bot, and conversation logs. Always present on `conversation.*`: a content record without one is dropped rather than exported. |
 | `cursor.usage_event.id` | string | Optional | `api.request` / `api.error` / `api.correction` only. Request-grain key against Grok Build usage and billing exports. |
 | `cursor.project.name` | string | Optional | The cloud Project's display name, only alongside a resource `cursor.project.id`. On `api.*`, `skill.activated`, `hook.execution_complete`, `plugin.installed`, `cloud_agent.*`, and `conversation.*` records from cloud Project runs. Never on `grok_bot.*`, Bot `skill.activated`, or `cloud_agent.review_followup`. The root coordinator's name, never a worker's own. A rename shows from the next turn or event on; earlier records keep the earlier name. Customer-authored or model-generated free text, secret-scrubbed (open). A log attribute so that a rename doesn't split metric series |
@@ -145,6 +150,7 @@ Each event lists its severity, its body, and its family. The body is a constant 
 | `cursor.api.request.cache_creation_tokens` | int | Always | |
 | `cursor.model.name` | string | Optional | |
 | `cursor.api.billable` | bool | Optional | |
+| `cursor.api.request.duration_ms` | int | `grok_bot` surface only, optional | The model call's wall time to the end of its response stream, when Grok Build timed the call. A call exported as several records carries it on the first only. Absent from older records. Never on other surfaces |
 | `cursor.grok_bot.turn.id` | string | `grok_bot` surface only | Same value as `cursor.request.id`: the Bot turn that made the model call. Join on it to link the model call to the turn's `grok_bot.*` action records. A Grok Bot model call made outside a turn (avatar generation) carries an id here that joins to no action record. Never on other surfaces |
 
 ### `cursor.api.error`
@@ -271,6 +277,8 @@ Kinds:
 * **Family:** `cloud_agents`
 * **Conversation id:** the agent's `bc-...` id
 
+`setup` covers only a cloud agent's own install step. Environment builds never export it, even a build an agent started; a team environment's build exports [`cursor.cloud_agent.environment_build`](#cursorcloud_agentenvironment_build) instead.
+
 | Attribute | Type | Presence | Values / notes |
 | --- | --- | --- | --- |
 | `cursor.cloud_agent.setup.kind` | string | Always | `started` | `completed` | `failed` |
@@ -377,6 +385,53 @@ A link join has no invite id, so its `cursor.event.id` is unique per join rather
 
 The resource carries `cursor.entrypoint=unspecified`.
 
+### `cursor.cloud_agent.environment_build`
+
+* **Severity:** `INFO`; `ERROR` for `failed`, and for `install` with `step.outcome=failed`
+* **Body:** `cloud_agent_environment_build_\<kind\>`
+* **Family:** `cloud_agents`
+* **Conversation id:** the `bc-...` id of the cloud agent that started the build, when one did
+
+The lifecycle of a team environment's [Cloud Agent build](/build/agents-window/cloud-agent/builds), the snapshot agents boot from. One record per lifecycle step, and every record of one build carries the same `cursor.cloud_agent.environment_build.id`. Builds of personal environments export nothing. Neither does a build that was never recorded: a recurring build skipped or denied before it started, a paused environment, or a refused trigger.
+
+Kinds:
+
+* `started`: the build started.
+* `repo_clone`: one per repository the build checked out, after setup succeeds. A failed checkout fails the whole build, so it shows up as the `failed` record (`git_clone_failed` or `infra_error`), not as `repo_clone`.
+* `install`: one per install command that exited.
+* `succeeded`, `failed`, `cancelled`: the build finished. Each build records exactly one of the three.
+* `activated`: a succeeded build was promoted to, or demoted from, the build new agents boot from. A build can be activated more than once. Promoting a build that is still in progress exports no `activated` record; its `succeeded` record reads `active=true` instead.
+
+| Attribute | Type | Presence | Values / notes |
+| --- | --- | --- | --- |
+| `cursor.cloud_agent.environment_build.kind` | string | Always | `started` | `repo_clone` | `install` | `succeeded` | `failed` | `cancelled` | `activated` |
+| `cursor.environment.id` | string | Always | The environment's public id (open) |
+| `cursor.cloud_agent.environment_build.id` | string | Always | The build id (open) |
+| `cursor.cloud_agent.environment_build.trigger_type` | string | Always | `manual` | `recurring` | `config_change` |
+| `cursor.cloud_agent.environment_build.trigger_source` | string | Always | `website` | `api` | `agent` | `system` |
+| `cursor.cloud_agent.environment_build.trigger_reasons` | string\[] | `config_change` only | What changed: `environment_version` | `secret` | `egress` |
+| `cursor.cloud_agent.environment_build.initiator` | string | Always | `user` | `service_account` | `system`. On `cancelled` and `activated`, who cancelled or activated the build, not who started it. A cancel with no recorded requester, or an actor that is neither a user nor a service account, reads `system` |
+| `cursor.service_account.id` | string | `initiator=service_account` only | The service account that acted (open) |
+| `cursor.cloud_agent.environment_build.draft` | bool | Always | The build was a draft when the record was emitted, so `activated` with `activation=promoted` reads `false` |
+| `cursor.cloud_agent.environment_build.ref_override` | bool | Always | The build was started with per-repository ref overrides |
+| `cursor.cloud_agent.environment_build.duration_ms` | int | `succeeded`, `failed`, `cancelled` | From the build's creation to its terminal state |
+| `cursor.cloud_agent.environment_build.active` | bool | `succeeded` only | The build became the environment's active build |
+| `cursor.cloud_agent.environment_build.failure_code` | string | `failed` only | A user-actionable code passes through, such as `install_failed`, `timed_out_install`, `git_clone_failed`, `environment_json_invalid`, `scm_auth_failed`, `privacy_mode_no_storage`, `environment_deleted`, `environment_config_empty`, `private_workers_required`, `privacy_mode_changed`, or `team_membership_revoked`. `build_timed_out` means the build ran past the in-progress limit. Every infrastructure-caused failure is `infra_error`, with no step detail. The set can grow |
+| `cursor.cloud_agent.environment_build.cancelled_by` | string | `cancelled` only | `user` (an explicit cancel request, by a person or an API key) | `system` |
+| `cursor.cloud_agent.environment_build.activation` | string | `activated` only | `promoted` | `demoted` |
+| `vcs.repository.url` | string | Optional on `repo_clone` | The checked-out repository, normalized as on `cloud_agent.pull_request`. Absent when the team is on Privacy Mode or Privacy Mode (Legacy), or its privacy mode couldn't be read. An OpenTelemetry VCS semantic-convention name, outside the `cursor.` namespace (open) |
+| `vcs.ref.head.revision` | string | Optional on `repo_clone` | The full commit SHA checked out. Absent under the same privacy rule as `vcs.repository.url` |
+| `cursor.cloud_agent.environment_build.step.command_index` | int | `install` only | The 0-based position of the command in the environment's install commands. The command's name and text never export |
+| `cursor.cloud_agent.environment_build.step.outcome` | string | `install` only | `success` | `tolerable_error` (a command marked failure-tolerant exited non-zero) | `failed`. A timed-out install shows up as the build's `failed` record with `failure_code=timed_out_install` |
+| `cursor.cloud_agent.environment_build.step.exit_code` | int | `install` only, when the command reported one | |
+| `cursor.cloud_agent.environment_build.step.duration_ms` | int | `install` only | |
+
+* **Who acted:** when a person acted, the resource `cursor.user.*` attributes name them: who started the build, or on `cancelled` and `activated`, who cancelled or activated it.
+* **Dedupe:** `cursor.event.id` is deterministic per build and kind (per repository for `repo_clone`, per command for `install`, per activation for `activated`), so a retried step dedupes.
+* **Not exported:** logs, command text, environment variables, secret names, branch names, and snapshot ids. The record carries no `cursor.project.*` attributes.
+
+The resource carries `cursor.entrypoint=web` for `trigger_source=website`, `api` for `trigger_source=api`, and `unspecified` otherwise.
+
 ### Shared `grok_bot.*` attributes
 
 The `grok_bot.*` events record Bot actions from Action Recording.
@@ -398,14 +453,16 @@ Every `grok_bot.*` event also carries these attributes:
 
 | Attribute | Type | Presence | Values / notes |
 | --- | --- | --- | --- |
-| `cursor.grok_bot.provenance` | string | Always | `client` (reported by the Bot's computer; best-effort) | `server` (observed by Grok Build; cannot be skipped). On a `server` row the correlation fields (`turn.id`, `tool_call.id`, `event.sequence`) still come from the Bot's computer and carry `client` trust |
+| `cursor.grok_bot.provenance` | string | Always | `client` (reported by the Bot's computer; best-effort) | `server` (observed by Grok Build; cannot be skipped). On a `server` row the correlation fields (`turn.id`, `tool_call.id`, `parent_tool_call.id`, `event.sequence`) still come from the Bot's computer and carry `client` trust |
 | `cursor.grok_bot.turn.id` | string | Optional | Request id of the Bot turn (or subagent request) that performed the action. The same value appears as `cursor.grok_bot.turn.id` on the turn's `api.request` and `api.error` records |
 | `cursor.grok_bot.root_turn.id` | string | Optional | Request id of the user-facing turn the action serves. Equal to `turn.id` outside subagents; for a subagent's action, the turn that spawned it. Absent on `server` provenance |
 | `cursor.grok_bot.subagent.id` | string | Optional | Conversation id of the subagent that performed the action. Absent when the top-level Bot did, and on `server` provenance |
 | `cursor.grok_bot.box.id` | string | Optional | Grok Bot computer id. Absent on `server` provenance |
 | `cursor.grok_bot.event.sequence` | int | Optional | Per-turn monotonic sequence number, keyed by `turn.id`. Sort a turn's actions by it to order them without trusting client clocks. Not dense: a turn resumed after an approval wait continues above its last number, and a retry continues from its own block, so retried rows still sort after the first run. Absent from older Grok Bot versions |
 | `cursor.grok_bot.tool_call.id` | string | Optional | Tool-call id of the action. Every row one tool call produced carries the same value (its `tool_result`, its `tool_decision` rows, and its tool-specific row such as `mcp_tool_call`), so they join on it. Absent when the action is not attributed to a tool call (a browser navigation, a browser download, a shell command) |
-| `cursor.grok_bot.initiated_by` | string | Optional | Who started the turn the action belongs to: `user` (a typed message or voice call) | `agent` (a peer Bot's wake, or a seat's turn in a group room) | `routine` (a routine fire; such records also carry `cursor.entrypoint=automation`) | `subagent` (a subagent's own actions inside its parent's turn). Absent on `server` provenance, on system-started turns (an inbound Slack or Teams wake, onboarding), and from older Grok Bot versions |
+| `cursor.grok_bot.parent_tool_call.id` | string | Optional | When the action ran nested inside a `TS` code cell, the cell's own `cursor.grok_bot.tool_call.id`. Join on it to tie nested calls to their cell. Also on `server` provenance `mcp_tool_call` and `conversation.tool_io` rows when the MCP call ran inside a cell. Absent for top-level calls, when it would equal `tool_call.id`, and from older Grok Bot versions |
+| `cursor.grok_bot.initiated_by` | string | Optional | Who started the turn the action belongs to: `user` (a typed message or voice call) | `agent` (a peer Bot's wake, or a seat's turn in a group room) | `routine` (a routine fire; such records also carry `cursor.entrypoint=automation`) | `subagent` (a subagent's own actions inside its parent's turn). Absent on `server` provenance other than `routine_run` (always `routine`) and `voice_call` (always `user`), on system-started turns (an inbound Slack or Teams wake, onboarding), and from older Grok Bot versions |
+| `cursor.grok_bot.voice_call.id` | string | Optional | The voice call the action belongs to (opaque). Always on [`voice_call`](#cursorgrok_botvoice_call) rows. Also on the rows of a top-level turn whose user messages all came from one voice call, including after an approval resume. Absent on a subagent's rows, on `server` provenance `mcp_tool_call` rows, on rows of a turn that continues after a cloud agent or subagent finishes, and on some turns that don't record it, so don't rely on it to find every row of a call |
 
 ### `cursor.grok_bot.mcp_tool_call`
 
@@ -421,6 +478,7 @@ One MCP tool call made by a Bot. This row never carries tool arguments or result
 | `cursor.tool.status` | string | Always | `success` | `failure` |
 | `cursor.grok_bot.mcp.transport` | string | Always | `http` (server-observed) | `stdio` (on the computer) |
 | `cursor.grok_bot.mcp.duration_ms` | int | Always | |
+| `cursor.grok_bot.mcp.server_duration_ms` | int | Optional | `http` rows only: the part of `duration_ms` during which Grok Build's `tools/call` requests to the server were in flight, retries summed. Leaves out Grok Build's own work (connecting, OAuth, listing tools, queueing) and time an elicitation card waited for a person's answer. Absent when Grok Build sent the server no `tools/call` request, on `stdio` rows, and from older records |
 | `cursor.mcp.server.name` | string | Optional | Customer-defined server display name, secret-scrubbed and cut at 256 characters (open) |
 
 * `cursor.grok_bot.tool_call.id` is on every MCP call.
@@ -640,6 +698,7 @@ One finished routine run by a Bot: which routine fired, why, how it ended, and h
 | `cursor.grok_bot.routine_run.trigger` | string | Always | `schedule` (a cron schedule fired it) | `event` (an outside event fired it: Slack, GitHub, email, ...) | `manual` (reserved, not emitted today; a manual "Run now" reports as `schedule`) |
 | `cursor.grok_bot.routine_run.outcome` | string | Always | `success` (the turn completed or paused for the user) | `error` (the turn failed) | `cancelled` (the turn was interrupted or superseded by a new message; the run history shows it as failed) |
 | `cursor.grok_bot.routine_run.duration_ms` | int | Always | Fire to settle, wall time |
+| `cursor.grok_bot.routine_run.script_fire` | string | Optional | Set when the routine fire carried a saved script: `reported` (the script ran, printed output, and the model reported it) | `quiet` (the script ran, printed nothing, and ended the run without calling a model, so a `success` run has no `cursor.api.request` records) | `fallback` (the script failed or couldn't run, so the model took over). Absent on runs without a saved script and from older records |
 
 **Not recorded:**
 
@@ -647,6 +706,35 @@ One finished routine run by a Bot: which routine fired, why, how it ended, and h
 * A run that failed before the Bot ran its turn, while its team wasn't known yet.
 * A run the dispatcher closed as failed before any turn started, such as when delivery failed or the agent's queue was full.
 * Runs of a personal (team-less) owner. Action Recording is a team feature, so these are skipped like every other Bot action.
+
+### `cursor.grok_bot.voice_call`
+
+* **Severity:** `INFO`; `WARN` for a `disconnected` ending and for the `unknown_tool` and `invalid_input` tool outcomes; `ERROR` for a `failed` ending or tool outcome
+* **Body:** `grok_bot_voice_call`
+* **Family:** `grok_bot_agent_actions`
+
+One event in a voice call with a Bot. Metadata only: never audio, a transcript, anything said on the call, a tool's input or output, or the text the call relays to the Bot.
+
+* **Provenance:** Grok Build records each row from the voice requests it serves (`server` provenance), so the Bot's computer can't omit one. The record time is when Grok Build received the request, not the app's clock.
+* **Ids:** every row carries `cursor.grok_bot.voice_call.id` and `cursor.grok_bot.initiated_by=user`. A call isn't a turn, so the rows carry no `turn.id`, `root_turn.id`, `subagent.id`, `box.id`, `event.sequence`, or `tool_call.id`. The rows the Bot's turns record while answering the call carry the same `voice_call.id`.
+
+Kinds:
+
+* `started`: Grok Build issued the first credential for a call the app named. A reconnect records none, and neither does an app that doesn't name its calls, so a call's first row can be a `tool` row.
+* `ended`: the call's hang-up receipt, recorded the first time it arrives. An app sends it only for a call whose connection opened, so an `ended` row also means the call went live. A call whose app never sent a receipt (the app was killed) has no `ended` row.
+* `tool`: the call asked the Bot to run one voice tool.
+
+| Attribute | Type | Presence | Values / notes |
+| --- | --- | --- | --- |
+| `cursor.grok_bot.voice_call.kind` | string | Always | `started` | `ended` | `tool` |
+| `cursor.grok_bot.voice_call.start_surface` | string | Optional | `started` only, when the app reported where the person started the call: `desktop_button` | `mobile_button` | `deep_link` | `siri` | `shortcut` | `onboarding_card` |
+| `cursor.grok_bot.voice_call.duration_ms` | int | `ended` and `tool` | On `ended`, how long the call was live, as the app measured it. On `tool`, Grok Build's time serving the request |
+| `cursor.grok_bot.voice_call.ending` | string | `ended` only | `hung_up` (the person or the model hung up) | `disconnected` (the line dropped) | `failed` (the call failed) |
+| `cursor.grok_bot.voice_call.ended_by` | string | `ended` only | `model` (the call hung up after Grok Build served the model's `end_the_call` request) | `unknown` (every other ending). A person's hang-up isn't told apart, so no `user` value is emitted |
+| `cursor.tool.name` | string | `tool` only | The voice tool the call asked for: `send_task` | `recall_text_messages` | `search_conversations` | `stay_silent` | `end_the_call` | `unregistered` (any other requested name) |
+| `cursor.grok_bot.voice_call.tool_outcome` | string | `tool` only | `served` | `unknown_tool` (no voice tool has that name) | `invalid_input` (the request's input didn't parse) | `failed` (the Bot's computer was unreachable, the Bot was gone, or the tool failed) |
+
+**Not recorded:** a call Grok Build couldn't tie to the caller's Bot, a tool request refused before it reached the Bot (voice calls off for the person, a malformed request, a Bot without voice tools, a caller without access to the Bot), and calls of a personal (team-less) owner.
 
 ### `cursor.grok_bot.guardrail`
 
@@ -724,6 +812,26 @@ Known limits:
 * A stopped subagent can still deliver an `error` completion afterwards, so one `target_id` can carry both a `stopped` and an `error` record.
 * A cloud agent's `completed` record is best-effort: when the Bot re-watches an agent it launched in an earlier turn, the completion can carry kind `cloud_agent_launch`, and a launch re-watched mid-run can leave its `dispatched` without a `completed`. Pair the two records on `target_id`, and build your pipeline to accept a `dispatched` record with no `completed`.
 * Delivery is at-least-once like every `grok_bot.*` row: a launch, reply, or completion retried after a crash can record twice for one `target_id`. Dedupe on `cursor.event.id` before you pair records.
+
+### `cursor.security.ingress_ip_allowlist.deny`
+
+* **Severity:** `WARN` when enforced; `INFO` in shadow
+* **Body:** `security_ingress_ip_allowlist_deny`
+* **Family:** `security_events`, off until you turn it on; see [Families](#families)
+
+One record per request an [IP allowlist](/build/agents-window/security/network-controls#ip-allowlist) refused (`enforced`), or would have refused while the list is in **Shadow mode** (`shadow`). A shadow request was let through. A decision that checked several lists still exports one record.
+
+* **Organization lists:** a decision made by an organization IP allowlist your team inherits arrives on your team's destination with `policy_source=inherited_organization` and the resource attribute `cursor.organization.id`. A decision the organization's policy makes at organization scope, outside any one team, exports nothing, because there is no organization-level destination.
+* **Rate limits:** Grok Build caps the records it exports per team and per client address, and drops decisions past the cap. Treat the count as a lower bound, not a complete tally.
+* **Ids:** the record carries `cursor.request.id` when the request had one. The record timestamp is the decision time.
+* **Not exported:** credentials, tokens, allowlist entries, and data from another tenant.
+
+| Attribute | Type | Presence | Values / notes |
+| --- | --- | --- | --- |
+| `cursor.security.ingress_ip_allowlist.disposition` | string | Always | `enforced` (the request was refused) | `shadow` (the list would have refused it, and the request was let through) |
+| `cursor.security.ingress_ip_allowlist.policy_source` | string | Always | `team` (your team's own list) | `inherited_organization` (an organization list your team inherits) |
+| `cursor.security.ingress_ip_allowlist.surface` | string | Always | What the request was: `login_poll` | `token_refresh` | `oauth_token` | `api_key_exchange` | `background_composer` | `public_api` | `web_login` | `mobile_session_upgrade` | `mobile_refresh` | `mobile_refresh_pair` | `xai_session_sign_in` | `xai_token_exchange` | `grok_build_relay_token` | `dedicated_accounts_sign_in` | `mobile_web_sign_in_link` | `support_impersonation` | `automation_webhook` | `provider_trigger` | `grok_bot` | `grok_bot_credential` | `grok_bot_box_connect` | `grok_bot_third_party` | `automations` | `customer_evals` | `ide` | `relayed_trigger` | `grok_bot_trigger` | `session_route` | `dashboard_rpc` | `team_join` | `user_content` | `auth_rpc` | `public_share` | `xai_relay_grok_bot` | `xai_relay_dashboard_rpc` | `xai_relay_background_composer` | `xai_relay_auth_rpc` | `xai_relay_session_route` | `graphite_exchange` | `route_auth` |
+| `client.address` | string | Optional | The trusted client IP the decision judged. Absent when no address could be resolved, and always absent on `support_impersonation`, where the address belongs to the Grok Build support operator. An OpenTelemetry semantic-convention name, outside the `cursor.` namespace |
 
 ### Conversation content
 
@@ -821,6 +929,7 @@ All three events carry these attributes:
 | `cursor.subagent.id` | string | Optional | `cloud_agent` only. The in-process subagent that made the call. Cloud Agents rarely start in-process subagents. Absent on the top-level agent's calls and on every record a `Task` subagent exports under its own conversation id |
 | `cursor.grok_bot.provenance` | string | `grok_bot` only, always | `server` |
 | `cursor.grok_bot.tool_call.id` | string | `grok_bot` only, always | Same value as `cursor.tool_call.id`. Join key to the call's `mcp_tool_call` and `tool_decision` rows. Deprecated as the join between the two `tool_io` sides; use `cursor.tool_call.id` |
+| `cursor.grok_bot.parent_tool_call.id` | string | `grok_bot` only, optional | When the MCP call ran nested inside a `TS` code cell, that cell's `cursor.grok_bot.tool_call.id`. Absent for top-level calls and from older Grok Bot versions |
 | `cursor.grok_bot.turn.id` | string | `grok_bot` only, optional | Same value as `cursor.conversation.turn.id` on this record |
 | `cursor.grok_bot.event.sequence` | int | `grok_bot` only, optional | The sequence number of the call within its turn; absent from older Grok Bot versions |
 
@@ -871,6 +980,8 @@ See [MCP tool I/O](/build/agents-window/enterprise/opentelemetry-export#mcp-tool
 | Group Grok Bot activity by turn | `cursor.grok_bot.turn.id` | `grok_bot.*` logs, Bot `skill.activated` logs, Grok Bot `conversation.tool_io` logs, and `api.request` / `api.error` logs with `cursor.surface=grok_bot`, when present. Not reliably present on `conversation.user_message` or `conversation.assistant_message`, so don't group those by it. |
 | Order a Bot turn's actions | `cursor.grok_bot.event.sequence` | `grok_bot.*` and `conversation.tool_io` logs from current Grok Bot versions. Sort by it to order a turn's actions; gaps in the numbers are normal |
 | Group the rows of one Bot tool call | `cursor.grok_bot.tool_call.id` | `tool_result`, `tool_decision`, `mcp_tool_call`, `computer_use_session`, `file_transfer`, `message_delivery`, `delegation`, guardrail escalations, Bot `skill.activated`, and, with tool I/O enabled, both Grok Bot `conversation.tool_io` sides |
+| Tie a Bot's nested calls to their code cell | `cursor.grok_bot.parent_tool_call.id` | `grok_bot.*` logs and Grok Bot `conversation.tool_io` logs for calls that ran inside a `TS` code cell. Equals the cell's `cursor.grok_bot.tool_call.id` |
+| Group a Bot voice call | `cursor.grok_bot.voice_call.id` | Every `voice_call` row, and the rows of turns that answered the call when present |
 | Join the two sides of a tool call | `cursor.tool_call.id` | Both `conversation.tool_io` sides, on every surface, with tool I/O enabled |
 | Join an approval ask to its answer | `cursor.grok_bot.decision.id` | `tool_decision` and the `tool_escalation` / `pause` / `interrupted` `guardrail` rows of the same call |
 | Roll a subagent's actions up to its parent | `cursor.grok_bot.root_turn.id` | `grok_bot.*` logs with `client` provenance; `cursor.grok_bot.subagent.id` names the subagent |

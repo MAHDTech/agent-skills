@@ -16,7 +16,7 @@ settings, see [Configure identity and access](/grok-bot/identity-and-access).
 
 * You're an Okta admin and a Grok Build team admin on the Enterprise plan.
 * If your team restricts egress with
-  [Network Controls](/grok-bot/security#network-policy), allowlist
+  [Network Controls](/grok-bot/security/network-and-connectivity#network-access), allowlist
   `anysphere.okta.com` and your own Okta org, for example `yourorg.okta.com`.
   Every team downloads the Okta Verify package from `anysphere.okta.com`,
   whatever org it signs in to.

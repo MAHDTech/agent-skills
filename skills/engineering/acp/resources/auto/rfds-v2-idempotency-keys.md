@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://agentclientprotocol.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://agentclientprotocol.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -188,13 +196,15 @@ This audit covers the stable and unstable v2 methods. "Sending it again" means t
 | `session/delete` | Succeeds. Deleting a missing session already succeeds. | Idempotent |
 | `session/list` | Read-only. | Idempotent |
 | `session/set_config_option` | Sets the same value and returns the complete current options. A retry sent after a later change to the same option overwrites that change, so Clients retry before sending further changes. | Idempotent |
+| `session/set_title` | Sets the same value again. | Idempotent |
 | `tool_call/cancel`, `terminal/cancel` | Has no second effect. Once the tool call is final or the terminal has exited, the retry gets `-32602`, and the `tool_call_update` or `terminal_update` reports what happened. | Idempotent |
 | `auth/login` | Leads to the same authenticated state. The Agent may show the user a second login flow. | Idempotent |
 | `auth/logout` | Ends an authenticated state that has already ended. | Idempotent |
+| `auth/status` | Read-only. | Idempotent |
 | `initialize` | Allowed before the first other request, where the latest successful one applies, and rejected with `-32600` afterwards. On Streamable HTTP each attempt opens a new connection. | Not retried |
 | `session/archive`, `session/unarchive` (unstable) | Succeeds. The RFD already defines both as idempotent. | Idempotent |
-| `session/set_title`, `providers/set`, `providers/disable` (unstable) | Sets the same value again. | Idempotent |
-| `session/status`, `session/options`, `providers/list`, `auth/status` (unstable) | Read-only. | Idempotent |
+| `providers/set`, `providers/disable` (unstable) | Sets the same value again. | Idempotent |
+| `session/status`, `session/options`, `providers/list`, `quota/status` (unstable) | Read-only. | Idempotent |
 | `mcp/message` (unstable) | Depends on the MCP message it carries. MCP defines no retry semantics for `tools/call` today. | Out of scope, defined by MCP |
 | `proxy/initialize`, `proxy/successor` (unstable) | `proxy/successor` carries another message. The class of the carried message applies, and its `idempotencyKey` is forwarded unchanged. | As the carried message |
 
@@ -214,6 +224,7 @@ This audit covers the stable and unstable v2 methods. "Sending it again" means t
 | `$/cancel_request` | Receivers ignore a request ID that is unknown or already answered. | Not retried |
 | `session/update` | Upserts replace state by entity ID, but chunks append, so a resent chunk duplicates content. A Client that missed updates calls `session/resume`. | Not retried |
 | `elicitation/complete`, `auth/status_update` | Reports the same state again. | Not retried |
+| `quota/status_update` (unstable) | Reports the same state again. | Not retried |
 
 When a connection ends, the Agent may insert or discard a held prompt. Discarding it before insertion leaves its key unused. If it was inserted, the [key lifetime](#how-long-a-key-lasts) determines whether a retry can insert it again.
 

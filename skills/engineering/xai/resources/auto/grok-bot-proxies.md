@@ -17,7 +17,7 @@ this page covers what Grok Bot adds.
 
 This page is about the path from a member's device to Grok Build. It does not
 change where the hosted computer itself may connect; that is the
-[network policy](/grok-bot/security#network-policy). Reaching services on your
+[network policy](/grok-bot/security/network-and-connectivity#network-access). Reaching services on your
 private network from the computer is covered in
 [Connect to private networks](/grok-bot/private-networks).
 
@@ -131,12 +131,12 @@ Three controls are easy to confuse:
 | You want to | Use |
 | --- | --- |
 | Let member devices reach Grok Build and their hosted computer through your gateway | This page |
-| Limit which destinations the hosted computer may reach | [Network policy](/grok-bot/security#network-policy), Enterprise only |
+| Limit which destinations the hosted computer may reach | [Network policy](/grok-bot/security/network-and-connectivity#network-access), Enterprise only |
 | Route hosted computer traffic through a member device | [Route traffic through your desktop](/grok-bot/settings-and-notifications#route-traffic-through-your-desktop) |
 | Install a networking client on every hosted computer | [Team Setup Scripts](/grok-bot/private-networks#install-a-networking-client-with-team-setup), Enterprise only |
 
 By default, the hosted computer's own traffic leaves from Grok Build's
-[shared static egress IPs](/grok-bot/security#static-egress-ips) and does not
+[shared static egress IPs](/grok-bot/security/network-and-connectivity#where-traffic-comes-from) and does not
 pass through the gateway on member devices. When a member enables **Route
 traffic through this computer**, routed traffic uses that device's network and is
 subject to its gateway policy.

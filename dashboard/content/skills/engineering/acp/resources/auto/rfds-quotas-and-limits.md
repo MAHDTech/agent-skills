@@ -7,6 +7,14 @@ mermaid = false
 skill_name = "acp"
 +++
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://agentclientprotocol.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://agentclientprotocol.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -195,6 +203,7 @@ A Client shows a **quota panel** built from `quota/status` and `quota/status_upd
 The panel lists every pool and meter in the Agent's order. It shows a percentage and a reset time when that is all the
 Agent knows, and absolute amounts when the Agent has them. It never shows zero for a value the Agent did not report. It
 warns when a meter's `status` becomes `warning`. When a limit stops a prompt, it shows which limit and when it resets.
+When the Agent gives a pool's `url`, the panel links to the page where the user manages that pool.
 The panel is the same in every session on the connection, and the Client can show it before the first session exists. If
 the Agent does not support quota, the Client shows no panel.
 
@@ -311,6 +320,7 @@ An allowance that usage counts against.
 | `poolId` | `QuotaPoolId` | yes | Identifies the pool. Unique within the snapshot. The Agent chooses it, for example `plan`, `codex`, `gemini-2.5-pro` or `credits`, and SHOULD keep it the same across snapshots and connections. A Client does not interpret it. |
 | `label` | string | no | Name to show the user, in plain text. |
 | `description` | string | no | Short plain-text description shown with the label, for example the reason the pool is unavailable. |
+| `url` | string | no | Absolute URL of a page where the user can see the pool's usage or manage its limits, for example the provider's usage settings. |
 | `state` | `QuotaPoolState` | no | Whether the pool can be used now. Absent means the Agent does not know. |
 | `meters` | `QuotaMeter[]` | yes | The pool's meters, in display order. Can be empty, for example for an overage pool that is not enabled. |
 | `_meta` | object | no | Extension metadata. |
@@ -327,6 +337,10 @@ accounts and session config options. An Agent can use `description` to say why a
   "meters": []
 }
 ```
+
+A Client can offer `url` as a link, next to the pool or on a [`Quota exceeded` error](#quota-exceeded-error) that names
+the pool. It is a link from Agent content, so the [rules for rendering Agent
+content](https://agentclientprotocol.com/protocol/v2/draft/security.md#rendering-agent-content) apply to it.
 
 `QuotaPoolId` and `QuotaMeterId` are strings, like the other identifier types in the schema. The fields are named
 `poolId` and `meterId` because objects in the v2 schema name their own identifier that way, as in `providerId` and
@@ -527,6 +541,7 @@ agent polls.
 
 ##### Pool `plan` ("Plan usage")
 
+* `url`: the usage settings of the Claude account, when the user signed in with a Claude subscription.
 * `state`: `exhausted` while a plan window rejects requests, `available` otherwise.
 * Meter `five_hour` ("5-hour limit"): from the `five_hour` window. `utilization` becomes `usedPercent`, `resetsAt`
   becomes `resetsAt`, and `window` is `PT5H`. The event statuses `allowed`, `allowed_warning` and `rejected` become
@@ -556,6 +571,7 @@ before it sends it.
 ##### One pool per `limitId` (for example `codex`)
 
 * `label`: from `limitName`, when present.
+* `url`: the usage page of the ChatGPT account, when the user signed in with ChatGPT.
 * `state`: `exhausted` when the limit-reached reason names this bucket.
 * Meter `primary`: from the primary window. `usedPercent` is copied, `windowDurationMins` becomes `window`, and
   `resetsAt` (Unix seconds) becomes `resetsAt`.

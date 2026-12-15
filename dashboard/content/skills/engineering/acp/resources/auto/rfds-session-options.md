@@ -7,6 +7,14 @@ mermaid = false
 skill_name = "acp"
 +++
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://agentclientprotocol.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://agentclientprotocol.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -151,7 +159,7 @@ If a Client includes `configOptions` in a session setup request, it **MUST** sen
 
 The Agent applies the entries in list order, as if the Client had called `session/set_config_option` for each entry after the session was set up. Each entry is checked against the option set as it stands at that point, so an earlier entry (such as the model) can change which values a later entry (such as the reasoning level) allows.
 
-Clients **SHOULD** send entries in the order the Agent listed the options in the `session/options` response.
+Clients **SHOULD** send entries in the order the Agent lists the options in `configOptions`, whether they read it from the `session/options` response or from an earlier setup response.
 
 For resumed or loaded sessions, the entries apply on top of the session's restored configuration.
 

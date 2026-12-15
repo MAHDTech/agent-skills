@@ -405,6 +405,16 @@ Core tools and knowledge required to develop for Android.
 
 [Guide](/docs/build-with-google/#android-cli "View in Build with Google")
 
+### CAD and Simulation
+
+Google
+
+Build with Google
+
+3D mechanical & electrical CAD, PCB layout, FEA, CFD, thermal, and circuit simulation with an interactive 3D STEP/STL/GLB viewer.
+
+[Open in Antigravity](antigravity://customizations/marketplaces/antigravity-plugins-official/plugins/cad "Open CAD and Simulation in the Antigravity App")
+
 ### Chemistry
 
 Google
@@ -755,6 +765,18 @@ Manage your Bigin CRM from Antigravity: review pipelines, find contacts and deal
 
 [Docs](https://www.bigin.com/developer/docs/apis/v2/ "Docs / repository")
 
+### Bird
+
+Partner
+
+Developer Tools
+
+Bird is the communications infrastructure AI agents operate: email, SMS, and WhatsApp Business, with a delivery timestamp or the exact failure reason.
+
+[Open in Antigravity](antigravity://customizations/marketplaces/antigravity-plugins-partners/plugins/bird "Open Bird in the Antigravity App")
+
+[Docs](https://bird.com/ "Docs / repository")
+
 ### BoardWise
 
 Partner
@@ -1028,6 +1050,18 @@ Develop, verify, deploy, and monitor mobile apps with Expo and React Native, fro
 [Open in Antigravity](antigravity://customizations/marketplaces/antigravity-plugins-partners/plugins/expo "Open Expo in the Antigravity App")
 
 [Docs](https://docs.expo.dev/skills/ "Docs / repository")
+
+### Firecrawl
+
+Partner
+
+Developer Tools
+
+Search and access more data. Search the web, scrape any page into clean Markdown or structured data, and interact with live pages through hosted Firecrawl MCP.
+
+[Open in Antigravity](antigravity://customizations/marketplaces/antigravity-plugins-partners/plugins/firecrawl "Open Firecrawl in the Antigravity App")
+
+[Docs](https://docs.firecrawl.dev/quickstarts/antigravity "Docs / repository")
 
 ### Grafana Cloud
 
@@ -1327,6 +1361,18 @@ Build and deploy on Netlify: functions, edge functions, blobs, database, identit
 
 [Docs](https://docs.netlify.com/ "Docs / repository")
 
+### Obsidian
+
+Partner
+
+Developer Tools
+
+Work with local Obsidian vaults using the Obsidian CLI and skills for Markdown, Bases, Canvas, Sync and Publish, web extraction, and templates.
+
+[Open in Antigravity](antigravity://customizations/marketplaces/antigravity-plugins-partners/plugins/obsidian "Open Obsidian in the Antigravity App")
+
+[Docs](https://obsidian.md/help/skills "Docs / repository")
+
 ### Orca Security
 
 Partner
@@ -1530,6 +1576,18 @@ Draft client-ready legal documents through natural conversation. Every document 
 [Open in Antigravity](antigravity://customizations/marketplaces/antigravity-plugins-partners/plugins/smarter-drafter "Open Smarter Drafter in the Antigravity App")
 
 [Docs](https://developers.smarterdrafter.com/reference/mcp-server "Docs / repository")
+
+### Solve Intelligence (EU)
+
+Partner
+
+Developer Tools
+
+Search patent publications and non-patent literature, check patent status, and look up patent law and standards with Solve Intelligence.
+
+[Open in Antigravity](antigravity://customizations/marketplaces/antigravity-plugins-partners/plugins/solve-eu "Open Solve Intelligence (EU) in the Antigravity App")
+
+[Docs](https://www.solveintelligence.com/ "Docs / repository")
 
 ### SonarQube
 

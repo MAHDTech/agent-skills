@@ -98,10 +98,10 @@ To see what each release changed, read the [Changelog](https://grok.com/product/
 **Get started**
 
 * [Getting started](/build/overview)
-* [What's new](/build/whats-new)
+* [What’s new](/build/whats-new)
 * [Changelog](https://grok.com/product/build/changelog)
 
-**Use the Terminal UI**
+**Everyday use**
 
 * [Modes and commands](/build/modes-and-commands)
 * [Keyboard shortcuts](/build/keyboard-shortcuts)
@@ -123,26 +123,23 @@ To see what each release changed, read the [Changelog](https://grok.com/product/
 **Customize**
 
 * [AGENTS.md](/build/features/project-rules)
-* [Skills, plugins, and marketplaces](/build/features/skills-plugins-marketplaces)
+* [Skills and plugins](/build/features/skills-plugins-marketplaces)
 * [MCP servers](/build/features/mcp-servers)
 * [Hooks](/build/features/hooks)
 * [Status line](/build/features/status-line)
 * [Theming](/build/features/theming)
 
-**Security**
+**Security and enterprise**
 
 * [Permissions](/build/features/permissions)
 * [Sandbox](/build/features/sandbox)
+* [Enterprise deployments](/build/enterprise)
+* [ZDR video storage](/build/settings/zdr-video-storage)
 
 **Reference**
 
-* [Terminal UI settings](/build/settings)
-* [Terminal UI settings reference](/build/settings/reference)
+* [Settings](/build/settings)
+* [Settings reference](/build/settings/reference)
 * [CLI reference](/build/cli/reference)
 * [Terminal support](/build/cli/terminal-support)
-
-**Enterprise**
-
-* [Enterprise deployments](/build/enterprise)
-* [ZDR video storage](/build/settings/zdr-video-storage)
 

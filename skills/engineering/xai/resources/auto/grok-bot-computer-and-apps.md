@@ -133,7 +133,7 @@ requires can't be removed.
   **Disabled by team admin**; ask your admin to enable it. Blocking an app
   doesn't block that service's website. Closing that second path takes
   **Network Controls**, which is Enterprise only. See [Network
-  policy](/grok-bot/security#network-policy).
+  policy](/grok-bot/security/network-and-connectivity#network-access).
 
 The **Email** app is different: it gives your Bots [their own email
 address](#give-your-bots-an-email-address) instead of connecting an account you

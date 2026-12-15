@@ -28,37 +28,27 @@ In depth: [Billing & subscriptions](/grok/faq#billing--subscriptions) · [Usage 
 
 ## Explore the Grok documentation
 
-**Get Started**
+**Get started**
 
 * [Welcome](/grok/overview)
-
-**Help & FAQ**
-
-* [Billing & Subscriptions](/grok/faq#billing--subscriptions)
-* [Usage & Limits](/grok/faq#usage--limits)
-* [Accounts & Login](/grok/faq#accounts--login)
-* [Image & Video Generation](/grok/faq#image--video-generation)
-* [Products & Models](/grok/faq#products--models)
-* [Files & Data](/grok/faq#files--data)
-* [Team Management](/grok/faq#team-management)
-* [Getting Help](/grok/faq#getting-help)
+* [FAQ](/grok/faq)
 
 **Connectors**
 
 * [Overview](/grok/connectors)
 * [Google Drive](/grok/connectors/google-drive)
-* [Gmail & Google Calendar](/grok/connectors/gmail-google-calendar)
-* [Outlook Mail & Calendar](/grok/connectors/outlook)
+* [Gmail and Google Calendar](/grok/connectors/gmail-google-calendar)
+* [Outlook Mail and Calendar](/grok/connectors/outlook)
 * [SharePoint](/grok/connectors/sharepoint)
 * [OneDrive](/grok/connectors/onedrive)
 * [Microsoft Teams](/grok/connectors/microsoft-teams)
 * [Salesforce](/grok/connectors/salesforce)
-* [Custom MCP Tunneling](/grok/connectors/custom-mcp-tunneling)
+* [Custom MCP tunneling](/grok/connectors/custom-mcp-tunneling)
 
-**Business & Enterprise**
+**Business and Enterprise**
 
-* [Grok.com User Guide](/grok/user-guide)
-* [License & User Management](/grok/management)
-* [Connector Management](/grok/connector-management)
-* [Organization Management](/grok/organization)
+* [Business user guide](/grok/user-guide)
+* [Licenses and users](/grok/management)
+* [Connector management](/grok/connector-management)
+* [Organization management](/grok/organization)
 

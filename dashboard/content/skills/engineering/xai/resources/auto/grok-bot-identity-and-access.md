@@ -193,7 +193,7 @@ unchanged.
 
 Revocation stays with you either way: revoking the user in your identity
 provider ends their in-computer application sessions, and an organization admin
-can [terminate the member's computer](/grok-bot/security#identity-and-sign-ins)
+can [terminate the member's computer](/grok-bot/security/data-and-privacy#deletion)
 at any time.
 
 ## Limitations

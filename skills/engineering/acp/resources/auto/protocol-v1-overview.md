@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://agentclientprotocol.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://agentclientprotocol.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -49,7 +57,7 @@ Agents are programs that use generative AI to autonomously modify code. They typ
 
 **initialize**
 
-[Negotiate versions and exchange capabilities.](https://agentclientprotocol.com/protocol/v1/initialization.md).
+[Negotiate versions and exchange capabilities](https://agentclientprotocol.com/protocol/v1/initialization.md).
 
 **authenticate**
 
@@ -71,6 +79,27 @@ session](https://agentclientprotocol.com/protocol/v1/session-setup.md#creating-a
 [Load an existing session](https://agentclientprotocol.com/protocol/v1/session-setup.md#loading-sessions)
 (requires `loadSession` capability).
 
+**session/list**
+
+[List known sessions](https://agentclientprotocol.com/protocol/v1/session-list.md) (requires
+`agentCapabilities.sessionCapabilities.list` capability).
+
+**session/resume**
+
+[Resume an existing session without replaying
+history](https://agentclientprotocol.com/protocol/v1/session-setup.md#resuming-sessions) (requires
+`agentCapabilities.sessionCapabilities.resume` capability).
+
+**session/close**
+
+[Close an active session](https://agentclientprotocol.com/protocol/v1/session-setup.md#closing-active-sessions)
+(requires `agentCapabilities.sessionCapabilities.close` capability).
+
+**session/delete**
+
+[Delete a session](https://agentclientprotocol.com/protocol/v1/session-delete.md) (requires
+`agentCapabilities.sessionCapabilities.delete` capability).
+
 **logout**
 
 [End the current authenticated state](https://agentclientprotocol.com/protocol/v1/authentication.md#logging-out)
@@ -86,6 +115,11 @@ status](https://agentclientprotocol.com/protocol/v1/authentication.md#authentica
 
 [Switch between agent operating
 modes](https://agentclientprotocol.com/protocol/v1/session-modes.md#setting-the-current-mode).
+
+**session/set\_config\_option**
+
+[Change a session configuration
+option](https://agentclientprotocol.com/protocol/v1/session-config-options.md#from-the-client).
 
 **session/set\_title**
 
@@ -170,6 +204,9 @@ inform the Client of changes (no response expected). This includes:
 * [Plans](https://agentclientprotocol.com/protocol/v1/agent-plan.md)
 * [Available commands updates](https://agentclientprotocol.com/protocol/v1/slash-commands.md#advertising-commands)
 * [Mode changes](https://agentclientprotocol.com/protocol/v1/session-modes.md#from-the-agent)
+* [Config option updates](https://agentclientprotocol.com/protocol/v1/session-config-options.md#from-the-agent)
+* [Session info updates](https://agentclientprotocol.com/protocol/v1/session-list.md#updating-session-metadata)
+* [Session usage updates](https://agentclientprotocol.com/protocol/v1/prompt-turn.md#session-usage-updates)
 * [User-facing notices](https://agentclientprotocol.com/protocol/v1/prompt-turn.md#session-notices)
 * [Context compactions](https://agentclientprotocol.com/protocol/v1/prompt-turn.md#session-compaction)
 * [Subagent sessions](https://agentclientprotocol.com/protocol/v1/subagents.md)

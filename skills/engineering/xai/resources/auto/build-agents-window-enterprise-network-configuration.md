@@ -148,7 +148,7 @@ Grok Build generally recommends allowlisting with the domain patterns above. How
 * `repo42.cursor.sh`: Used for codebase search (HTTP/2 only).
 * `api4.cursor.sh`, `us-asia.gcpp.cursor.sh`, `us-eu.gcpp.cursor.sh`, `us-only.gcpp.cursor.sh`: Used for Tab requests depending on your location (HTTP/2 only).
 * `adminportal42.cursor.sh`: Used to configure SSO and domain verification.
-* `marketplace.cursorapi.com`, `cursor-cdn.com`, `downloads.cursor.com`, `anysphere-binaries.s3.us-east-1.amazonaws.com`: Used for client updates and downloading extensions from the extension marketplace.
+* `marketplace.cursorapi.com`, `cursor-cdn.com`, `marketplace.cursor-cdn.com`, `downloads.cursor.com`, `anysphere-binaries.s3.us-east-1.amazonaws.com`: Used for client updates and downloading extensions from the extension marketplace.
 * `api5.cursor.sh`: Used for network access layer (NAL) requests. These subdomains are also used:
   * `agent.api5.cursor.sh`
   * `agentn.api5.cursor.sh`
