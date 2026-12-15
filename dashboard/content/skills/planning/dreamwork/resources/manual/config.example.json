@@ -1,5 +1,23 @@
 {
-  "version": 4,
+  "version": 5,
+  "backends": {
+    "<backend-name>": {
+      "max_concurrent": 1,
+      "exclusive_model": true,
+      "match": [
+        {
+          "providerInstanceId": "<provider-instance-id>",
+          "model_prefix": "<local-prefix>/"
+        },
+        {
+          "providerInstanceId": "<other-provider-instance-id>",
+          "options": {
+            "<option-key>": "<option-value>"
+          }
+        }
+      ]
+    }
+  },
   "roles": {
     "researcher": {
       "targets": [

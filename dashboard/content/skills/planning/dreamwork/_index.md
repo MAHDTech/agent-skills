@@ -143,6 +143,11 @@ on GitHub issues, milestones and pull requests.
   `--yolo`.
 - Fallback targets come only from the approved config snapshot. Never improvise a
   provider, model or option.
+- Backend constraints declared under `backends` apply dynamically to each
+  dispatch's effective target (primary or active fallback) within the run,
+  preventing swap thrashing on single-model hosts while unconstrained (cloud)
+  targets run at full parallelism. Backend scheduling scopes to one run; separate
+  runs in different repositories stay isolated.
 - Only the role that raised a finding (or the council, under its dispute rule)
   withdraws or verifies it. The human decides findings escalated on parked issues or
   PR review.
@@ -154,11 +159,14 @@ on GitHub issues, milestones and pull requests.
 
 1. Resolve configuration, running the onboarding wizard when no config file exists,
    and call `orchestrator_capabilities` once per thread (again only after an error).
-   Validate every configured target, including fallbacks; mark unavailable ones in
-   the plan. Do not validate the Architect. A catalog listing does not prove the
-   account's entitlements or quota, so offer an optional read-only live ping of
-   the role targets and council seats during onboarding, and optionally again
-   before Gate 1 (configuration manual).
+   Validate every configured target, including fallbacks; map targets against
+   `backends` (rejecting ambiguous multi-backend matches), warn if the Architect's
+   own inherited target shares an `exclusive_model` backend with a different child
+   model, and mark unavailable targets in the plan. Do not validate the Architect
+   against config. A catalog listing does not prove the account's entitlements or
+   quota, so offer an optional read-only live ping of the role targets and council
+   seats during onboarding, and optionally again before Gate 1, following backend
+   serialization and multi-model swap warnings (configuration manual).
 2. Check the GitHub entry preconditions (GitHub remote, authenticated `gh`, T3 issue
    tools); stop and report the fix if one fails (issues manual). Resolve the project
    contract from `AGENTS.md`. Ask only about missing or conflicting facts, one at a
@@ -189,8 +197,9 @@ on GitHub issues, milestones and pull requests.
    body sections, and confirm any informal `Blocked by #N` links with the human. A
    fresh goal gets draft issues (and a draft milestone per phase if needed) in the
    local `plan.md`. Nothing is written to GitHub before Gate 1.
-6. Investigate directly or with Researchers in parallel. Pin evidence to revisions;
-   separate facts, inference and gaps.
+6. Investigate directly or with Researchers in parallel (respecting any matched
+   `backends` constraints). Pin evidence to revisions; separate facts, inference
+   and gaps.
 7. Write the plan in local state: goal, research, ordered issues with dependencies,
    acceptance, per-issue scope (initial paths plus declared boundaries for
    autonomous growth), gate plan and preflight inventory, automation of human-only
@@ -220,9 +229,10 @@ anything you declined as scope creep so they can judge trade-offs at Gate 1.
 Present the `proposal_hash`, the issue list and order (existing `#<number>` issues
 and drafts), the milestone, scope boundaries, gates, standing authority (including
 autonomous landing, pushing and Draft-to-Ready PR delivery; autonomy manual),
-effective config with fallbacks and `council.min_score`, and the planned PR UAT
-checklist. Approval must be an explicit human message naming or clearly accepting
-that proposal; invocation alone is not approval.
+effective config with fallbacks, `council.min_score` and any backend contention
+summary with suggestions (configuration manual), and the planned PR UAT checklist.
+Approval must be an explicit human message naming or clearly accepting that
+proposal; invocation alone is not approval.
 
 The approved `proposal_hash` becomes the run's `approval_hash`. Write
 `approval.json`, freeze the four proposal files, and, for a delivery run, create
@@ -249,6 +259,11 @@ agy-guards factory . --milestone <milestone-number> --merge    unattended factor
 ## 4. Execute each issue
 
 Dispatch issues whose dependencies are staged, up to `workflow.max_parallel_issues`.
+Before every `delegate_task`, evaluate `backends` against that dispatch's effective
+target (primary or active fallback): unconstrained targets run at full parallelism,
+while targets matching a constrained backend honour its `max_concurrent`,
+`exclusive_model` and model-affinity draining rules (see
+[configuration](@/skills/planning/dreamwork/resources/manual/configuration.md#backend-scheduling)).
 
 1. **Implement.** `delegate_task`, role `implementation`, `isolation: "worktree"`.
    The brief carries the GitHub issue, its acceptance criteria, the `approval_hash`,
@@ -417,12 +432,14 @@ See the [pull request](@/skills/planning/dreamwork/resources/manual/pull-request
   [pull request](@/skills/planning/dreamwork/resources/manual/pull-request.md) manual requires.
 - `status` is read-only: reconcile local state with Git, GitHub and T3, then report
   each issue's stage, candidate, repair and recovery budgets, open findings, parked
-  reasons, child links, recent child progress lines, any PR's checks and threads,
-  and the next action. It never writes to GitHub, pushes or merges. Silence never
-  proves completion; an empty task list never proves nothing is running.
-- `resume` reconciles records, local handles, Git, GitHub issues and any PR, and
-  provider state before any dispatch. Consume each receipt once. Missing local data
-  means reconstruction, not replaying ambiguous side effects.
+  reasons, child links, recent child progress lines, any tasks queued on a
+  constrained backend, any PR's checks and threads, and the next action. It never
+  writes to GitHub, pushes or merges. Silence never proves completion; an empty
+  task list never proves nothing is running.
+- `resume` reconciles records (including `backends` active tasks), local handles,
+  Git, GitHub issues and any PR, and provider state before any dispatch. Consume
+  each receipt once. Missing local data means reconstruction, not replaying
+  ambiguous side effects.
 - `stop` cancels active children with `task_cancel`, stops owned services,
   preserves worktrees, branches and evidence, and marks the run paused. During PR
   delivery it first disables any armed auto-merge (`gh pr merge <n> --disable-auto`)

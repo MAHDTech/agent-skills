@@ -83,7 +83,10 @@ Tier C.
 - **Model fallback.** On an infrastructure failure of a target (quota, outage,
   startup failure), reserve an infrastructure recovery attempt and use the next
   target in that role's or seat's list, following
-  [records](records.md#infrastructure-recovery). A list with no remaining target
+  [records](records.md#infrastructure-recovery). Evaluate `backends` against that
+  fallback target before dispatching so a mid-run fallback onto a constrained
+  backend honours its `max_concurrent`, `exclusive_model` and model-affinity rules
+  while unconstrained work continues in parallel. A list with no remaining target
   parks the affected work.
 - **Repair extension.** When an issue exhausts `max_repair_rounds`, grant
   `repair_extension_rounds` once if all hold: open blocking findings strictly
@@ -129,9 +132,9 @@ local amendments directory. Neither is committed to Git: the Dreamwork PR summar
 carries the key Tier A and B decisions to GitHub, and any parked items reach the
 human in the pause handoff.
 
-Keep a short local `status.md` current at each milestone (dispatch, handoff, review
-verdict, staging, park, sweep, landing, PR stage) so `status` and a returning human
-see progress without asking. When the Ready PR is awaiting human UAT/merge, or when
+Keep a short local `status.md` current at each milestone (dispatch, backend queue
+waits, handoff, review verdict, staging, park, sweep, landing, PR stage) so `status`
+and a returning human see progress without asking. When the Ready PR is awaiting human UAT/merge, or when
 the run pauses because an issue parked, notify the human through the host's
 notification mechanism if one exists; otherwise the turn's final message is the
 notification.
