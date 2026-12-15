@@ -1,7 +1,15 @@
 <!-- markdownlint-disable MD024 -->
 # Changelog
 
-### [v0.1.66](https://github.com/MAHDTech/agent-skills/compare/v0.1.65...a8e514752c889f8b2203760ced642260b644987b) (2026-12-10)
+### [v0.1.67](https://github.com/MAHDTech/agent-skills/compare/v0.1.66...fa044f0ee339918390fb86f8c63eaaa29fcc71d9) (2026-12-15)
+
+#### Features
+
+* **dreamwork:** add backend-aware scheduling for single-model hosts (#387)
+([fa044f0](https://github.com/MAHDTech/agent-skills/commit/fa044f0ee339918390fb86f8c63eaaa29fcc71d9)),
+closes [#387](https://github.com/MAHDTech/agent-skills/issues/387)
+
+### [v0.1.66](https://github.com/MAHDTech/agent-skills/compare/v0.1.65...v0.1.66) (2026-12-11)
 
 #### Features
 
