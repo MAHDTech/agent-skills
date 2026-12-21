@@ -21,6 +21,22 @@ updates:
       prefix: "chore(deps)"
     rebase-strategy: "auto"
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+      exclude:
+        - "tars-cloud/*"
+    groups:
+      tars-cloud-actions:
+        patterns:
+          - "tars-cloud/*"
+      third-party-actions:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "tars-cloud/*"
+        update-types:
+          - "minor"
+          - "patch"
 
   #########################
   # Cargo
@@ -42,3 +58,11 @@ updates:
       prefix: "chore(deps)"
     rebase-strategy: "auto"
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      cargo-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "patch"
