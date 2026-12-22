@@ -1,7 +1,15 @@
 <!-- markdownlint-disable MD024 -->
 # Changelog
 
-### [v0.1.67](https://github.com/MAHDTech/agent-skills/compare/v0.1.66...fa044f0ee339918390fb86f8c63eaaa29fcc71d9) (2026-12-15)
+### [v0.1.68](https://github.com/MAHDTech/agent-skills/compare/v0.1.67...e931a9bc12a34b73585fc111da53a0d8c13d12ce) (2026-12-22)
+
+#### Features
+
+* **skills:** add baku headless 3D skill with auto-synced docs (#398)
+([e931a9b](https://github.com/MAHDTech/agent-skills/commit/e931a9bc12a34b73585fc111da53a0d8c13d12ce)),
+closes [#398](https://github.com/MAHDTech/agent-skills/issues/398)
+
+### [v0.1.67](https://github.com/MAHDTech/agent-skills/compare/v0.1.66...v0.1.67) (2026-12-16)
 
 #### Features
 
