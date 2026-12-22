@@ -36,6 +36,13 @@
       ]
     },
     {
+      "name": "baku",
+      "description": "Set up, connect, and drive Baku for headless 3D modeling, rendering, physics, and Blender-compatible scene workflows via the ba CLI or MCP server. Use for Baku installation, MCP sessions, or 3D scene tasks.",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
       "name": "bevy-development",
       "description": "Build or modernize Bevy games and simulations in Rust. Use for ECS design, scheduling, input, assets, messages, performance, or migration between Bevy APIs.",
       "files": [

@@ -219,6 +219,7 @@ Environments, CLIs, and agent conventions.
 
 - **[agent-guidelines](skills/tooling/agent-guidelines/SKILL.md)** - Apply coding discipline while implementing: state assumptions, keep changes minimal and scoped, and verify against concrete success criteria. Use when writing or editing code, not when reviewing finished work.
 - **[antigravity](skills/tooling/antigravity/SKILL.md)** - Look up Google Antigravity/AGY CLI, IDE, and SDK behavior. Use for its settings, commands, keybindings, agent permissions, hooks, or plugin integration.
+- **[baku](skills/tooling/baku/SKILL.md)** - Set up, connect, and drive Baku for headless 3D modeling, rendering, physics, and Blender-compatible scene workflows via the ba CLI or MCP server. Use for Baku installation, MCP sessions, or 3D scene tasks.
 - **[cargo-crap](skills/tooling/cargo-crap/SKILL.md)** - Measure Rust change risk with cargo-crap and coverage data. Use for CRAP scores, cargo-llvm-cov integration, complexity regression gates, CI reports, or badges.
 - **[cargo-doc](skills/tooling/cargo-doc/SKILL.md)** - Verify Rust crate APIs with local cargo doc output or docs.rs. Use to inspect exact signatures, methods, traits, and feature-gated items for the project version.
 - **[devenv](skills/tooling/devenv/SKILL.md)** - Manage shells, dependencies, SecretSpec, hooks, and tests in devenv projects. Use when a repository has devenv.nix or devenv.yaml, or when running devenv commands.

@@ -144,6 +144,7 @@ Beyond `/code-review` on the main flow:
 - `/agent-guidelines` - reach for this while writing or editing code to apply coding discipline (state assumptions, keep changes minimal and scoped, and verify against concrete criteria), not when reviewing finished work.
 - `/noslop` - reach for this when you say "no slop" or want the No AI Slop Manifesto principles applied across code, docs, plans, reviews, and messages to prevent low-effort AI output.
 - `/antigravity` - reach for this when you need to research or verify Google Antigravity specifications, command-line flags, rules, subagents, or hooks.
+- `/baku` - reach for this when setting up, connecting, or driving Baku for headless 3D modeling, rendering, physics, or Blender-compatible CLI/MCP workflows.
 - `/devenv` - reach for this when a repo uses devenv for its shell and dependencies; every project command then runs through it.
 - `/nix-shell` - reach for this on NixOS in a project without devenv, to run ad-hoc CLI utilities in ephemeral Nix shells.
 - `/prek` - reach for this when running, configuring, or troubleshooting Git pre-commit hooks with prek instead of the pre-commit CLI.

@@ -4,6 +4,7 @@ agentic
 allssh
 anchorlock
 Andrej
+anomalyco
 Anthropic
 Antigravity
 antigravitycli
@@ -174,6 +175,7 @@ lifecycle
 lipo
 lldb
 llms
+LOCALAPPDATA
 lockfiles
 logbay
 macroscope
@@ -259,6 +261,7 @@ projectid
 projectroot
 pubspec
 pyproject
+Psychoscript
 pytest
 qcow
 qdrant
