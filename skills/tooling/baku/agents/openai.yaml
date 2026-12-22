@@ -1,0 +1,7 @@
+interface:
+  display_name: "Baku"
+  short_description: "Headless 3D engine and Blender-compatible CLI/MCP"
+  default_prompt: "Use $baku to set up or drive Baku for headless 3D scenes and renders."
+
+policy:
+  allow_implicit_invocation: true

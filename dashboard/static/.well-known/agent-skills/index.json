@@ -37,6 +37,13 @@
       "digest": "sha256:a5b25f6560ab2333756b85dfd6817b6e060949f5932fd211eac9d2646e40da1d"
     },
     {
+      "name": "baku",
+      "type": "skill-md",
+      "description": "Set up, connect, and drive Baku for headless 3D modeling, rendering, physics, and Blender-compatible scene workflows via the ba CLI or MCP server. Use for Baku installation, MCP sessions, or 3D scene tasks.",
+      "url": "/.well-known/agent-skills/baku/SKILL.md",
+      "digest": "sha256:5071e55c0d537e22c8b89f60c8a651c3fc3ed41718fe026c8a6ae37811172d53"
+    },
+    {
       "name": "bevy-development",
       "type": "skill-md",
       "description": "Build or modernize Bevy games and simulations in Rust. Use for ECS design, scheduling, input, assets, messages, performance, or migration between Bevy APIs.",
@@ -468,7 +475,7 @@
       "type": "skill-md",
       "description": "Browse the skill catalog and choose a workflow for a task, with a map of delivery stages and specialist skills grouped by topic. Use only when the user explicitly requests routing or browsing the catalog.",
       "url": "/.well-known/agent-skills/skill-router/SKILL.md",
-      "digest": "sha256:f8298dab452d10d76043b81b2487f5a1008885d465e0e3e094e0bdf47c9a0056"
+      "digest": "sha256:12a5d2da37e65701c920712dce67d9807452bdb5d5b0362227bd7d23fc10ae80"
     },
     {
       "name": "store-plan",
